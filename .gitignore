@@ -1,0 +1,9 @@
+*.zip
+*.exe
+*.msi
+bin/
+obj/
+node_modules/
+.env
+*.pem
+*.key

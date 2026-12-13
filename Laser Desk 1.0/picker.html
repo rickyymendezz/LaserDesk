@@ -1,0 +1,1723 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Laser Desk">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Laser Desk</title>
+<style>
+  :root {
+    --bg: #000;
+    --text: #e9ebef;
+    --muted: #8d929b;
+    --dim: #565a62;
+    --ok: #36e08a;
+    --red: #ff3b4d;
+    --amber: #ffb02e;
+    --sel: #4f8dff;
+    --chrome: linear-gradient(180deg, #fbfbfc 0%, #c9ccd2 38%, #8e939b 52%, #d6d9de 78%, #f2f3f5 100%);
+    --chrome-edge: linear-gradient(180deg, #e8eaee, #6d717a 50%, #c4c7cd);
+  }
+  :root { --u: 1; --uf: 1; --z: 1; --pa: 1; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); touch-action: manipulation; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none;
+    font: 600 13px/1.2 "Bahnschrift", "Barlow Semi Condensed", "DIN Alternate", "Segoe UI", system-ui, sans-serif; user-select: none; overflow: hidden; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .app { display: grid; grid-template-columns: var(--sideW, 210px) 1fr; width: 100vw; height: 100vh; transition: grid-template-columns .18s ease;
+    transform: scale(var(--z)); transform-origin: 0 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  body.collapsed { --sideW: 62px; }
+  body.sidehidden .app { grid-template-columns: minmax(0, 1fr) !important; }
+  body.sidehidden .side { display: none; }
+  .showside { display: none; height: calc(30px * var(--u)); width: calc(34px * var(--u)); border-radius: 5px; background: linear-gradient(#17181c, #0a0b0d); border: 1px solid #3a3d43; color: #e6e8ec; font-size: 16px; }
+  body.sidehidden .showside { display: inline-block; }
+
+  .chrome-text { background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cbox { position: relative; background: linear-gradient(180deg, rgba(13,14,17,calc(.8 * var(--pa))), rgba(5,5,6,calc(.93 * var(--pa)))); border-radius: 6px; }
+  .cbox::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: var(--chrome-edge); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: .55; }
+
+  /* ================= SIDEBAR ================= */
+  .side { background: linear-gradient(180deg, #0a0b0d, #030304); border-right: 1px solid #1c1e22; display: flex; flex-direction: column; padding: 10px 8px; min-height: 0; overflow: hidden; }
+  .logo { display: flex; align-items: center; gap: 10px; padding: 4px 4px 12px; border-bottom: 1px solid #1f2125; margin-bottom: 6px; white-space: nowrap; }
+  .logo .mk { width: 40px; height: 40px; flex: none; border-radius: 9px; background: var(--chrome); display: grid; place-items: center; box-shadow: 0 0 0 1px #000, 0 2px 12px #ffffff22; }
+  .logo b { font-size: 17px; letter-spacing: .14em; display: block; }
+  .logo span { font-size: 10px; color: var(--muted); letter-spacing: .12em; }
+  .collapse { margin: 4px 0 6px; height: 28px; border-radius: 6px; background: #0e0f12; border: 1px solid #25272c; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; letter-spacing: .1em; }
+  .collapse:hover { color: #fff; border-color: #50545c; }
+  .collapse svg { transition: transform .18s; }
+  body.collapsed .collapse svg { transform: rotate(180deg); }
+  .sec { display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: .18em; color: var(--muted); margin: 10px 4px 4px; padding: 4px 6px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+  .sec:hover { color: #fff; background: #0e0f12; }
+  .sec .car { transition: transform .15s; font-size: 10px; }
+  .sec.shut .car { transform: rotate(-90deg); }
+  .grp { overflow: hidden; transition: max-height .2s ease; max-height: 300px; }
+  .grp.shut { max-height: 0; }
+  .nav { display: flex; align-items: center; gap: 12px; padding: calc(8px * var(--u)) 10px; border-radius: 7px; color: #c6c9cf; cursor: pointer; font-size: 14px; white-space: nowrap; position: relative; }
+  .nav:hover { background: #111316; color: #fff; }
+  .nav.on { background: linear-gradient(90deg, #1b1d22, #0d0e10); color: #fff; }
+  .nav.on::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--chrome); }
+  .nav svg { width: 18px; height: 18px; flex: none; }
+  .side .grow { flex: 1; }
+  .sidechip { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; font-size: 12px; margin-top: 6px; background: #07130d; border: 1px solid #1d5a3c; color: #b8f2d2; white-space: nowrap; }
+  .sidechip.bad { background: #170609; border-color: #6e1d27; color: #ffc4ca; }
+  .sidechip .d { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .sidechip.bad .d { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .sidechip.plain { background: #0b0c0e; border-color: #24262b; color: var(--muted); }
+  .sidechip.plain .d { background: #333; box-shadow: none; }
+  .sbpm { display: flex; gap: 4px; margin-top: 4px; }
+  .sbpm button { flex: 1; height: 28px; border-radius: 6px; background: linear-gradient(#1a1b1f, #0b0c0e); border: 1px solid #2c2f35; color: #d7d9de; font-weight: 700; }
+  body.collapsed .logo div, body.collapsed .nav span, body.collapsed .sec span, body.collapsed .collapse span,
+  body.collapsed .sidechip span:not(.d), body.collapsed .sbpm { display: none; }
+  body.collapsed .nav { justify-content: center; padding: 10px 0; }
+  body.collapsed .sec { justify-content: center; margin: 8px 0 2px; }
+  body.collapsed .sec::after { content: ""; display: block; width: 18px; height: 1px; background: #2a2c31; }
+  body.collapsed .grp.shut { max-height: 300px; }
+  body.collapsed .sidechip { justify-content: center; padding: 8px 0; }
+  body.collapsed .logo { justify-content: center; padding-left: 0; padding-right: 0; }
+
+  /* ================= MAIN ================= */
+  .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: radial-gradient(1200px 500px at 50% -200px, #15171b, #000 70%); }
+  body.hasbg .main { background: #000; }
+  .chips { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid #16181b; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; height: calc(30px * var(--u)); padding: 0 12px; border-radius: 5px; font-size: 12px; letter-spacing: .08em;
+    background: linear-gradient(#141518, #08090a); border: 1px solid #2a2d33; color: var(--muted); white-space: nowrap; }
+  .chip .d { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+  .chip.ok { color: #dfe3e8; border-color: #3b4047; }
+  .chip.ok .d { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .chip.bad { color: #ffc4ca; border-color: #6e1d27; }
+  .chip.bad .d { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  /* horizontal faders in the top bar (brightness, hue) */
+  .fader { position: relative; display: inline-flex; align-items: center; height: calc(30px * var(--u)); width: calc(190px * var(--u)); border-radius: 5px; overflow: hidden;
+    background: #08090a; border: 1px solid #3a3d43; cursor: ew-resize; touch-action: none; }
+  .fader .fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #5d6168, #e6e8ec); opacity: .9; }
+  .fader.hue .fill { display: none; }
+  .fader.hue { background: linear-gradient(90deg, hsl(0,100%,40%), hsl(60,100%,40%), hsl(120,100%,35%), hsl(180,100%,35%), hsl(240,100%,45%), hsl(300,100%,40%), hsl(360,100%,40%)); }
+  .fader .knob { position: absolute; top: 2px; bottom: 2px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 6px #fff, 0 0 0 1px #000; }
+  .fader .lbl { position: relative; z-index: 1; display: flex; justify-content: space-between; width: 100%; padding: 0 10px; font-size: calc(12px * var(--uf)); letter-spacing: .08em; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; pointer-events: none; }
+  .fader .lbl b { font-size: calc(14px * var(--uf)); }
+  .fader.zero { border-color: var(--red); }
+  .chips .sp { flex: 1; }
+  .bigbtn { height: calc(34px * var(--u)); padding: 0 18px; border-radius: 6px; font-weight: 700; letter-spacing: .14em; font-size: 13px; }
+  .release { background: linear-gradient(#1b1c20, #0b0c0e); border: 1px solid #5b5f67; color: #e7e9ee; }
+  .blackout { background: linear-gradient(#ff4d5c, #b3172a); border: 1px solid #ff8c96; color: #fff; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 0 14px #ff2e4166; }
+  .blackout.on { animation: pulse .8s infinite; }
+  @keyframes pulse { 50% { filter: brightness(1.6); } }
+
+  .tabbar { display: flex; align-items: center; gap: 4px; padding: 6px 12px; }
+  .tab { height: calc(30px * var(--u)); padding: 0 16px; display: inline-flex; align-items: center; border-radius: 5px; color: var(--muted); font-size: 13px; letter-spacing: .08em; cursor: pointer; border: 1px solid transparent; }
+  .tab:hover { color: #fff; }
+  .tab.on { color: #0a0a0a; background: var(--chrome); border-color: #fff3; box-shadow: 0 1px 8px #ffffff22; }
+  .tabbar .sp { flex: 1; }
+  .tool { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 5px; font-size: 12px; letter-spacing: .05em;
+    background: linear-gradient(#17181c, #0a0b0d); border: 1px solid #2c2f35; color: #c9ccd2; cursor: pointer; }
+  .tool:hover { border-color: #5b5f67; color: #fff; }
+  .views { flex: 1; min-height: 0; position: relative; }
+  .view { position: absolute; inset: 0; display: none; overflow: auto; padding: 4px 12px 12px; }
+  .view.on { display: block; }
+  .bgimg { position: absolute; inset: 0; background-position: center; background-repeat: no-repeat; pointer-events: none; z-index: 0; }
+  .view > *:not(.bgimg) { position: relative; z-index: 1; }
+
+  /* ================= LIVE PAGE ================= */
+  .live { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
+  .pane { padding: 12px 12px 14px; }
+  .heads { display: flex; gap: 14px; margin: 0 0 12px 132px; }
+  .rhead { margin-left: 104px; }
+  .hblock { flex: 1; min-width: 0; }
+  .htitle { height: calc(26px * var(--u)); display: grid; place-items: center; font-size: 15px; letter-spacing: .06em; color: #f1f2f4;
+    border: 1px solid #8d929b; border-bottom-color: #3b3e44; border-radius: 3px; background: linear-gradient(#1a1b1f, #0a0b0d); margin-bottom: 2px; }
+  .hrow { display: flex; gap: 5px; margin-top: 5px; }
+  .hb { flex: 1; min-width: 0; height: calc(34px * var(--u)); position: relative; background: rgba(5,5,6,var(--pa)); color: #e2e4e8; font-size: calc(13px * var(--uf)); letter-spacing: .02em; border: 0; }
+  .hb::before, .hb::after { content: ""; position: absolute; width: 9px; height: 9px; border: 2px solid #8a8f98; pointer-events: none; }
+  .hb::before { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+  .hb::after { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+  .hb:hover::before, .hb:hover::after { border-color: #e2e4e8; }
+  .hb.on { background: linear-gradient(#7fb0ff, #3c74f0); color: #fff; box-shadow: 0 0 14px #4f8dff88; }
+  .hb.on::before, .hb.on::after { border-color: #cfe0ff; }
+  .hb.silver.on { background: var(--chrome); color: #0b0b0b; box-shadow: 0 0 12px #ffffff40; }
+  .hb.silver.on::before, .hb.silver.on::after { border-color: #fff; }
+
+  .cgrid { display: grid; gap: 6px; align-items: center; }
+  .lab { height: 100%; min-height: var(--fxh, calc(44px * var(--u))); display: grid; place-items: center; font-size: calc(17px * var(--uf)); letter-spacing: .02em; color: #f3f4f6;
+    background: linear-gradient(rgba(26,27,31,var(--pa)), rgba(8,9,10,var(--pa))); border: 1px solid #3c3f45; border-top-color: #9ea3ab; border-radius: 3px; position: relative; }
+  .lab .phi { position: absolute; right: 4px; top: 2px; font-size: 9px; letter-spacing: .08em; color: #8fb6ff; }
+  .lk { display: grid; place-items: center; height: var(--fxh, calc(44px * var(--u))); cursor: pointer; color: #9ea3ab; }
+  .lk svg { width: calc(26px * var(--uf)); height: calc(16px * var(--uf)); }
+  .lk.on { color: #fff; filter: drop-shadow(0 0 5px #8fb6ff); }
+  .lk.on .pill { fill: #4f8dff; }
+  .lk.all { cursor: default; color: #e6e8ec; }
+  .c { position: relative; aspect-ratio: 1 / 1; border-radius: 4px; cursor: pointer; border: 2px solid var(--c);
+    background: radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--c) 34%, transparent), rgba(5,5,6,var(--pa)) 72%);
+    box-shadow: inset 0 0 10px color-mix(in srgb, var(--c) 45%, transparent), 0 0 6px color-mix(in srgb, var(--c) 30%, transparent); transition: transform .05s, box-shadow .1s; }
+  .c:hover { box-shadow: inset 0 0 16px color-mix(in srgb, var(--c) 70%, transparent), 0 0 12px color-mix(in srgb, var(--c) 55%, transparent); }
+  .c:active { transform: scale(.92); }
+  .c.act { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 0 0 2px #fff, 0 0 18px var(--c); }
+  .c.off { --c: #c9ccd2; border-color: #c9ccd2; background: #020203; box-shadow: inset 0 0 8px #ffffff22; }
+  .c.off.act { background: #000; box-shadow: 0 0 0 2px #fff, 0 0 12px #fff8; }
+  .c.orig { --c: #9ea3ab; background: repeating-linear-gradient(135deg, #1a1b1f 0 4px, #0b0c0e 4px 8px); }
+  .c.orig.act { background: repeating-linear-gradient(135deg, #8d929b 0 4px, #5d6168 4px 8px); }
+  .c.white { background: radial-gradient(circle at 50% 120%, #ffffff40, rgba(5,5,6,var(--pa)) 72%); }
+  .colh { font-size: calc(10px * var(--uf)); color: var(--muted); text-align: center; letter-spacing: .04em; text-transform: uppercase; align-self: end; overflow: hidden; white-space: nowrap; padding-bottom: 2px; }
+  .bumprow { margin-top: 12px; padding-top: 12px; border-top: 1px solid #1b1d21; }
+  .c.bump.held { background: var(--c); box-shadow: 0 0 0 2px #fff, 0 0 24px var(--c); }
+
+  .fx { height: var(--fxh, calc(44px * var(--u))); border-radius: 4px; cursor: pointer; font-size: calc(10.5px * var(--uf)); line-height: 1.05; text-align: center; padding: 0 0 4px; letter-spacing: 0; color: #eaf1ff;
+    background: linear-gradient(180deg, #13264d, #091631); border: 2px solid #2f6bff; box-shadow: inset 0 0 10px #2f6bff55, 0 0 5px #2f6bff44;
+    display: grid; place-items: center; position: relative; overflow: hidden; }
+  .fx .sw { position: absolute; left: 4px; right: 4px; bottom: 3px; height: 4px; border-radius: 2px; }
+  .fx:hover { box-shadow: inset 0 0 16px #4f8dff88, 0 0 12px #4f8dff77; }
+  .fx.act { background: linear-gradient(180deg, #8fbaff, #3c74f0); color: #fff; border-color: #cfe0ff; box-shadow: 0 0 0 1px #fff, 0 0 18px #4f8dffaa; }
+  .fx.stop { border-color: #6c7078; background: linear-gradient(#17181c, #08090a); box-shadow: none; color: #c9ccd2; }
+  .fx.dimfx { border-color: #b9bdc4; background: linear-gradient(180deg, #23252a, #0c0d10); box-shadow: inset 0 0 10px #ffffff22; color: #fff; }
+  .fx.dimfx.act { background: var(--chrome); color: #000; }
+  .fxh { font-size: 10px; color: var(--muted); text-align: center; letter-spacing: .1em; }
+
+  .strobe { margin-top: 14px; padding-top: 12px; border-top: 1px solid #1b1d21; display: grid; grid-template-columns: 86px 1fr; gap: 8px 18px; align-items: center; }
+  .strobe .lab { min-height: calc(48px * var(--u)); font-size: 12px; letter-spacing: .12em; text-align: center; line-height: 1.15; }
+  .srow { display: flex; gap: 6px; }
+  .hit { flex: 1.5; height: calc(48px * var(--u)); border-radius: 5px; font-size: 14px; letter-spacing: .14em; color: #000; border: 1px solid #fff;
+    background: var(--chrome); box-shadow: 0 0 10px #ffffff33; touch-action: none; }
+  .hit.held { animation: strobe .1s steps(2) infinite; }
+  @keyframes strobe { 0% { background: #fff; box-shadow: 0 0 30px #fff; } 50% { background: #222; } }
+  .hit.dim { background: linear-gradient(#2a2c31, #0b0c0e); color: #fff; border-color: #9ea3ab; }
+  .latch { flex: .9; height: calc(48px * var(--u)); border-radius: 5px; background: linear-gradient(#17181c, #08090a); border: 1px solid #5b5f67; color: #d7d9de; font-size: 12px; letter-spacing: .12em; }
+  .latch.on { border-color: #fff; color: #000; background: var(--chrome); box-shadow: 0 0 12px #ffffff66; animation: pulse .6s infinite; }
+  .srate { display: flex; gap: 5px; flex: 2.6; }
+  .srate .hb { height: calc(48px * var(--u)); }
+
+  .bottom { display: grid; grid-template-columns: 170px 1fr; gap: 12px; margin-top: 12px; }
+  .panic { min-height: 92px; border-radius: 8px; background: linear-gradient(#ff4d5c, #b3172a); color: #fff; font-weight: 800; letter-spacing: .22em; font-size: 20px;
+    border: 1px solid #ff9aa3; box-shadow: 0 0 22px #ff2e4155, inset 0 1px 0 #ffffff55; }
+  .acts { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .act { height: calc(43px * var(--u)); border-radius: 5px; background: linear-gradient(rgba(21,22,26,var(--pa)), rgba(8,9,10,var(--pa))); color: #e7e9ee; border: 1px solid #2e3137; display: flex; align-items: center; gap: 8px; padding: 0 11px; text-align: left; font-size: calc(12.5px * var(--uf)); letter-spacing: .03em; }
+  .act:hover { border-color: #6c7078; }
+  .act:active { transform: translateY(1px); }
+  .act .d, .d { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .d.r { background: var(--red); box-shadow: 0 0 6px var(--red); } .d.b { background: var(--sel); box-shadow: 0 0 6px var(--sel); }
+  .d.s { background: #e6e8ec; box-shadow: 0 0 6px #fff; } .d.g { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .act.on { border-color: #e6e8ec; box-shadow: inset 0 0 0 1px #e6e8ec55; }
+  .act .k { margin-left: auto; font-size: 11px; color: var(--muted); }
+  .bpmcell { grid-column: span 2; display: grid; grid-template-columns: 50px 1fr 50px; padding: 0; overflow: hidden; }
+  .bpmcell > button { height: 100%; background: transparent; border: 0; color: #fff; font-size: 15px; }
+  .bpmcell > button:hover { background: #ffffff10; }
+  .bpmcell .mid { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-left: 1px solid #2e3137; border-right: 1px solid #2e3137; cursor: pointer; }
+  .bpmcell .mid b { margin-left: auto; font-size: 18px; }
+  .osclog { margin-top: 8px; display: flex; justify-content: flex-end; }
+  .osclog span { color: var(--muted); font-family: Consolas, monospace; font-size: 11.5px; }
+  .osclog span::before { content: "● "; color: var(--ok); }
+
+  .rcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .strobe { margin-top: 0; padding-top: 0; border-top: 0; }
+  .strobe .lab.click { cursor: pointer; }
+  .chase-fx { display: flex; gap: 5px; flex: 2.6; }
+  .chase-fx button { flex: 1; height: calc(48px * var(--u)); border-radius: 5px; background: #050506; border: 1px solid #3a3d43; color: #c9ccd2; font-size: calc(13px * var(--uf)); position: relative; }
+  .chase-fx button.on { border-color: #fff; color: #000; background: var(--chrome); }
+  .chase-fx button .o { position: absolute; right: 4px; top: 2px; font-size: 10px; }
+  .chase-fx button.cur { box-shadow: 0 0 0 2px #4f8dff, 0 0 14px #4f8dff; }
+  .sopts { display: flex; gap: 5px; flex: 2.6; }
+  .sopts .hb { height: calc(48px * var(--u)); font-size: calc(12px * var(--uf)); }
+  .bumpbtn { flex: 1; height: calc(48px * var(--u)); border-radius: 5px; font-size: calc(12.5px * var(--uf)); letter-spacing: .1em; border: 1px solid #5b5f67; background: linear-gradient(#17181c, #08090a); color: #e7e9ee; touch-action: none; }
+  .bumpbtn.white { background: var(--chrome); color: #000; border-color: #fff; }
+  .bumpbtn.black { background: #000; border-color: #c9ccd2; }
+  .bumpbtn.held { box-shadow: 0 0 0 2px #fff, 0 0 18px #fff; filter: brightness(1.4); }
+  .fxpages { display: flex; gap: 5px; margin: 0 0 10px calc(98px * var(--uf)); align-items: center; flex-wrap: wrap; }
+  .fxpages button { height: calc(30px * var(--u)); padding: 0 9px; border-radius: 4px; background: #08090a; border: 1px solid #2e3137; color: var(--muted); letter-spacing: .1em; font-size: calc(12px * var(--uf)); }
+  .fxpages button.on { background: var(--chrome); color: #000; border-color: #fff; }
+  .fxpages .sp { flex: 1; }
+  .fxpages .lbl { font-size: 10px; color: var(--muted); letter-spacing: .14em; margin-right: 2px; }
+  .bmode { font-size: calc(10px * var(--uf)); display: block; letter-spacing: .12em; color: #8fb6ff; margin-top: 2px; }
+
+  /* layouts */
+  .swapbar { display: none; gap: 6px; margin-bottom: 10px; }
+  .swapbar button { flex: 1; height: calc(46px * var(--u)); border-radius: 6px; background: linear-gradient(#15161a, #08090a); border: 1px solid #3a3d43; color: #c9ccd2; font-size: calc(15px * var(--uf)); letter-spacing: .16em; }
+  .swapbar button.on { background: var(--chrome); color: #000; border-color: #fff; box-shadow: 0 0 12px #ffffff33; }
+  body.lay-swap .swapbar { display: flex; }
+  body.lay-swap .live, body.lay-stack .live { grid-template-columns: minmax(0, 1fr); }
+  body.lay-swap[data-pane="color"] .rcol, body.lay-swap[data-pane="fx"] #paneColor, body.lay-swap[data-pane="strobe"] #paneColor,
+  body.lay-swap[data-pane="fx"] #paneStrobe, body.lay-swap[data-pane="strobe"] #paneFx { display: none; }
+  body.lay-swap[data-pane="control"] .live { display: none; }
+  body.lay-swap:not([data-pane="control"]) .bottom { display: none; }
+  body.lay-swap .bottom { margin-top: 0; }
+  body.lay-swap .acts { grid-template-columns: repeat(4, 1fr); }
+  .toppanic { display: none; height: calc(34px * var(--u)); padding: 0 18px; border-radius: 6px; background: linear-gradient(#ff4d5c, #b3172a); border: 1px solid #ff9aa3; color: #fff; font-weight: 800; letter-spacing: .18em; }
+  .toppanic { display: inline-block; }
+  .cgrid { justify-content: start; }
+  @media (hover: none) { .c:hover, .fx:hover, .hb:hover::before, .hb:hover::after, .act:hover, .btn:hover, .nav:hover { box-shadow: none; border-color: inherit; } }
+  .dsp { width: 430px; }
+  .bgpop.keys { width: min(780px, 94vw); padding: 16px 18px; max-height: 86vh; overflow: auto; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); }
+  .klist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+  .kgrp { grid-column: 1 / -1; font-size: 10px; letter-spacing: .18em; color: var(--muted); margin-top: 8px; border-bottom: 1px solid #1f2125; padding-bottom: 3px; }
+  .krow { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+  .krow .n { flex: 1; font-size: 13px; }
+  .krow .n small { color: var(--dim); font-weight: 400; margin-left: 4px; }
+  .kbox { min-width: 110px; height: 30px; border-radius: 5px; background: #000; border: 1px solid #3a3d43; color: #fff; font-family: Consolas, monospace; font-size: 13px; }
+  .kbox.empty { color: var(--dim); }
+  .kbox.listen { border-color: #4f8dff; box-shadow: 0 0 0 2px #4f8dff66; color: #8fb6ff; animation: pulse 1s infinite; }
+  .dsp .r > span:first-child { width: 72px; }
+  .dsp .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 4px; }
+  .dsp .presets button { height: 54px; border-radius: 6px; background: #08090a; border: 1px solid #2e3137; color: #fff; font-size: 12px; line-height: 1.15; }
+  .dsp .presets button small { display: block; color: var(--muted); font-weight: 400; font-size: 10px; margin-top: 2px; }
+  .dsp .presets button.on { background: var(--chrome); color: #000; border-color: #fff; }
+  .dsp .presets button.on small { color: #333; }
+  .dsp .zv { min-width: 58px; text-align: center; font-size: 15px; color: #fff; }
+  .dsp .url { margin-top: 12px; padding: 10px; border-radius: 6px; background: #000; border: 1px solid #2e3137; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .dsp .url b { color: #fff; font-family: Consolas, monospace; font-size: 14px; user-select: text; -webkit-user-select: text; }
+
+  /* ================= OTHER PAGES ================= */
+  .cards { display: grid; gap: 12px; }
+  .card { padding: 14px; min-width: 0; }
+  .card h3 { margin: 0 0 12px; font-size: 12px; letter-spacing: .18em; color: #d9dce1; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .card h3 .sp { flex: 1; }
+  .hint { color: var(--muted); font-weight: 400; font-size: 12px; letter-spacing: .02em; }
+  .btn { height: 32px; padding: 0 13px; border-radius: 5px; background: linear-gradient(#1b1c20, #0b0c0e); border: 1px solid #3a3d43; color: #e7e9ee; letter-spacing: .04em; }
+  .btn:hover { border-color: #8d929b; }
+  .btn.pri { background: var(--chrome); color: #000; border-color: #fff; }
+  .btn.warn { border-color: var(--red); color: #ffc4ca; }
+  .btn.sm { height: 26px; padding: 0 9px; font-size: 12px; }
+  .seg { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .seg button { height: 30px; padding: 0 12px; border-radius: 4px; background: #08090a; border: 1px solid #2e3137; color: var(--muted); }
+  .seg button.on { background: var(--chrome); color: #000; border-color: #fff; }
+  .frm { display: grid; grid-template-columns: 96px 1fr; gap: 9px 10px; align-items: center; }
+  .frm > label { font-size: 11px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+  .enc { display: inline-grid; grid-template-columns: 30px 70px 30px; gap: 4px; align-items: center; }
+  .enc button { height: 28px; border-radius: 4px; background: #111215; border: 1px solid #3a3d43; }
+  .enc .v { text-align: center; height: 28px; line-height: 26px; border-radius: 4px; background: #000; border: 1px solid #2e3137; color: #fff; }
+  .steps { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .step { width: 40px; height: 32px; border-radius: 4px; cursor: pointer; position: relative; border: 2px solid #0000; }
+  .step span { position: absolute; left: 3px; top: 1px; font-size: 10px; color: #000; background: #fff9; border-radius: 3px; padding: 0 3px; }
+  .step.live { border-color: #fff; }
+  .mini { display: flex; flex-wrap: wrap; gap: 4px; }
+  .mini .m { width: 26px; height: 22px; border-radius: 3px; cursor: pointer; border: 1px solid #0006; }
+  canvas.wave { width: 100%; height: 170px; display: block; border-radius: 6px; background: #030304; border: 1px solid #24262b; }
+  .pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .pt { background: #08090a; border: 1px solid #2e3137; border-radius: 6px; padding: 8px; cursor: pointer; }
+  .pt:hover { border-color: #b9bdc4; }
+  .pt .ic { height: 26px; border-radius: 4px; overflow: hidden; display: flex; align-items: center; }
+  .pt .nm { margin-top: 6px; font-size: 12px; }
+  .pt .no { font-size: 10px; color: var(--dim); }
+  .menc { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 14px; background: #08090a; border: 1px solid #2e3137; border-radius: 6px; min-width: 104px; }
+  .menc .t { font-size: 10px; letter-spacing: .16em; color: var(--muted); }
+  .menc .v { font-size: 22px; color: #fff; }
+  .menc.off .v { color: var(--dim); }
+  .menc .bb { display: flex; gap: 4px; }
+  .menc .bb button { width: 30px; height: 24px; border-radius: 4px; background: #111215; border: 1px solid #3a3d43; }
+  .wbgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .wbgrid button { height: 58px; border-radius: 6px; background: #08090a; border: 1px solid #2e3137; color: #fff; }
+  .wbgrid button small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 3px; }
+  .wbgrid button:hover { border-color: #b9bdc4; }
+  .wbgrid button.on { background: var(--chrome); color: #000; border-color: #fff; }
+  .wbgrid button.on small { color: #333; }
+  .fixrow { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fxl { min-width: 72px; height: 56px; border-radius: 6px; background: #050506; border: 1px solid #2e3137; cursor: pointer; padding: 6px 8px; position: relative; }
+  .fxl b { font-size: 15px; }
+  .fxl .z { font-size: 10px; color: var(--dim); display: block; }
+  .fxl .lamp { position: absolute; right: 8px; top: 8px; width: 14px; height: 14px; border-radius: 50%; }
+  .fxl.sel { border-color: #fff; box-shadow: 0 0 10px #ffffff33; }
+  .fxl .o { position: absolute; right: 7px; bottom: 5px; font-size: 10px; color: #fff; }
+  .execs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .ex { height: 92px; border-radius: 6px; background: #08090a; border: 1px solid #2e3137; padding: 10px; cursor: pointer; position: relative; }
+  .ex .no { font-size: 11px; color: var(--muted); letter-spacing: .1em; }
+  .ex .nm { font-size: 15px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ex .st { position: absolute; left: 10px; bottom: 8px; font-size: 11px; color: var(--dim); }
+  .ex .lamp { position: absolute; right: 10px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: #24262b; }
+  .ex.on { border-color: #e6e8ec; box-shadow: inset 0 0 18px #ffffff12; }
+  .ex.on .lamp { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .ex.on .st { color: var(--ok); }
+  .ex.empty .nm { color: var(--dim); font-weight: 400; }
+  body.storing .ex { border-color: var(--red); }
+  body.deleting .ex:not(.empty) { border-color: var(--amber); }
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl td, .tbl th { padding: 6px; text-align: left; border-bottom: 1px solid #1b1d21; font-size: 12px; }
+  .tbl th { color: var(--muted); font-size: 10px; letter-spacing: .14em; font-weight: 600; }
+  .tbl input[type=text], .tbl input[type=number] { background: #000; color: #fff; border: 1px solid #2e3137; border-radius: 4px; padding: 6px 8px; font: inherit; width: 100%; }
+  .tick { display: inline-flex; gap: 3px; }
+  .tick label { display: inline-grid; place-items: center; width: 32px; height: 26px; border-radius: 4px; background: #000; border: 1px solid #2e3137; font-size: 11px; cursor: pointer; }
+  .tick input { display: none; }
+  .tick label:has(input:checked) { border-color: #fff; background: var(--chrome); color: #000; }
+  .bgpop { position: fixed; z-index: 40; width: 340px; background: #0a0b0d; border: 1px solid #5b5f67; border-radius: 8px; padding: 14px; box-shadow: 0 14px 40px #000c; display: none; }
+  .bgpop.show { display: block; }
+  .bgpop h4 { margin: 0 0 10px; font-size: 12px; letter-spacing: .18em; color: var(--muted); font-weight: 600; }
+  .bgpop .thumb { height: 120px; border-radius: 6px; background: #000 center/cover no-repeat; border: 1px dashed #3a3d43; display: grid; place-items: center; color: var(--muted); font-weight: 400; font-size: 12px; cursor: pointer; }
+  .bgpop .r { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; }
+  .bgpop .r > span:first-child { width: 64px; color: var(--muted); font-size: 11px; letter-spacing: .1em; }
+  .bgpop input[type=range] { flex: 1; accent-color: #c9ccd2; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #0a0b0d; border: 1px solid #b9bdc4; color: #fff; padding: 9px 16px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; letter-spacing: .04em; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side">
+    <div class="logo">
+      <div class="mk"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"><path d="M3 21 12 3l9 18"/><path d="M7.5 13h9"/><circle cx="12" cy="3" r="1.4" fill="#111"/></svg></div>
+      <div><b class="chrome-text">LASER DESK</b><span>BEYOND · OSC CONSOLE</span></div>
+    </div>
+    <button class="collapse" id="collapseBtn" title="Collapse / expand sidebar ( [ )"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg><span>COLLAPSE</span></button>
+
+    <div class="sec" data-g="g1"><span class="car">▾</span><span>LIVE</span></div>
+    <div class="grp" id="g1">
+      <div class="nav on" data-view="vLive" title="Live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Live</span></div>
+      <div class="nav" data-view="vExec" title="Executors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg><span>Executors</span></div>
+    </div>
+    <div class="sec" data-g="g2"><span class="car">▾</span><span>PROGRAM</span></div>
+    <div class="grp" id="g2">
+      <div class="nav" data-view="vPhaser" title="Phaser editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c3-8 5-8 8 0s5 8 8 0 3-4 4-4"/></svg><span>Phaser Editor</span></div>
+    </div>
+    <div class="sec" data-g="g3"><span class="car">▾</span><span>SETUP</span></div>
+    <div class="grp" id="g3">
+      <div class="nav" data-view="vSetup" title="Zones & rows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Zones &amp; Rows</span></div>
+      <div class="nav" data-view="vSetup" data-scroll="bridge" title="Bridge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7a5 5 0 0 1 0 10M17 7a5 5 0 0 0 0 10M7 12h10"/></svg><span>Bridge</span></div>
+    </div>
+    <div class="grow"></div>
+    <div class="sidechip" id="sideBridge" title="Bridge to BEYOND"><span class="d"></span><span id="sideBridgeT">Bridge · OSC</span></div>
+    <div class="sidechip plain" title="BPM"><span class="d" id="beatDot"></span><span>BPM <b id="sideBpm">120</b></span></div>
+    <div class="sbpm"><button id="sHalf">÷2</button><button id="sTap">TAP</button><button id="sDouble">×2</button></div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <div class="chips">
+      <span class="chip" id="chLasers"><span class="d"></span>LASERS ?</span>
+      <button class="showside" id="showSide" title="Show the sidebar">☰</button>
+      <span class="fader" id="brtFader" title="Drag left/right: master brightness · double-tap: 100%"><span class="fill" id="brtFill"></span><span class="knob" id="brtKnob"></span><span class="lbl"><span>BRT</span><b id="brtVal">100%</b></span></span>
+      <span class="fader hue" id="hueFader" title="Drag left/right: rotate every color's hue · double-tap: reset"><span class="knob" id="hueKnob"></span><span class="lbl"><span>HUE</span><b id="hueVal">0°</b></span></span>
+      <span class="chip" id="chBridge"><span class="d"></span>BRIDGE —</span>
+      <span class="chip" id="chFx"><span class="d"></span>FX 0</span>
+      <span class="chip" id="chStrobe"><span class="d"></span>STROBE —</span>
+      <span class="sp"></span>
+      <button class="toppanic" id="topPanic">PANIC</button>
+      <button class="bigbtn release" id="releaseTop" title="Release every color, FX and strobe from the desk">RELEASE</button>
+      <button class="bigbtn blackout" id="blackoutBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>BLACKOUT</button>
+    </div>
+    <div class="tabbar">
+      <div class="tab on" data-view="vLive">LIVE</div>
+      <div class="tab" data-view="vExec">EXECUTORS</div>
+      <div class="tab" data-view="vPhaser">PHASER EDITOR</div>
+      <div class="tab" data-view="vSetup">SETUP</div>
+      <span class="sp"></span>
+      <span class="tool" id="dspBtn">⛶ Display</span>
+      <span class="tool" id="bgBtn">▣ Background</span>
+      <span class="tool" id="relayBtn">⟳ Refresh</span>
+    </div>
+
+    <div class="views">
+      <!-- ================= LIVE ================= -->
+      <section class="view on" id="vLive"><div class="bgimg"></div>
+        <div class="swapbar" id="swapbar"><button data-p="color">COLOR</button><button data-p="fx">PHASER FX</button><button data-p="strobe">STROBE</button><button data-p="control">CONTROL</button></div>
+        <div class="live">
+          <div class="pane cbox" id="paneColor">
+            <div class="heads">
+              <div class="hblock"><div class="htitle">Fade</div><div class="hrow" id="fadeRow"></div></div>
+              <div class="hblock"><div class="htitle">Sweep</div><div class="hrow" id="sweepDir"></div><div class="hrow" id="sweepTime"></div></div>
+            </div>
+            <div class="cgrid" id="cgrid"></div>
+            <div class="cgrid bumprow" id="bgrid"></div>
+          </div>
+          <div class="rcol">
+          <div class="pane cbox" id="paneFx">
+            <div class="heads rhead">
+              <div class="hblock"><div class="htitle">Speed</div><div class="hrow" id="speedRow"></div></div>
+              <div class="hblock"><div class="htitle">Spread</div><div class="hrow" id="spreadRow"></div></div>
+            </div>
+            <div class="fxpages"><span id="fxPages" style="display:flex;gap:5px"></span><span class="sp"></span><span class="lbl">STYLE</span><span id="fxStyle" style="display:flex;gap:5px"></span></div>
+            <div class="cgrid" id="fxgrid"></div>
+          </div>
+          <div class="pane cbox" id="paneStrobe">
+            <div class="strobe">
+              <div class="lab">WHITE<br>HIT</div>
+              <div class="srow"><button class="hit" id="whiteHit">HOLD</button><button class="latch" id="whiteLatch">LATCH</button><div class="srate" id="rateW"></div></div>
+              <div class="lab">DIM<br>STROBE</div>
+              <div class="srow"><button class="hit dim" id="dimHit">HOLD</button><button class="latch" id="dimLatch">LATCH</button><div class="srate" id="rateD"></div></div>
+              <div class="lab">ZONE<br>CHASE</div>
+              <div class="srow"><button class="hit" id="chaseHit">HOLD</button><button class="latch" id="chaseLatch">LATCH</button><div class="chase-fx" id="chaseFx"></div></div>
+              <div class="lab">CHASE<br>STYLE</div>
+              <div class="srow"><div class="sopts" id="chaseMode"></div><div class="sopts" id="chasePat"></div></div>
+              <div class="lab">CHASE<br>RATE</div>
+              <div class="srow"><div class="srate" id="rateC" style="flex:1"></div></div>
+              <div class="lab">STROBE<br>BUMP</div>
+              <div class="srow" id="sbumps">
+                <button class="bumpbtn white" data-b="white">WHITE</button><button class="bumpbtn" data-b="full">FULL ON</button>
+                <button class="bumpbtn black" data-b="black">BLACK</button><button class="bumpbtn" data-b="flash">FLASH ×1</button><button class="bumpbtn" data-b="burst">BURST</button>
+              </div>
+            </div>
+            <div class="hint" style="margin-top:10px">Strobes and bumps hit the linked rows (toggle switch next to a row name), or everything when none are linked. Zone Chase runs through the lasers you tap, in that order. Keyboard shortcuts: CONTROL › ⌨ Edit keyboard.</div>
+          </div>
+          </div>
+        </div>
+        <div class="bottom">
+          <button class="panic" id="panic">PANIC</button>
+          <div>
+            <div class="acts">
+              <button class="act" data-a="enable"><span class="d r"></span>Enable output</button>
+              <button class="act" data-a="stopall"><span class="d r"></span>Stop all cues</button>
+              <button class="act" data-a="resetlc"><span class="d r"></span>Reset live control</button>
+              <button class="act" data-a="oneper"><span class="d b"></span>One Per</button>
+              <button class="act" data-a="multi"><span class="d b"></span>Multi Cue</button>
+              <button class="act" data-a="pause"><span class="d b"></span>Pause<span class="k" id="pauseK">off</span></button>
+              <button class="act" data-a="unselect"><span class="d b"></span>UnSelect Zones</button>
+              <button class="act" data-a="resync"><span class="d s"></span>Beat resync</button>
+              <div class="act bpmcell"><button id="bHalf">÷2</button><div class="mid" id="bSend" title="Send this BPM to BEYOND"><span class="d s"></span>BPM<b id="bpmK">120</b></div><button id="bDouble">×2</button></div>
+              <button class="act" data-a="tap"><span class="d s"></span>Tap tempo<span class="k">T</span></button>
+              <button class="act" data-a="fxstop"><span class="d g"></span>Stop all FX</button>
+              <button class="act" data-a="scene"><span class="d g"></span>Save scene</button>
+              <button class="act" data-a="unlink"><span class="d g"></span>Unlink rows</button>
+              <button class="act" data-a="keys"><span class="d s"></span>⌨ Edit keyboard</button>
+            </div>
+            <div class="osclog"><span id="osclog">waiting…</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= EXECUTORS ================= -->
+      <section class="view" id="vExec"><div class="bgimg"></div>
+        <div class="cards">
+          <div class="card cbox">
+            <h3>EXECUTORS <span class="hint">tap = on/off · the Live page wins over executors</span><span class="sp"></span>
+              <button class="btn" id="storeBtn">Store</button><button class="btn" id="delBtn">Delete</button></h3>
+            <div class="execs" id="execs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PHASER EDITOR ================= -->
+      <section class="view" id="vPhaser"><div class="bgimg"></div>
+        <div class="cards" style="grid-template-columns: 1.2fr 1fr">
+          <div class="card cbox">
+            <h3>SELECTION <span class="hint">tap lasers in the order the phaser should travel</span><span class="sp"></span>
+              <button class="btn sm" id="selAll">All</button><button class="btn sm" id="selNone">None</button></h3>
+            <div class="fixrow" id="fixRow"></div>
+            <div class="mini" style="margin-top:10px" id="grpRow"></div>
+          </div>
+          <div class="card cbox">
+            <h3>WINGS &amp; BLOCKS <span class="sp"></span><button class="btn sm" id="matReset">Reset</button></h3>
+            <div class="wbgrid" id="wbGrid"></div>
+          </div>
+          <div class="card cbox">
+            <h3>PHASER <span class="sp"></span><div class="seg" id="attrTabs"><button data-a="color" class="on">COLOR</button><button data-a="dimmer">DIMMER</button></div></h3>
+            <div class="frm" id="colorEdit">
+              <label>Mode</label><div class="seg" id="colorMode"><button data-m="steps" class="on">Steps</button><button data-m="rainbow">Rainbow</button></div>
+              <label class="stepsOnly">Steps</label><div class="steps stepsOnly" id="steps"></div>
+              <label class="stepsOnly">Add step</label><div class="mini stepsOnly" id="addStep"></div>
+              <label class="stepsOnly">Transition</label><div class="seg stepsOnly" id="trans"><button data-t="fade" class="on">Fade</button><button data-t="snap">Snap</button></div>
+            </div>
+            <div class="frm" id="dimEdit" style="display:none">
+              <label>Form</label><div class="seg" id="forms"><button data-f="sine" class="on">Sine</button><button data-f="pulse">Pulse</button><button data-f="ramp">Ramp ↑</button><button data-f="rampdn">Ramp ↓</button><button data-f="tri">Swing</button></div>
+              <label>Width</label><div class="enc" data-k="width"><button>−</button><div class="v"></div><button>+</button></div>
+              <label>Low</label><div class="enc" data-k="low"><button>−</button><div class="v"></div><button>+</button></div>
+              <label>High</label><div class="enc" data-k="high"><button>−</button><div class="v"></div><button>+</button></div>
+            </div>
+            <div class="frm" style="margin-top:9px">
+              <label>Speed</label><div class="seg" id="beats"></div>
+              <label>Phase</label><div style="display:flex;gap:8px;align-items:center"><div class="enc" data-k="phFrom"><button>−</button><div class="v"></div><button>+</button></div><span class="hint">to</span><div class="enc" data-k="phTo"><button>−</button><div class="v"></div><button>+</button></div></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" id="applyPh" style="flex:1">APPLY TO SELECTION</button><button class="btn" id="stopPh">Stop</button><button class="btn" id="savePh">Save as FX</button></div>
+          </div>
+          <div class="card cbox">
+            <h3>PREVIEW <span class="hint" id="pvFor"></span></h3>
+            <canvas class="wave" id="wave" width="900" height="340"></canvas>
+            <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap" id="matrow"></div>
+          </div>
+          <div class="card cbox" style="grid-column: 1 / -1">
+            <h3>PHASER POOL <span class="hint">tap = apply to selection · "Save as FX" adds your own phaser to the Live page</span></h3>
+            <div class="pool" id="phPool"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SETUP ================= -->
+      <section class="view" id="vSetup"><div class="bgimg"></div>
+        <div class="cards" style="grid-template-columns: 1fr 1fr">
+          <div class="card cbox" id="zones">
+            <h3>ZONES · LASERS <span class="hint">BEYOND's first zone is 0</span><span class="sp"></span><button class="btn sm" id="addFix">+ Laser</button></h3>
+            <table class="tbl"><thead><tr><th>NAME (LEFT → RIGHT)</th><th>ZONE</th><th></th></tr></thead><tbody id="fixRows"></tbody></table>
+          </div>
+          <div class="card cbox">
+            <h3>ROWS <span class="hint">which lasers each row controls</span><span class="sp"></span><button class="btn sm" id="addRow">+ Row</button></h3>
+            <table class="tbl"><thead><tr><th>ROW</th><th>LASERS</th><th></th></tr></thead><tbody id="rowRows"></tbody></table>
+          </div>
+          <div class="card cbox" id="bridge" style="grid-column: 1 / -1">
+            <h3>BRIDGE</h3>
+            <div class="hint" id="bridgeInfo"></div>
+            <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" id="setupSave">SAVE SETUP</button><button class="btn" id="setupReset">Defaults</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="bgpop" id="bgPop">
+  <h4>BACKGROUND</h4>
+  <div class="thumb" id="bgThumb">Click to choose a picture</div>
+  <input type="file" id="bgFile" accept="image/*" hidden>
+  <div class="r"><span>PANELS</span><input type="range" id="bgOp" min="0" max="100" step="5"><span id="bgOpV"></span></div>
+  <div class="hint" style="margin-top:2px">Panel opacity: lower lets the picture show through the buttons and panels.</div>
+  <div class="r"><span>FIT</span><div class="seg" id="bgFit"><button data-f="cover">Fill</button><button data-f="contain">Fit</button><button data-f="auto">Original</button></div></div>
+  <div class="r"><span>PAGE</span><div class="seg" id="bgWhere"><button data-w="all">All pages</button><button data-w="vLive">Live</button><button data-w="vExec">Executors</button><button data-w="vPhaser">Phaser</button><button data-w="vSetup">Setup</button></div></div>
+  <div class="hint" id="bgNote" style="margin-top:6px"></div>
+  <div class="r" style="justify-content:flex-end"><button class="btn sm" id="bgPick">Choose picture…</button><button class="btn sm warn" id="bgClear">Remove</button></div>
+</div>
+<div class="bgpop dsp" id="dspPop">
+  <h4>DISPLAY</h4>
+  <div class="presets" id="dspPresets"></div>
+  <div class="r"><span>LAYOUT</span><div class="seg" id="dspLayout"><button data-l="side">Side by side</button><button data-l="swap">Swap</button><button data-l="stack">Stacked</button></div></div>
+  <div class="r"><span>BUTTONS</span><div class="seg" id="dspSize"><button data-s="S">S</button><button data-s="M">M</button><button data-s="L">L</button><button data-s="XL">XL</button></div></div>
+  <div class="r"><span>SCALE</span><button class="btn sm" id="zDown">−</button><span class="zv" id="zVal"></span><button class="btn sm" id="zUp">+</button><button class="btn sm" id="zFit">Fit</button></div>
+  <div class="r"><span>FADERS</span><input type="range" id="sensR" min="0.25" max="3" step="0.25"><span id="sensV" style="width:42px;text-align:right"></span></div>
+  <div class="r"><span>SIDEBAR</span><div class="seg" id="dspSide"><button data-c="0">Open</button><button data-c="1">Icons only</button><button data-c="2">Hidden</button></div></div>
+  <div class="r"><span>SCREEN</span><button class="btn sm" id="fsBtn">Full screen</button><span class="hint" id="dspRes"></span></div>
+  <div class="url" id="dspUrl">Checking iPad access…</div>
+</div>
+<div class="bgpop keys" id="keyPop">
+  <h4>KEYBOARD SHORTCUTS <span class="hint" style="letter-spacing:0;margin-left:6px">click a key box, then press any key · <b>Backspace</b> or <b>Delete</b> clears it · <b>Esc</b> cancels</span></h4>
+  <div class="klist" id="keyList"></div>
+  <div class="r" style="justify-content:flex-end;margin-top:12px"><button class="btn sm" id="keyDefaults">Reset to defaults</button><button class="btn sm" id="keyClearAll">Clear all</button><button class="btn sm pri" id="keyDone">Done</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   Laser Desk — color, FX and strobe desk for BEYOND (Essentials-friendly)
+   Color  = Live Control "Color" slider per zone: 0 original · 34-220 hue · 255 white
+   Dimmer = Live Control brightness per zone (0-100)
+   ========================================================================= */
+const ORIGINAL = 0, LO = 34, HI = 220, WHITE = 255;
+const hueV = h => Math.round((LO + (HI - LO) * (((h % 360) + 360) % 360) / 360) * 10) / 10;
+const COLS = [
+  ['Red', 0], ['Orange', 24], ['Amber', 38], ['Yellow', 56], ['Lime', 90], ['Green', 120], ['Mint', 150],
+  ['Cyan', 180], ['Sky', 198], ['Blue', 222], ['Deep', 240], ['Indigo', 258], ['Violet', 276], ['Magenta', 300], ['Pink', 325],
+].map(([n, h]) => [n, hueV(h)]).concat([['White', WHITE]]);
+const FADES = [0, 0.5, 1, 2, 3, 5];
+const SWEEP_T = [[0, '0'], [0.25, '¼'], [0.5, '½'], [1, '1'], [2, '2'], [3, '3']];
+const SWEEP_D = [['co', '«‹ ›»'], ['oi', '›» «‹'], ['rl', '«‹'], ['lr', '›»']];
+const SPEEDS = [[0.5, '½'], [1, '1'], [2, '2'], [4, '4'], [8, '8'], [16, '16']];
+const SPREADS = [['lin', 'Line'], ['w2', 'Wing'], ['b2', 'Blk 2'], ['g2', 'Grp 2'], ['tog', 'Same']];
+const SPREAD_M = { lin: { blocks: 1, groups: 1, wings: 1 }, w2: { blocks: 1, groups: 1, wings: 2 }, b2: { blocks: 2, groups: 1, wings: 1 }, g2: { blocks: 1, groups: 2, wings: 1 }, tog: { blocks: 1, groups: 1, wings: 1, same: true } };
+const RATES = [[1, '1b'], [0.5, '½b'], [0.25, '¼b'], [-6, '6Hz'], [-10, '10Hz']];   // positive = beats per flash, negative = Hz
+
+/* Color FX for the Live page. kind 'ph' = moving phaser · 'split' = static alternating colors */
+const FX = [
+  { id: 'rainbow', name: 'Rainbow', kind: 'ph', p: { attr: 'color', mode: 'rainbow' }, sw: 'linear-gradient(90deg,#f33,#fd3,#3f6,#3df,#53f,#f3d)' },
+  { id: 'fireice', name: 'Fire/Ice', kind: 'ph', p: { attr: 'color', mode: 'steps', steps: [hueV(18), hueV(198)], trans: 'fade' }, sw: 'linear-gradient(90deg,#ff5a1a 50%,#2ec8ff 50%)' },
+  { id: 'redblue', name: 'Red/Blue', kind: 'ph', p: { attr: 'color', mode: 'steps', steps: [hueV(0), hueV(225)], trans: 'snap' }, sw: 'linear-gradient(90deg,#f22 50%,#26f 50%)' },
+  { id: 'sunset', name: 'Sunset', kind: 'ph', p: { attr: 'color', mode: 'steps', steps: [hueV(0), hueV(28), hueV(320)], trans: 'fade' }, sw: 'linear-gradient(90deg,#f22,#f80,#f2a)' },
+  { id: 'ocean', name: 'Ocean', kind: 'ph', p: { attr: 'color', mode: 'steps', steps: [hueV(180), hueV(205), hueV(235)], trans: 'fade' }, sw: 'linear-gradient(90deg,#2ff,#29f,#23f)' },
+  { id: 'toxic', name: 'Toxic', kind: 'ph', p: { attr: 'color', mode: 'steps', steps: [hueV(95), hueV(130), hueV(170)], trans: 'fade' }, sw: 'linear-gradient(90deg,#9f2,#2f5,#2fc)' },
+  { id: 'splitfi', name: 'Split F/I', kind: 'split', colors: [hueV(18), hueV(198)], sw: 'repeating-linear-gradient(90deg,#ff5a1a 0 8px,#2ec8ff 8px 16px)' },
+  { id: 'splitrb', name: 'Split R/B', kind: 'split', colors: [hueV(0), hueV(225)], sw: 'repeating-linear-gradient(90deg,#f22 0 8px,#26f 8px 16px)' },
+  { id: 'dimchase', name: 'Dim Chase', kind: 'ph', dim: true, p: { attr: 'dimmer', form: 'pulse', width: 30, low: 0, high: 100 } },
+  { id: 'dimwave', name: 'Dim Wave', kind: 'ph', dim: true, p: { attr: 'dimmer', form: 'sine', width: 100, low: 0, high: 100 } },
+];
+
+/* More Color FX pages. 'duo'/'trio' entries follow the STYLE switch (Fade / Snap / Split) */
+const H = hueV;
+const FX_PAGES = [
+  { id: 'classic', name: 'CLASSIC', fx: null },
+  { id: 'duo', name: 'DUO', fx: [
+    ['Pink / Cyan', [H(325), H(185)]], ['Purple / Gold', [H(275), H(45)]], ['Green / Mag', [H(120), H(300)]], ['Red / White', [H(0), WHITE]],
+    ['Blue / White', [H(228), WHITE]], ['Orange / Purple', [H(24), H(270)]], ['Lime / Blue', [H(90), H(232)]], ['Amber / Teal', [H(38), H(170)]],
+    ['Red / Cyan', [H(0), H(185)]], ['Yellow / Blue', [H(56), H(235)]] ] },
+  { id: 'themes', name: 'THEMES', fx: [
+    ['Miami', [H(325), H(185), H(275)]], ['Tropical', [H(90), H(56), H(185)]], ['Lava', [H(0), H(20), H(45)]], ['Galaxy', [H(250), H(275), H(305)]],
+    ['Arctic', [WHITE, H(198), H(228)]], ['Forest', [H(120), H(150), H(90)]], ['Candy', [H(325), H(270), H(198)]], ['Neon', [H(95), H(305), H(185)]],
+    ['Police', [H(0), H(232), WHITE]], ['Stars', [H(0), WHITE, H(232)]] ] },
+  { id: 'dim', name: 'DIMMER', fx: 'dim' },
+];
+const DIM_FX = [
+  { id: 'd_chase', name: 'Chase', p: { form: 'pulse', width: 30, low: 0, high: 100 } },
+  { id: 'd_wave', name: 'Wave', p: { form: 'sine', width: 100, low: 0, high: 100 } },
+  { id: 'd_breathe', name: 'Breathe', p: { form: 'sine', width: 100, low: 25, high: 100 }, same: true },
+  { id: 'd_saw', name: 'Saw ↑', p: { form: 'ramp', width: 100, low: 0, high: 100 } },
+  { id: 'd_sawd', name: 'Saw ↓', p: { form: 'rampdn', width: 100, low: 0, high: 100 } },
+  { id: 'd_pong', name: 'Ping-Pong', p: { form: 'tri', width: 50, low: 0, high: 100 } },
+  { id: 'd_blink', name: 'Blink', p: { form: 'pulse', width: 50, low: 0, high: 100 }, same: true },
+  { id: 'd_flick', name: 'Flicker', p: { form: 'pulse', width: 12, low: 15, high: 100 } },
+  { id: 'd_half', name: 'Half Wave', p: { form: 'sine', width: 100, low: 50, high: 100 } },
+  { id: 'd_spark', name: 'Sparkle', p: { form: 'pulse', width: 8, low: 0, high: 100 } },
+].map(d => ({ ...d, kind: 'ph', dim: true, p: { attr: 'dimmer', ...d.p } }));
+const STYLES = [['fade', 'Fade'], ['snap', 'Snap'], ['split', 'Split']];
+
+const DEFAULT_FIX = [{ name: 'L1', zone: 1 }, { name: 'L2', zone: 2 }, { name: 'L3', zone: 0 }, { name: 'L4', zone: 3 }];
+const DEFAULT_ROWS = [
+  { name: 'Main', fx: [0, 3] }, { name: 'Accent', fx: [1, 2] },
+  { name: 'FX1', fx: [0] }, { name: 'FX2', fx: [1] }, { name: 'FX3', fx: [2] }, { name: 'FX4', fx: [3] },
+];
+const PRESETS = [
+  { name: 'Rainbow', attr: 'color', mode: 'rainbow', beats: 4, phFrom: 0, phTo: 360 },
+  { name: 'Fire & Ice', attr: 'color', mode: 'steps', steps: [hueV(18), hueV(198)], trans: 'fade', beats: 4, phFrom: 0, phTo: 360 },
+  { name: 'Red / Blue', attr: 'color', mode: 'steps', steps: [hueV(0), hueV(225)], trans: 'snap', beats: 2, phFrom: 0, phTo: 360 },
+  { name: 'RGB', attr: 'color', mode: 'steps', steps: [hueV(0), hueV(120), hueV(240)], trans: 'snap', beats: 3, phFrom: 0, phTo: 360 },
+  { name: 'Dim Chase', attr: 'dimmer', form: 'pulse', width: 25, low: 0, high: 100, beats: 1, phFrom: 0, phTo: 360 },
+  { name: 'Dim Wave', attr: 'dimmer', form: 'sine', width: 100, low: 0, high: 100, beats: 4, phFrom: 0, phTo: 360 },
+  { name: 'Breathe', attr: 'dimmer', form: 'sine', width: 100, low: 20, high: 100, beats: 8, phFrom: 0, phTo: 0 },
+  { name: 'Ping-Pong', attr: 'dimmer', form: 'tri', width: 50, low: 0, high: 100, beats: 2, phFrom: 0, phTo: 360 },
+];
+const WB = [
+  { t: 'Linear', s: 'one direction', m: { blocks: 1, groups: 1, wings: 1 } },
+  { t: '2 Wings', s: 'mirror from center', m: { blocks: 1, groups: 1, wings: 2 } },
+  { t: '3 Wings', s: 'out · in · out', m: { blocks: 1, groups: 1, wings: 3 } },
+  { t: 'Blocks 2', s: 'pairs together', m: { blocks: 2, groups: 1, wings: 1 } },
+  { t: 'Blocks 3', s: 'triples together', m: { blocks: 3, groups: 1, wings: 1 } },
+  { t: 'Groups 2', s: 'odd / even', m: { blocks: 1, groups: 2, wings: 1 } },
+  { t: 'Groups 3', s: 'every third', m: { blocks: 1, groups: 3, wings: 1 } },
+  { t: '2 Wings · Blocks 2', s: 'mirror, paired', m: { blocks: 2, groups: 1, wings: 2 } },
+  { t: 'All Together', s: 'no spread', m: { blocks: 1, groups: 1, wings: 1 }, phase: [0, 0] },
+];
+
+/* ---------------- persistence ---------------- */
+const KEY = 'laserdesk-v4';
+const S = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.fixtures) return s; } catch (e) {} return {}; })();
+let fixtures = S.fixtures || DEFAULT_FIX.map(f => ({ ...f }));
+let rows = S.rows || DEFAULT_ROWS.map(r => ({ ...r, fx: r.fx.slice() }));
+let userPh = S.userPh || [];
+let executors = S.executors || Array(10).fill(null);
+let bpm = S.bpm || 120;
+let ui = { collapsed: false, shut: [], fade: 0, sweepT: 0, sweepD: 'lr', speed: 4, spread: 'lin', rateW: -10, rateD: 0.25, rateC: 0.5, fxPage: 'classic', fxStyle: 'fade',
+  chaseFx: [], chaseMode: 'white', chasePat: 'lr', bumpMode: 'hold', sens: 1, ...(S.ui || {}) };
+let pushT = null, serverReady = false;
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify({ fixtures, rows, userPh, executors, bpm, ui })); } catch (e) {}
+  if (!serverReady) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(() => { fetch('/state', { method: 'POST', body: JSON.stringify({ v: 1, fixtures, rows, userPh, executors, bpm }) }).catch(() => {}); }, 600);
+}
+
+/* ---------------- state ---------------- */
+let prog = fixtures.map(() => ({ color: null, dimmer: null }));
+let masterBrt = 100;
+let linked = [];
+let selection = [];
+let mat = { blocks: 1, groups: 1, wings: 1 };
+let attrTab = 'color';
+const activeEx = [];
+let storeArm = false, delArm = false, pauseOn = false, lasersOn = null, blackout = false;
+const strobe = { white: { hold: false, latch: false, t0: 0 }, dim: { hold: false, latch: false, t0: 0 } };
+let bump = null;
+let strobeFx = [];
+let ed = {
+  color: { attr: 'color', mode: 'steps', steps: [hueV(0), hueV(225)], trans: 'fade', beats: 4, phFrom: 0, phTo: 360 },
+  dimmer: { attr: 'dimmer', form: 'sine', width: 50, low: 0, high: 100, beats: 2, phFrom: 0, phTo: 360 },
+};
+
+/* ---------------- beat clock ---------------- */
+let beat0 = performance.now();
+const beatsNow = () => (performance.now() - beat0) / 60000 * bpm;
+function setBpm(v) {
+  const b = beatsNow(); bpm = Math.max(5, Math.min(999, Math.round(v * 10) / 10));
+  beat0 = performance.now() - b * 60000 / bpm;
+  const t = bpm.toFixed(bpm % 1 ? 1 : 0);
+  document.getElementById('sideBpm').textContent = t; document.getElementById('bpmK').textContent = t;
+  persist();
+}
+function bpmTimes(f) { setBpm(bpm * f); osc('/beyond/general/SetBpm', bpm, 'f'); toast((f > 1 ? 'Double' : 'Half') + ' tempo · ' + Math.round(bpm) + ' BPM'); }
+let taps = [];
+function tap() { const t = performance.now(); taps = taps.filter(x => t - x < 2500); taps.push(t);
+  if (taps.length >= 2) setBpm(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1))); beat0 = t; }
+
+/* ---------------- MAtricks / phase spread ---------------- */
+function mIndex(i, n, m) {
+  if (m.blocks > 1) { i = Math.floor(i / m.blocks); n = Math.ceil(n / m.blocks); }
+  if (m.groups > 1) { i = i % m.groups; n = Math.min(n, m.groups); }
+  if (m.wings > 1) { const ws = Math.ceil(n / m.wings), wi = Math.floor(i / ws); let j = i % ws; if (wi % 2) j = ws - 1 - j; i = j; n = ws; }
+  return [i, n];
+}
+const phaseFor = (pos, count, p, m = mat) => { if (m.same) return p.phFrom || 0; const [i, n] = mIndex(pos, count, m); return p.phFrom + (p.phTo - p.phFrom) * (n > 1 ? i / n : 0); };
+
+/* ---------------- phaser math ---------------- */
+const inHue = v => v >= LO - 4 && v <= HI + 2;
+const frac = x => x - Math.floor(x);
+const cyc = (p, ph) => frac(beatsNow() / p.beats + ph / 360);
+function colorAt(p, c) {
+  if (p.mode === 'rainbow') return LO + (HI - LO) * c;
+  const s = p.steps && p.steps.length ? p.steps : [LO];
+  if (s.length === 1) return s[0];
+  const f = c * s.length, k = Math.floor(f) % s.length, fr = f - Math.floor(f), a = s[k], b = s[(k + 1) % s.length];
+  return (p.trans === 'snap' || !inHue(a) || !inHue(b)) ? a : a + (b - a) * fr;
+}
+function shape(form, c, width) {
+  const w = Math.max(0.02, width / 100);
+  if (form === 'pulse') return c < w ? 1 : 0;
+  if (form === 'ramp') return c < w ? c / w : 0;
+  if (form === 'rampdn') return c < w ? 1 - c / w : 0;
+  if (form === 'tri') return c < .5 ? c * 2 : 2 - c * 2;
+  return .5 - .5 * Math.cos(2 * Math.PI * c);
+}
+const dimAt = (p, c) => p.low + (p.high - p.low) * shape(p.form, c, p.width);
+function evalSlot(s, attr) {
+  if (!s) return null;
+  if (s.type === 'static') {
+    const now = performance.now();
+    if (now < s.t0) return s.from;
+    if (s.dur && now - s.t0 < s.dur) {
+      const k = (now - s.t0) / s.dur;
+      if (attr === 'dimmer' || (inHue(s.from) && inHue(s.v))) return s.from + (s.v - s.from) * k;
+      return k < .5 ? s.from : s.v;
+    }
+    return s.v;
+  }
+  return attr === 'color' ? colorAt(s.p, cyc(s.p, s.phase)) : dimAt(s.p, cyc(s.p, s.phase));
+}
+const out = fixtures.map(() => ({ color: ORIGINAL, dimmer: 100 }));
+const base = fixtures.map(() => ({ color: ORIGINAL, dimmer: 100 }));
+function resolve(fi, attr) {
+  const v = evalSlot(prog[fi] && prog[fi][attr], attr);
+  if (v != null) return v;
+  for (let k = activeEx.length - 1; k >= 0; k--) {
+    const ex = executors[activeEx[k]], d = ex && ex.data[fi] && ex.data[fi][attr];
+    if (d) return evalSlot(d, attr);
+  }
+  return attr === 'color' ? ORIGINAL : 100;
+}
+
+/* ---------------- strobe helpers ---------------- */
+const rateHz = r => r < 0 ? -r : (bpm / 60) / r;
+const whiteOn = () => strobe.white.hold || strobe.white.latch;
+const dimOn = () => strobe.dim.hold || strobe.dim.latch;
+function strobeTargets() {
+  if (!linked.length) return fixtures.map((_, i) => i);
+  const s = new Set(); linked.forEach(k => rowFx(k).forEach(i => s.add(i))); return [...s];
+}
+
+/* ---------------- bridge ---------------- */
+const lastSent = new Map();
+let busy = false, oneShots = [];
+function osc(a, v, t) { oneShots.push({ a, v: v == null ? 0 : v, t: t || 'f' }); logOsc(a, v); }
+function logOsc(a, v) { document.getElementById('osclog').textContent = '→ ' + a + (v == null ? '' : ' ' + v); }
+async function send(msgs) {
+  if (busy || !msgs.length) return;
+  busy = true;
+  try {
+    const r = await fetch('/osc', { method: 'POST', body: JSON.stringify(msgs) });
+    if (!r.ok) throw new Error('bridge error ' + r.status);
+    msgs.forEach(m => { if (!m.t || m.t === 'f') lastSent.set(m.a, m.v); });
+    bridge(true);
+  } catch (e) { msgs.filter(m => m.t && m.t !== 'f').forEach(m => oneShots.unshift(m)); bridge(false); }
+  finally { busy = false; }
+}
+function bridge(ok) {
+  document.getElementById('sideBridge').classList.toggle('bad', !ok);
+  document.getElementById('sideBridgeT').textContent = ok ? 'Bridge · OSC live' : 'Bridge offline';
+  setChip('chBridge', ok ? 'ok' : 'bad', ok ? 'BRIDGE LIVE' : 'BRIDGE DOWN');
+}
+async function ping() {
+  try { const r = await fetch('/ping'); const t = await r.text(); bridge(r.ok);
+    document.getElementById('bridgeInfo').textContent = r.ok ? `Relay is running and sending OSC to BEYOND at ${t.replace('ok ', '')}. Close the black relay window to stop.` : 'Relay not answering.'; }
+  catch (e) { bridge(false); document.getElementById('bridgeInfo').textContent = location.protocol === 'file:' ? 'Open the desk with "Start Color Picker.bat", not by opening this file directly.' : 'Relay not reachable — is the black relay window open?'; }
+}
+
+/* ---------------- engine: 25 fps normally, 50 fps while strobing / bumping ---------------- */
+let frame = 0;
+function tick() {
+  frame++;
+  if (sb && !sb.held && performance.now() > sb.until) sb = null;
+  if (bump && bump.releaseAt && performance.now() > bump.releaseAt) { bump = null; document.querySelectorAll('#bgrid .held').forEach(x => x.classList.remove('held')); }
+  const fast = whiteOn() || dimOn() || bump || chaseOn() || sb;
+  if (!fast && frame % 2) return;
+  const msgs = oneShots.splice(0), now = performance.now();
+  fixtures.forEach((f, fi) => {
+    let c = resolve(fi, 'color'), d = resolve(fi, 'dimmer');
+    base[fi] = { color: c, dimmer: d };
+    if (hueRot && inHue(c)) c = LO + frac(((c - LO) / (HI - LO)) + hueRot / 360) * (HI - LO);
+    if (bump && bump.fxs.includes(fi)) { if (bump.off) d = 0; else { c = bump.v; d = 100; } }
+    if (strobeFx.includes(fi)) {
+      if (whiteOn() && frac((now - strobe.white.t0) / 1000 * rateHz(ui.rateW)) < .5) { c = WHITE; d = 100; }
+      if (dimOn()) d = frac((now - strobe.dim.t0) / 1000 * rateHz(ui.rateD)) < .5 ? 100 : 0;
+    }
+    if (chaseOn()) {
+      const k = chaseSet.indexOf(fi);
+      if (k >= 0) {
+        const cur = chaseIndex(now);
+        if (ui.chaseMode === 'white') { if (k === cur) { c = WHITE; d = 100; } }
+        else if (ui.chaseMode === 'dim') { d = k === cur ? 100 : 0; }
+        else { if (k === cur) d = 100; else d = 0; if (k === cur) c = WHITE; }
+      }
+    }
+    if (sb && (sb.fxs.includes(fi))) {
+      if (sb.kind === 'white') { c = WHITE; d = 100; }
+      else if (sb.kind === 'full') d = 100;
+      else if (sb.kind === 'black') d = 0;
+      else if (sb.kind === 'flash') { if (now < sb.t0 + 90) { c = WHITE; d = 100; } }
+      else if (sb.kind === 'burst') { const t = now - sb.t0; if (t < 600 && Math.floor(t / 60) % 2 === 0) { c = WHITE; d = 100; } }
+    }
+    c = Math.round(c * 2) / 2; d = Math.round(d * 2) / 2;
+    out[fi] = { color: c, dimmer: d };
+    const ca = `/beyond/zone/${f.zone}/livecontrol/colorslider`, da = `/beyond/zone/${f.zone}/livecontrol/brightness`;
+    if (lastSent.get(ca) !== c) msgs.push({ a: ca, v: c });
+    if (lastSent.get(da) !== d) msgs.push({ a: da, v: d });
+  });
+  if (lastSent.get('/beyond/master/livecontrol/brightness') !== masterBrt) msgs.push({ a: '/beyond/master/livecontrol/brightness', v: masterBrt });
+  send(msgs);
+}
+setInterval(tick, 20);
+
+/* ---------------- helpers ---------------- */
+function css(v, dim = 100) {
+  const a = Math.max(.15, dim / 100);
+  if (v < 30) return `rgba(170,176,184,${a})`;
+  if (v >= 222) return `rgba(255,255,255,${a})`;
+  return `hsla(${(v - LO) / (HI - LO) * 360},100%,52%,${a})`;
+}
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+let tt; function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1600); }
+function setChip(id, cls, text) { const c = document.getElementById(id), isB = c.classList.contains('brt'); c.className = 'chip ' + cls + (isB ? ' brt' : ''); c.lastChild.textContent = text; }
+const allFx = () => fixtures.map((_, i) => i);
+const rowFx = r => r === 'all' ? allFx() : (rows[r] ? rows[r].fx.filter(i => i < fixtures.length) : []);
+const rowKeys = () => ['all', ...rows.map((_, i) => i)];
+const rowName = k => k === 'all' ? 'ALL' : rows[k].name;
+const LINK_SVG = '<svg viewBox="0 0 26 16"><rect class="pill" x="1" y="1" width="24" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="8" r="4" fill="currentColor"/></svg>';
+const ALL_SVG = '<svg viewBox="0 0 24 24" style="width:22px;height:22px" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 3v15M5 12l7 7 7-7"/></svg>';
+
+/* ================= LIVE: COLOR GRID ================= */
+function rowState(fxs) {
+  if (!fxs.length) return {};
+  const ps = fxs.map(fi => prog[fi]), st = {};
+  if (ps.every(p => p.dimmer && p.dimmer.type === 'static' && p.dimmer.v === 0)) st.off = true;
+  const cs = ps.map(p => p.color && p.color.type === 'static' && !p.color.fxId ? p.color.v : null);
+  if (!st.off && cs.every(c => c !== null && c === cs[0])) st.lit = cs[0];
+  const ids = ps.map(p => (p.color && (p.color.fxId || (p.color.p && p.color.p.fxId))) || null);
+  if (ids.every(x => x && x === ids[0])) st.fx = ids[0];
+  const dids = ps.map(p => (p.dimmer && p.dimmer.p && p.dimmer.p.fxId) || null);
+  if (dids.every(x => x && x === dids[0])) st.dfx = dids[0];
+  return st;
+}
+function linkCell(key) {
+  const d = el('div', 'lk' + (key === 'all' ? ' all' : '') + (linked.includes(key) ? ' on' : ''));
+  d.innerHTML = key === 'all' ? ALL_SVG : LINK_SVG;
+  d.title = key === 'all' ? 'ALL lasers' : 'Link this row for strobes and BUMP';
+  if (key !== 'all') d.onclick = () => { const k = linked.indexOf(key); k >= 0 ? linked.splice(k, 1) : linked.push(key); strobeFx = strobeTargets(); renderLive(); };
+  return d;
+}
+function renderColor() {
+  const g = document.getElementById('cgrid'), cols = `calc(86px * var(--uf)) calc(34px * var(--uf)) repeat(${COLS.length + 2}, minmax(0, var(--cmax, calc(84px * var(--u)))))`;
+  g.style.gridTemplateColumns = cols; g.innerHTML = '';
+  g.append(el('div'), el('div'), el('div', 'colh', 'Off'));
+  COLS.forEach(([n]) => g.append(el('div', 'colh', n)));
+  g.append(el('div', 'colh', 'Orig'));
+  rowKeys().forEach(key => {
+    const st = rowState(rowFx(key));
+    const lab = el('div', 'lab', rowName(key)); if (st.fx || st.dfx) lab.append(el('span', 'phi', 'FX'));
+    g.append(lab, linkCell(key));
+    const off = el('div', 'c off' + (st.off ? ' act' : '')); off.title = rowName(key) + ' → off'; off.onclick = () => rowOff(key); g.append(off);
+    COLS.forEach(([n, v]) => {
+      const c = el('div', 'c' + (v === WHITE ? ' white' : '') + (st.lit === v ? ' act' : ''));
+      c.style.setProperty('--c', css(v)); c.title = `${rowName(key)} → ${n}`;
+      c.onclick = () => rowColor(key, v); g.append(c);
+    });
+    const o = el('div', 'c orig' + (st.lit === ORIGINAL ? ' act' : '')); o.title = rowName(key) + ' → the cue\'s own colors';
+    o.onclick = () => rowColor(key, ORIGINAL); g.append(o);
+  });
+  const b = document.getElementById('bgrid');
+  b.style.gridTemplateColumns = cols; b.innerHTML = '';
+  const bl = el('div', 'lab click'); bl.style.gridColumn = 'span 2'; bl.style.cursor = 'pointer';
+  bl.innerHTML = `<div>BUMP<span class="bmode">${ui.bumpMode === 'latch' ? 'LATCH' : 'HOLD'} ▸</span></div>`;
+  bl.title = 'Tap to switch BUMP between HOLD (flash while pressed) and LATCH (tap on / tap off)';
+  bl.onclick = () => { ui.bumpMode = ui.bumpMode === 'latch' ? 'hold' : 'latch'; bump = null; persist(); renderColor(); toast('BUMP: ' + (ui.bumpMode === 'latch' ? 'tap on / tap off' : 'hold to flash')); };
+  b.append(bl);
+  const boff = el('div', 'c off bump'); boff.title = 'Hold: black out'; bindBump(boff, 'off'); b.append(boff);
+  COLS.forEach(([n, v]) => { const c = el('div', 'c bump' + (v === WHITE ? ' white' : '')); c.style.setProperty('--c', css(v)); c.title = 'Hold to flash ' + n; bindBump(c, v); b.append(c); });
+  b.append(el('div'));
+}
+function sweepDelays(fxs) {
+  const T = ui.sweepT * 1000, n = fxs.length;
+  if (!T || n < 2) return fxs.map(() => 0);
+  const sorted = fxs.slice().sort((a, b) => a - b);
+  return fxs.map(fi => {
+    const p = sorted.indexOf(fi) / (n - 1);
+    if (ui.sweepD === 'lr') return p * T;
+    if (ui.sweepD === 'rl') return (1 - p) * T;
+    if (ui.sweepD === 'co') return Math.abs(p - .5) / .5 * T;
+    return (1 - Math.abs(p - .5) / .5) * T;
+  });
+}
+function rowColor(key, v) {
+  const fxs = rowFx(key), delays = sweepDelays(fxs), now = performance.now();
+  fxs.forEach((fi, k) => {
+    prog[fi].color = { type: 'static', v, from: base[fi].color, t0: now + delays[k], dur: ui.fade * 1000 };
+    if (prog[fi].dimmer && prog[fi].dimmer.type === 'static' && prog[fi].dimmer.v === 0) prog[fi].dimmer = null;
+  });
+  renderLive();
+}
+function rowOff(key) {
+  const fxs = rowFx(key), delays = sweepDelays(fxs), now = performance.now();
+  fxs.forEach((fi, k) => { prog[fi].dimmer = { type: 'static', v: 0, from: base[fi].dimmer, t0: now + delays[k], dur: ui.fade * 1000 }; });
+  renderLive();
+}
+/* BUMP: HOLD = flash while pressed (at least 180 ms so a quick tap still reaches BEYOND) · LATCH = tap on, tap again off */
+const BUMP_MIN = 180;
+function bindBump(elm, v) {
+  elm.style.touchAction = 'none';
+  elm.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const same = bump && bump.v === v;
+    document.querySelectorAll('#bgrid .held').forEach(x => x.classList.remove('held'));
+    if (ui.bumpMode === 'latch') {
+      if (same) { bump = null; return; }
+      bump = { v, off: v === 'off', fxs: strobeTargets(), latched: true }; elm.classList.add('held'); tick(); return;
+    }
+    elm.setPointerCapture(e.pointerId);
+    bump = { v, off: v === 'off', fxs: strobeTargets(), t0: performance.now() }; elm.classList.add('held'); tick();
+  });
+  const up = () => {
+    if (!bump || bump.latched || bump.v !== v) return;
+    const left = bump.t0 + BUMP_MIN - performance.now();
+    if (left > 0) bump.releaseAt = performance.now() + left;
+    else { bump = null; elm.classList.remove('held'); }
+  };
+  ['pointerup', 'pointercancel'].forEach(ev => elm.addEventListener(ev, up));
+}
+
+/* ================= LIVE: COLOR FX GRID ================= */
+function fxDefs() {
+  const pg = FX_PAGES.find(p => p.id === ui.fxPage) || FX_PAGES[0];
+  if (pg.id === 'classic') return [...FX, ...userPh.map((p, i) => ({ id: 'u' + i, name: p.name, kind: 'ph', dim: p.attr === 'dimmer', p }))].slice(0, 12);
+  if (pg.fx === 'dim') return DIM_FX;
+  return pg.fx.map(([name, steps]) => {
+    const id = pg.id + ':' + name, grad = steps.map(v => css(v)), sw = `linear-gradient(90deg,${grad.map((c, i) => `${c} ${i / grad.length * 100}% ${(i + 1) / grad.length * 100}%`).join(',')})`;
+    return ui.fxStyle === 'split' ? { id, name, kind: 'split', colors: steps, sw } : { id, name, kind: 'ph', p: { attr: 'color', mode: 'steps', steps, trans: ui.fxStyle }, sw };
+  });
+}
+function renderFxPages() {
+  const pb = document.getElementById('fxPages'); pb.innerHTML = '';
+  FX_PAGES.forEach(p => { const b = el('button', p.id === ui.fxPage ? 'on' : '', p.name); b.onclick = () => { ui.fxPage = p.id; persist(); renderFxPages(); renderFxGrid(); fitPane(); }; pb.append(b); });
+  const sb = document.getElementById('fxStyle'); sb.innerHTML = '';
+  const show = ui.fxPage === 'duo' || ui.fxPage === 'themes';
+  document.getElementById('fxStyle').previousElementSibling.style.visibility = show ? '' : 'hidden';
+  document.getElementById('fxStyle').style.display = show ? 'flex' : 'none';
+  if (show) STYLES.forEach(([v, l]) => { const b = el('button', v === ui.fxStyle ? 'on' : '', l); b.onclick = () => { ui.fxStyle = v; persist(); renderFxPages(); renderFxGrid(); }; sb.append(b); });
+}
+function renderFxGrid() {
+  const defs = fxDefs(), g = document.getElementById('fxgrid');
+  g.style.gridTemplateColumns = `calc(86px * var(--uf)) 12px repeat(${defs.length + 1}, minmax(0, calc(96px * var(--u))))`;
+  g.innerHTML = '';
+  g.append(el('div'), el('div'));
+  defs.forEach(d => g.append(el('div', 'fxh', d.dim && ui.fxPage === 'classic' ? 'DIMMER' : '')));
+  g.append(el('div'));
+  rowKeys().forEach(key => {
+    const st = rowState(rowFx(key));
+    g.append(el('div', 'lab', rowName(key)), el('div'));
+    defs.forEach(d => {
+      const on = d.dim ? st.dfx === d.id : st.fx === d.id;
+      const b = el('button', 'fx' + (d.dim ? ' dimfx' : '') + (on ? ' act' : ''), d.name);
+      if (d.sw) { const s = el('span', 'sw'); s.style.background = d.sw; b.append(s); }
+      b.onclick = () => runFx(key, d, on);
+      g.append(b);
+    });
+    const s = el('button', 'fx stop', 'Stop'); s.onclick = () => stopFx(key); g.append(s);
+  });
+}
+function runFx(key, d, toggleOff) {
+  const fxs = rowFx(key).slice().sort((a, b) => a - b), attr = d.dim ? 'dimmer' : 'color';
+  if (toggleOff) { fxs.forEach(fi => prog[fi][attr] = null); renderLive(); return; }
+  const m = SPREAD_M[ui.spread];
+  if (d.kind === 'split') {
+    fxs.forEach((fi, pos) => {
+      const [i] = mIndex(pos, fxs.length, { blocks: m.blocks, groups: d.colors.length, wings: m.wings });
+      prog[fi].color = { type: 'static', v: d.colors[i % d.colors.length], from: base[fi].color, t0: performance.now(), dur: ui.fade * 1000, fxId: d.id };
+    });
+  } else {
+    const p = { phFrom: 0, phTo: 360, ...JSON.parse(JSON.stringify(d.p)), beats: ui.speed, fxId: d.id, name: d.name };
+    const mm = d.same ? SPREAD_M.tog : m;
+    fxs.forEach((fi, pos) => { prog[fi][attr] = { type: 'phaser', p, phase: phaseFor(pos, fxs.length, p, mm) }; });
+  }
+  logOsc('FX ' + d.name, rowName(key));
+  renderLive();
+}
+function stopFx(key) {
+  rowFx(key).forEach(fi => ['color', 'dimmer'].forEach(a => { const s = prog[fi][a]; if (s && (s.type === 'phaser' || s.fxId)) prog[fi][a] = null; }));
+  renderLive();
+}
+function reapplyFx() {
+  const groups = {};
+  fixtures.forEach((_, fi) => ['color', 'dimmer'].forEach(a => { const s = prog[fi][a]; if (s && s.type === 'phaser' && s.p.fxId) { const k = s.p.fxId + a; (groups[k] = groups[k] || { a, fxs: [] }).fxs.push(fi); } }));
+  Object.values(groups).forEach(gr => {
+    const fxs = gr.fxs.sort((a, b) => a - b);
+    fxs.forEach((fi, pos) => { const s = prog[fi][gr.a]; s.p.beats = ui.speed; s.phase = phaseFor(pos, fxs.length, s.p, SPREAD_M[ui.spread]); });
+  });
+}
+
+/* ---------------- header button rows ---------------- */
+function hbRow(id, items, cur, onPick, cls = '') {
+  const r = document.getElementById(id); r.innerHTML = '';
+  items.forEach(([v, l]) => { const b = el('button', 'hb ' + cls + (v === cur ? ' on' : ''), l); b.onclick = () => onPick(v); r.append(b); });
+}
+function renderHeads() {
+  hbRow('fadeRow', FADES.map(f => [f, String(f)]), ui.fade, v => { ui.fade = v; persist(); renderHeads(); });
+  hbRow('sweepDir', SWEEP_D, ui.sweepD, v => { ui.sweepD = v; persist(); renderHeads(); });
+  hbRow('sweepTime', SWEEP_T, ui.sweepT, v => { ui.sweepT = v; persist(); renderHeads(); });
+  hbRow('speedRow', SPEEDS, ui.speed, v => { ui.speed = v; reapplyFx(); persist(); renderHeads(); });
+  hbRow('spreadRow', SPREADS, ui.spread, v => { ui.spread = v; reapplyFx(); persist(); renderHeads(); });
+  hbRow('rateW', RATES, ui.rateW, v => { ui.rateW = v; persist(); renderHeads(); }, 'silver');
+  hbRow('rateD', RATES, ui.rateD, v => { ui.rateD = v; persist(); renderHeads(); }, 'silver');
+}
+
+/* ---------------- zone chase ---------------- */
+const chase = { hold: false, latch: false, t0: 0 };
+const chaseOn = () => (chase.hold || chase.latch) && chaseSet.length > 0;
+let chaseSet = [];
+function chaseIndex(now) {
+  const n = chaseSet.length, st = Math.floor((now - chase.t0) / 1000 * rateHz(ui.rateC));
+  if (ui.chasePat === 'rl') return n - 1 - (st % n);
+  if (ui.chasePat === 'bounce') { if (n < 2) return 0; const p = st % (2 * n - 2); return p < n ? p : 2 * n - 2 - p; }
+  if (ui.chasePat === 'rand') { const x = Math.sin(st * 12.9898 + 78.233) * 43758.5453; return Math.floor(frac(x) * n); }
+  return st % n;
+}
+function refreshChaseSet() { chaseSet = (ui.chaseFx.length ? ui.chaseFx : fixtures.map((_, i) => i)).filter(i => i < fixtures.length); }
+function renderChase() {
+  const box = document.getElementById('chaseFx'); box.innerHTML = '';
+  fixtures.forEach((f, fi) => {
+    const k = ui.chaseFx.indexOf(fi), b = el('button', k >= 0 ? 'on' : '', f.name);
+    if (k >= 0) b.append(el('span', 'o', k + 1));
+    b.dataset.fi = fi;
+    b.onclick = () => { const j = ui.chaseFx.indexOf(fi); j >= 0 ? ui.chaseFx.splice(j, 1) : ui.chaseFx.push(fi); refreshChaseSet(); persist(); renderChase(); };
+    box.append(b);
+  });
+  hbRow('chaseMode', [['white', 'White'], ['dim', 'Dim'], ['solo', 'Solo W']], ui.chaseMode, v => { ui.chaseMode = v; persist(); renderChase(); }, 'silver');
+  hbRow('chasePat', [['lr', '›»'], ['rl', '«‹'], ['bounce', '‹›'], ['rand', 'Rnd']], ui.chasePat, v => { ui.chasePat = v; persist(); renderChase(); }, 'silver');
+  hbRow('rateC', [[2, '2b'], [1, '1b'], [0.5, '½b'], [0.25, '¼b'], [-6, '6Hz'], [-10, '10Hz']], ui.rateC, v => { ui.rateC = v; persist(); renderChase(); }, 'silver');
+  document.getElementById('chaseHit').classList.toggle('held', chase.hold);
+  document.getElementById('chaseLatch').classList.toggle('on', chase.latch);
+}
+function startChase(how) { if (!(chase.hold || chase.latch)) chase.t0 = performance.now(); chase[how] = true; refreshChaseSet(); renderChase(); renderStrobe(); }
+function stopChase(how) { if (!chase[how]) return; chase[how] = false; renderChase(); renderStrobe(); }
+(() => {
+  const b = document.getElementById('chaseHit');
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); startChase('hold'); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => stopChase('hold')));
+  document.getElementById('chaseLatch').onclick = () => chase.latch ? stopChase('latch') : startChase('latch');
+})();
+setInterval(() => {   // light up the laser currently hit by the chase
+  const cur = chaseOn() ? chaseSet[chaseIndex(performance.now())] : -1;
+  document.querySelectorAll('#chaseFx button').forEach(b => b.classList.toggle('cur', +b.dataset.fi === cur));
+}, 50);
+
+/* ---------------- strobe bumps (momentary) ---------------- */
+let sb = null;
+function sbStart(kind) {
+  const t0 = performance.now();
+  sb = { kind, fxs: strobeTargets(), t0, held: kind !== 'flash' && kind !== 'burst', until: t0 + (kind === 'burst' ? 620 : kind === 'flash' ? 120 : BUMP_MIN) };
+  const b = document.querySelector(`#sbumps [data-b="${kind}"]`); if (b) b.classList.add('held'); tick();
+}
+function sbEnd(kind) {
+  const b = document.querySelector(`#sbumps [data-b="${kind}"]`); if (b) b.classList.remove('held');
+  if (sb && sb.kind === kind && sb.held) { sb.held = false; sb.until = Math.max(sb.until, performance.now()); }
+}
+document.querySelectorAll('#sbumps .bumpbtn').forEach(b => {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); sbStart(b.dataset.b); });
+  ['pointerup', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => sbEnd(b.dataset.b)));
+});
+
+/* ---------------- strobe controls ---------------- */
+function startStrobe(kind, how) {
+  const s = strobe[kind];
+  if (!(s.hold || s.latch)) s.t0 = performance.now();
+  s[how] = true; strobeFx = strobeTargets(); renderStrobe();
+}
+function stopStrobe(kind, how) { if (!strobe[kind][how]) return; strobe[kind][how] = false; renderStrobe(); }
+function renderStrobe() {
+  document.getElementById('whiteHit').classList.toggle('held', strobe.white.hold);
+  document.getElementById('dimHit').classList.toggle('held', strobe.dim.hold);
+  document.getElementById('whiteLatch').classList.toggle('on', strobe.white.latch);
+  document.getElementById('dimLatch').classList.toggle('on', strobe.dim.latch);
+  const w = whiteOn(), d = dimOn(), c = chaseOn();
+  const parts = [w && 'WHITE', d && 'DIM', c && 'CHASE'].filter(Boolean);
+  setChip('chStrobe', parts.length ? 'bad' : '', parts.length ? 'STROBE ' + parts.join(' + ') : 'STROBE —');
+}
+function holdBtn(id, kind) {
+  const b = document.getElementById(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); startStrobe(kind, 'hold'); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => stopStrobe(kind, 'hold')));
+}
+holdBtn('whiteHit', 'white'); holdBtn('dimHit', 'dim');
+document.getElementById('whiteLatch').onclick = () => strobe.white.latch ? stopStrobe('white', 'latch') : startStrobe('white', 'latch');
+document.getElementById('dimLatch').onclick = () => strobe.dim.latch ? stopStrobe('dim', 'latch') : startStrobe('dim', 'latch');
+
+function renderLive() { renderColor(); renderFxGrid(); renderChips(); }
+
+/* ---------------- action buttons ---------------- */
+const ACT = {
+  enable: () => { osc('/beyond/general/EnableLaserOutput', null, 'n'); lasersOn = true; blackout = false; renderChips(); },
+  stopall: () => osc('/beyond/general/StopAllNow', null, 'n'),
+  resetlc: () => { releaseAll(); masterBrt = 100; lastSent.clear(); toast('Live control reset · original colors, full brightness'); },
+  oneper: () => osc('/beyond/general/OnePer', null, 'n'),
+  multi: () => osc('/beyond/general/MultiCue', null, 'n'),
+  pause: () => { pauseOn = !pauseOn; osc('/beyond/general/MasterPause', pauseOn ? 1 : 0, 'i'); document.getElementById('pauseK').textContent = pauseOn ? 'ON' : 'off';
+    document.querySelector('[data-a=pause]').classList.toggle('on', pauseOn); },
+  resync: () => { osc('/beyond/general/BeatResync', null, 'n'); beat0 = performance.now(); },
+  tap: () => tap(),
+  unselect: () => osc('/beyond/general/UnselectAllZones', null, 'n'),
+  fxstop: () => { rowKeys().forEach(stopFx); },
+  scene: () => { const i = executors.findIndex(e => !e); if (i < 0) return toast('All executors are full'); storeTo(i); },
+  unlink: () => { linked = []; strobeFx = strobeTargets(); renderLive(); },
+};
+document.querySelectorAll('.act[data-a]').forEach(b => b.onclick = () => ACT[b.dataset.a]());
+document.getElementById('bHalf').onclick = () => bpmTimes(0.5);
+document.getElementById('bDouble').onclick = () => bpmTimes(2);
+document.getElementById('bSend').onclick = () => { osc('/beyond/general/SetBpm', bpm, 'f'); toast('Sent ' + Math.round(bpm) + ' BPM to BEYOND'); };
+document.getElementById('sHalf').onclick = () => bpmTimes(0.5);
+document.getElementById('sDouble').onclick = () => bpmTimes(2);
+document.getElementById('sTap').onclick = () => tap();
+document.getElementById('panic').onclick = () => {
+  osc('/beyond/general/StopAllNow', null, 'n'); osc('/beyond/general/DisableLaserOutput', null, 'n');
+  releaseAll(); lasersOn = false; renderChips(); toast('PANIC · cues stopped, output disabled. Press "Enable output" to resume.');
+};
+document.getElementById('topPanic').onclick = () => document.getElementById('panic').click();
+let preBlackout = 100;
+document.getElementById('blackoutBtn').onclick = () => {
+  // Blackout = master brightness to 0 and back (laser output stays enabled)
+  blackout = !blackout;
+  if (blackout) { preBlackout = masterBrt > 0 ? masterBrt : 100; masterBrt = 0; }
+  else masterBrt = preBlackout || 100;
+  renderChips();
+};
+function releaseAll() {
+  prog = fixtures.map(() => ({ color: null, dimmer: null })); activeEx.length = 0;
+  ['white', 'dim'].forEach(k => { strobe[k].hold = strobe[k].latch = false; }); bump = null; sb = null; chase.hold = chase.latch = false; renderChase();
+  renderLive(); renderExecs(); renderStrobe();
+}
+document.getElementById('releaseTop').onclick = () => { releaseAll(); toast('Released · lasers back to their cue colors'); };
+
+/* ---------------- chips ---------------- */
+function renderChips() {
+  setChip('chLasers', lasersOn === null ? '' : lasersOn ? 'ok' : 'bad', lasersOn === null ? 'LASERS ?' : lasersOn ? 'LASERS ON' : 'LASERS OFF');
+  document.getElementById('brtVal').textContent = Math.round(masterBrt) + '%';
+  document.getElementById('brtFill').style.width = masterBrt + '%';
+  document.getElementById('brtKnob').style.left = masterBrt + '%';
+  document.getElementById('brtFader').classList.toggle('zero', masterBrt === 0);
+  document.getElementById('hueVal').textContent = (hueRot > 0 ? '+' : '') + Math.round(hueRot) + '°';
+  document.getElementById('hueKnob').style.left = ((hueRot + 180) / 360 * 100) + '%';
+  if (blackout && masterBrt > 0) blackout = false;
+  document.getElementById('blackoutBtn').classList.toggle('on', blackout);
+  const n = fixtures.reduce((a, _, fi) => a + ['color', 'dimmer'].filter(k => prog[fi][k] && (prog[fi][k].type === 'phaser' || prog[fi][k].fxId)).length, 0);
+  setChip('chFx', n ? 'ok' : '', 'FX ' + n);
+}
+/* horizontal faders: drag left/right (relative, scaled by the FADERS sensitivity setting) */
+let hueRot = 0;
+function fader(id, get, set, range, reset) {
+  const f = document.getElementById(id); let last = 0;
+  f.addEventListener('wheel', e => { e.preventDefault(); set(get() + (e.deltaY < 0 ? 1 : -1) * range / 40 * ui.sens); renderChips(); });
+  f.addEventListener('pointerdown', e => {
+    e.preventDefault(); f.setPointerCapture(e.pointerId);
+    const now = performance.now(); if (now - last < 320) { set(reset); renderChips(); last = 0; return; } last = now;
+    const x0 = e.clientX, v0 = get(), w = f.getBoundingClientRect().width;
+    const mv = ev => { set(v0 + (ev.clientX - x0) / w * range * ui.sens); renderChips(); };
+    const up = () => { f.removeEventListener('pointermove', mv); f.removeEventListener('pointerup', up); f.removeEventListener('pointercancel', up); };
+    f.addEventListener('pointermove', mv); f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
+  });
+}
+fader('brtFader', () => masterBrt, v => { masterBrt = Math.round(Math.max(0, Math.min(100, v))); }, 100, 100);
+fader('hueFader', () => hueRot, v => { hueRot = Math.round(Math.max(-180, Math.min(180, v))); }, 360, 0);
+
+/* ---------------- sidebar: collapse + collapsible sections ---------------- */
+function applySide() {
+  document.body.classList.toggle('collapsed', ui.collapsed);
+  document.querySelectorAll('.sec').forEach(s => { const shut = ui.shut.includes(s.dataset.g); s.classList.toggle('shut', shut); document.getElementById(s.dataset.g).classList.toggle('shut', shut); });
+}
+document.getElementById('collapseBtn').onclick = () => setOver({ collapsed: !ui.collapsed });
+document.querySelectorAll('.sec').forEach(s => s.onclick = () => {
+  if (ui.collapsed) return;
+  const g = s.dataset.g, k = ui.shut.indexOf(g); k >= 0 ? ui.shut.splice(k, 1) : ui.shut.push(g); persist(); applySide();
+});
+
+/* ---------------- views ---------------- */
+function show(id, scroll) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.view === id));
+  document.querySelectorAll('.nav').forEach(n => n.classList.toggle('on', n.dataset.view === id && (n.dataset.scroll || null) === (scroll || null)));
+  const vw = document.getElementById(id);
+  if (scroll) { const t = document.getElementById(scroll); vw.scrollTop = Math.max(0, t.offsetTop - 8); } else vw.scrollTop = 0;
+  if (id === 'vSetup') renderSetup();
+  if (id === 'vLive') { renderLive(); fitPane(); }
+}
+document.querySelectorAll('.tab, .nav').forEach(t => t.onclick = () => show(t.dataset.view, t.dataset.scroll));
+document.getElementById('relayBtn').onclick = () => { lastSent.clear(); ping(); toast('Resent everything to BEYOND'); };
+
+/* ================= PHASER EDITOR ================= */
+function renderFixRow() {
+  const r = document.getElementById('fixRow'); r.innerHTML = '';
+  fixtures.forEach((f, fi) => {
+    const d = el('div', 'fxl' + (selection.includes(fi) ? ' sel' : ''));
+    d.append(el('b', '', f.name), el('span', 'z', 'zone ' + f.zone), el('span', 'lamp'));
+    const k = selection.indexOf(fi); if (k >= 0) d.append(el('span', 'o', '#' + (k + 1)));
+    d.dataset.fi = fi;
+    d.onclick = () => { const k = selection.indexOf(fi); k >= 0 ? selection.splice(k, 1) : selection.push(fi); renderFixRow(); renderEditor(); };
+    r.append(d);
+  });
+  const g = document.getElementById('grpRow'); g.innerHTML = '';
+  const n = fixtures.length, idx = allFx();
+  [['All', idx], ['Odd', idx.filter(i => i % 2 === 0)], ['Even', idx.filter(i => i % 2)], ['Left', idx.slice(0, Math.ceil(n / 2))], ['Right', idx.slice(Math.ceil(n / 2))],
+   ['Outside', n > 1 ? [0, n - 1] : idx], ['Inside', n > 2 ? idx.slice(1, -1) : idx], ['R → L', idx.slice().reverse()],
+   ...rows.map((r, i) => [r.name, rowFx(i)])].forEach(([nm, ids]) => {
+    const b = el('button', 'btn sm', nm); b.onclick = () => { selection = ids.slice(); renderFixRow(); renderEditor(); }; g.append(b);
+  });
+}
+function paintLive() {
+  document.querySelectorAll('#fixRow .fxl').forEach(d => { const o = out[+d.dataset.fi]; if (o) { const c = css(o.color, o.dimmer); d.querySelector('.lamp').style.background = c; d.querySelector('.lamp').style.boxShadow = `0 0 8px ${c}`; } });
+  document.getElementById('beatDot').style.background = frac(beatsNow()) < .15 ? '#fff' : '';
+  if (attrTab === 'color' && ed.color.mode === 'steps' && ed.color.steps.length > 1) {
+    const k = Math.floor(cyc(ed.color, 0) * ed.color.steps.length) % ed.color.steps.length;
+    document.querySelectorAll('#steps .step').forEach((s, i) => s.classList.toggle('live', i === k));
+  }
+  if (document.getElementById('vPhaser').classList.contains('on')) drawWave();
+  requestAnimationFrame(paintLive);
+}
+function renderWB() {
+  const g = document.getElementById('wbGrid'); g.innerHTML = '';
+  WB.forEach(w => {
+    const on = w.m.blocks === mat.blocks && w.m.groups === mat.groups && w.m.wings === mat.wings && !w.phase;
+    const b = el('button', on ? 'on' : ''); b.innerHTML = `${w.t}<small>${w.s}</small>`;
+    b.onclick = () => setMat(w.m, w.phase, w.t); g.append(b);
+  });
+  const r = document.getElementById('matrow'); r.innerHTML = '';
+  [['blocks', 'BLOCKS'], ['groups', 'GROUPS'], ['wings', 'WINGS']].forEach(([k, t]) => {
+    const d = el('div', 'menc' + (mat[k] > 1 ? '' : ' off')); d.append(el('div', 't', t), el('div', 'v', mat[k] > 1 ? mat[k] : '—'));
+    const bb = el('div', 'bb'), m = el('button', '', '−'), p = el('button', '', '+');
+    m.onclick = () => setMat({ [k]: Math.max(1, mat[k] - 1) }); p.onclick = () => setMat({ [k]: Math.min(Math.max(2, fixtures.length), mat[k] + 1) });
+    bb.append(m, p); d.append(bb); r.append(d);
+  });
+}
+function setMat(ch, phase, label) {
+  Object.assign(mat, ch);
+  if (phase) { ed[attrTab].phFrom = phase[0]; ed[attrTab].phTo = phase[1]; }
+  ['color', 'dimmer'].forEach(a => selection.forEach((fi, pos) => { const s = prog[fi][a]; if (s && s.type === 'phaser') { if (phase && a === attrTab) { s.p.phFrom = phase[0]; s.p.phTo = phase[1]; } s.phase = phaseFor(pos, selection.length, s.p); } }));
+  renderWB(); renderEditor(); if (label) toast(label);
+}
+document.getElementById('matReset').onclick = () => setMat({ blocks: 1, groups: 1, wings: 1 }, null, 'Linear');
+document.getElementById('selAll').onclick = () => { selection = allFx(); renderFixRow(); renderEditor(); };
+document.getElementById('selNone').onclick = () => { selection = []; renderFixRow(); renderEditor(); };
+function setTab(a) {
+  attrTab = a;
+  document.querySelectorAll('#attrTabs button').forEach(b => b.classList.toggle('on', b.dataset.a === a));
+  document.getElementById('colorEdit').style.display = a === 'color' ? '' : 'none';
+  document.getElementById('dimEdit').style.display = a === 'dimmer' ? '' : 'none';
+  renderEditor();
+}
+document.querySelectorAll('#attrTabs button').forEach(b => b.onclick = () => setTab(b.dataset.a));
+function renderEditor() {
+  const p = ed[attrTab];
+  document.getElementById('pvFor').textContent = selection.length ? selection.map(i => fixtures[i].name).join(' → ') : 'select lasers to preview the spread';
+  document.querySelectorAll('#colorMode button').forEach(b => b.classList.toggle('on', b.dataset.m === ed.color.mode));
+  document.querySelectorAll('.stepsOnly').forEach(e => e.style.display = ed.color.mode === 'steps' ? '' : 'none');
+  document.querySelectorAll('#trans button').forEach(b => b.classList.toggle('on', b.dataset.t === ed.color.trans));
+  const st = document.getElementById('steps'); st.innerHTML = '';
+  ed.color.steps.forEach((v, i) => { const s = el('div', 'step'); s.style.background = css(v); s.append(el('span', '', i + 1)); s.title = 'Tap to remove';
+    s.onclick = () => { ed.color.steps.splice(i, 1); renderEditor(); live('color'); }; st.append(s); });
+  if (!ed.color.steps.length) st.append(el('span', 'hint', 'no steps — add colors below'));
+  else { const c = el('button', 'btn sm', 'Clear'); c.onclick = () => { ed.color.steps = []; renderEditor(); }; st.append(c); }
+  const as = document.getElementById('addStep'); as.innerHTML = '';
+  COLS.forEach(([n, v]) => { const m = el('div', 'm'); m.style.background = css(v); m.title = n; m.onclick = () => { ed.color.steps.push(v); renderEditor(); live('color'); }; as.append(m); });
+  document.querySelectorAll('#forms button').forEach(b => b.classList.toggle('on', b.dataset.f === ed.dimmer.form));
+  const bt = document.getElementById('beats'); bt.innerHTML = '';
+  SPEEDS.forEach(([v, l]) => { const b = el('button', p.beats === v ? 'on' : '', l + (v === 1 ? ' beat' : ' beats')); b.onclick = () => { p.beats = v; renderEditor(); live(attrTab); }; bt.append(b); });
+  document.querySelectorAll('.enc').forEach(e => { const k = e.dataset.k, o = ['width', 'low', 'high'].includes(k) ? ed.dimmer : p; e.querySelector('.v').textContent = o[k] + (k.startsWith('ph') ? '°' : '%'); });
+}
+document.querySelectorAll('#colorMode button').forEach(b => b.onclick = () => { ed.color.mode = b.dataset.m; renderEditor(); live('color'); });
+document.querySelectorAll('#trans button').forEach(b => b.onclick = () => { ed.color.trans = b.dataset.t; renderEditor(); live('color'); });
+document.querySelectorAll('#forms button').forEach(b => b.onclick = () => { ed.dimmer.form = b.dataset.f; renderEditor(); live('dimmer'); });
+const ENC = { width: [5, 5, 100], low: [5, 0, 100], high: [5, 0, 100], phFrom: [15, -720, 720], phTo: [15, -720, 720] };
+document.querySelectorAll('.enc').forEach(e => {
+  const k = e.dataset.k, [step, lo, hi] = ENC[k], [mi, , pl] = e.children;
+  const nudge = d => { const dimK = ['width', 'low', 'high'].includes(k), o = dimK ? ed.dimmer : ed[attrTab]; o[k] = Math.max(lo, Math.min(hi, o[k] + d)); renderEditor(); live(dimK ? 'dimmer' : attrTab); };
+  mi.onclick = () => nudge(-step); pl.onclick = () => nudge(step);
+  e.querySelector('.v').addEventListener('wheel', ev => { ev.preventDefault(); nudge(ev.deltaY < 0 ? step : -step); });
+});
+function applyPh(attr) {
+  if (!selection.length) return toast('Select lasers first');
+  const p = JSON.parse(JSON.stringify(ed[attr]));
+  if (attr === 'color' && p.mode === 'steps' && !p.steps.length) return toast('Add at least one color step');
+  selection.forEach((fi, pos) => { prog[fi][attr] = { type: 'phaser', p, phase: phaseFor(pos, selection.length, p) }; });
+  renderChips();
+}
+function live(attr) { if (selection.some(fi => prog[fi][attr] && prog[fi][attr].type === 'phaser')) applyPh(attr); }
+document.getElementById('applyPh').onclick = () => applyPh(attrTab);
+document.getElementById('stopPh').onclick = () => { selection.forEach(fi => { if (prog[fi][attrTab] && prog[fi][attrTab].type === 'phaser') prog[fi][attrTab] = null; }); renderChips(); };
+document.getElementById('savePh').onclick = () => {
+  const p = JSON.parse(JSON.stringify(ed[attrTab])); p.name = (attrTab === 'color' ? 'My Color ' : 'My Dim ') + (userPh.length + 1);
+  userPh.push(p); persist(); renderPool(); renderFxGrid(); toast('Saved "' + p.name + '" · it now appears on the Live page');
+};
+function renderPool() {
+  const box = document.getElementById('phPool'); box.innerHTML = '';
+  [...PRESETS, ...userPh].forEach((p, i) => {
+    const t = el('div', 'pt'), ic = el('div', 'ic');
+    if (p.attr === 'color') ic.innerHTML = (p.mode === 'rainbow' ? [0, 60, 120, 180, 240, 300].map(h => `hsl(${h},100%,50%)`) : p.steps.map(v => css(v))).map(c => `<div style="flex:1;height:100%;background:${c}"></div>`).join('');
+    else { const pts = []; for (let x = 0; x <= 40; x++) pts.push(`${x * 2.5},${24 - shape(p.form, x / 40, p.width) * 22}`); ic.innerHTML = `<svg viewBox="0 0 100 26" width="100%" height="26" preserveAspectRatio="none"><polyline points="${pts.join(' ')}" fill="none" stroke="#e6e8ec" stroke-width="2"/></svg>`; }
+    t.append(el('div', 'no', i + 1), ic, el('div', 'nm', p.name));
+    t.onclick = () => { const bs = p.attr === 'color' ? { mode: 'steps', steps: [], trans: 'fade' } : { form: 'sine', width: 50, low: 0, high: 100 };
+      ed[p.attr] = { ...bs, ...JSON.parse(JSON.stringify(p)) }; setTab(p.attr); applyPh(p.attr); };
+    box.append(t);
+  });
+}
+function drawWave() {
+  const cv = document.getElementById('wave'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = '#1b1d21'; for (let x = 1; x < 4; x++) { g.beginPath(); g.moveTo(x * W / 4, 0); g.lineTo(x * W / 4, H); g.stroke(); }
+  const ids = selection.length ? selection : allFx(), p = ed[attrTab], rh = (H - 10) / Math.max(1, ids.length);
+  ids.forEach((fi, pos) => {
+    const ph = phaseFor(pos, ids.length, p), y0 = 5 + pos * rh;
+    if (attrTab === 'color') for (let x = 0; x < W; x += 3) { g.fillStyle = css(colorAt(p, frac(x / W + ph / 360))); g.fillRect(x, y0 + 2, 3, rh - 4); }
+    else { g.strokeStyle = '#e6e8ec'; g.lineWidth = 3; g.beginPath(); for (let x = 0; x <= W; x += 3) { const v = dimAt(p, frac(x / W + ph / 360)) / 100, y = y0 + rh - 3 - v * (rh - 6); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+    g.fillStyle = '#000d'; g.fillRect(4, y0 + 4, 104, Math.min(26, rh - 6));
+    g.fillStyle = selection.length ? '#fff' : '#8d929b'; g.font = '600 18px Bahnschrift, Segoe UI'; g.fillText(`${fixtures[fi].name}  ${Math.round(ph)}°`, 10, y0 + Math.min(23, rh - 6));
+  });
+  const x = frac(beatsNow() / p.beats) * W; g.strokeStyle = '#ffffffaa'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+}
+
+/* ================= EXECUTORS ================= */
+function renderExecs() {
+  const box = document.getElementById('execs'); box.innerHTML = '';
+  executors.forEach((ex, i) => {
+    const on = activeEx.includes(i), d = el('div', 'ex' + (ex ? '' : ' empty') + (on ? ' on' : ''));
+    d.append(el('div', 'lamp'), el('div', 'no', 'EXEC ' + (101 + i)), el('div', 'nm', ex ? ex.name : 'empty'), el('div', 'st', on ? 'ON' : ex ? 'off' : ''));
+    d.onclick = () => execTap(i); box.append(d);
+  });
+}
+function storeTo(i) {
+  const data = prog.map(s => JSON.parse(JSON.stringify(s)));
+  if (!data.some(s => s.color || s.dimmer)) { toast('Nothing to store · set some colors first'); return false; }
+  const names = []; data.forEach(s => ['color', 'dimmer'].forEach(a => { if (s[a] && s[a].p && s[a].p.name) names.push(s[a].p.name); }));
+  data.forEach(s => ['color', 'dimmer'].forEach(a => { if (s[a] && s[a].type === 'static') { s[a].t0 = 0; s[a].dur = 0; } }));
+  executors[i] = { name: names.length ? [...new Set(names)].join(' + ') : 'Look ' + (101 + i), data };
+  prog = fixtures.map(() => ({ color: null, dimmer: null }));
+  if (!activeEx.includes(i)) activeEx.push(i);
+  persist(); renderExecs(); renderLive(); toast('Stored to Exec ' + (101 + i)); return true;
+}
+function execTap(i) {
+  if (storeArm) { storeTo(i); return disarm(); }
+  if (delArm) { executors[i] = null; const k = activeEx.indexOf(i); if (k >= 0) activeEx.splice(k, 1); persist(); renderExecs(); return disarm(); }
+  if (!executors[i]) return;
+  const k = activeEx.indexOf(i); k >= 0 ? activeEx.splice(k, 1) : activeEx.push(i); renderExecs();
+}
+function disarm() { storeArm = delArm = false; document.body.classList.remove('storing', 'deleting'); document.getElementById('storeBtn').classList.remove('warn'); document.getElementById('delBtn').classList.remove('warn'); }
+document.getElementById('storeBtn').onclick = () => { const w = storeArm; disarm(); if (!w) { storeArm = true; document.body.classList.add('storing'); document.getElementById('storeBtn').classList.add('warn'); toast('Tap an executor to store'); } };
+document.getElementById('delBtn').onclick = () => { const w = delArm; disarm(); if (!w) { delArm = true; document.body.classList.add('deleting'); document.getElementById('delBtn').classList.add('warn'); toast('Tap an executor to delete'); } };
+
+/* ================= SETUP ================= */
+let dFix, dRows;
+function renderSetup() { dFix = fixtures.map(f => ({ ...f })); dRows = rows.map(r => ({ name: r.name, fx: r.fx.slice() })); drawSetup(); }
+function drawSetup() {
+  const fb = document.getElementById('fixRows'); fb.innerHTML = '';
+  dFix.forEach((f, i) => {
+    const tr = el('tr'); const n = el('input'); n.type = 'text'; n.value = f.name; n.oninput = () => { f.name = n.value; };
+    const z = el('input'); z.type = 'number'; z.min = 0; z.value = f.zone; z.oninput = () => f.zone = Math.max(0, parseInt(z.value, 10) || 0);
+    const x = el('button', 'btn sm', '×'); x.onclick = () => { dFix.splice(i, 1); dRows.forEach(r => r.fx = r.fx.filter(k => k !== i).map(k => k > i ? k - 1 : k)); drawSetup(); };
+    [n, z, x].forEach(c => { const td = el('td'); td.append(c); tr.append(td); }); fb.append(tr);
+  });
+  const rb = document.getElementById('rowRows'); rb.innerHTML = '';
+  dRows.forEach((r, i) => {
+    const tr = el('tr'); const n = el('input'); n.type = 'text'; n.value = r.name; n.oninput = () => r.name = n.value;
+    const ticks = el('div', 'tick');
+    dFix.forEach((f, fi) => { const l = el('label'); const c = el('input'); c.type = 'checkbox'; c.checked = r.fx.includes(fi);
+      c.onchange = () => { r.fx = c.checked ? [...r.fx, fi].sort((a, b) => a - b) : r.fx.filter(k => k !== fi); };
+      l.append(c, el('span', '', f.name || '?')); ticks.append(l); });
+    const x = el('button', 'btn sm', '×'); x.onclick = () => { dRows.splice(i, 1); drawSetup(); };
+    [n, ticks, x].forEach(c => { const td = el('td'); td.append(c); tr.append(td); }); rb.append(tr);
+  });
+}
+document.getElementById('addFix').onclick = () => { dFix.push({ name: 'L' + (dFix.length + 1), zone: dFix.length }); drawSetup(); };
+document.getElementById('addRow').onclick = () => { dRows.push({ name: 'Row ' + (dRows.length + 1), fx: [] }); drawSetup(); };
+document.getElementById('setupSave').onclick = () => {
+  if (!dFix.length) return toast('Need at least one laser');
+  const changedFix = JSON.stringify(dFix) !== JSON.stringify(fixtures);
+  fixtures = dFix.map(f => ({ name: (f.name || '?').trim(), zone: f.zone })); rows = dRows.map(r => ({ name: (r.name || 'Row').trim(), fx: r.fx }));
+  if (changedFix) {
+    prog = fixtures.map(() => ({ color: null, dimmer: null })); executors = Array(10).fill(null); activeEx.length = 0;
+    out.length = 0; base.length = 0; fixtures.forEach(() => { out.push({ color: ORIGINAL, dimmer: 100 }); base.push({ color: ORIGINAL, dimmer: 100 }); });
+    selection = []; lastSent.clear();
+  }
+  linked = []; strobeFx = strobeTargets(); persist(); renderAll(); toast(changedFix ? 'Saved · lasers changed, executors cleared' : 'Setup saved'); show('vLive');
+};
+document.getElementById('setupReset').onclick = () => { dFix = DEFAULT_FIX.map(f => ({ ...f })); dRows = DEFAULT_ROWS.map(r => ({ ...r, fx: r.fx.slice() })); drawSetup(); toast('Defaults loaded · press Save setup'); };
+
+/* ================= BACKGROUND PICTURE ================= */
+const BGKEY = 'laserdesk-bg';
+let bg = (() => { try { return JSON.parse(localStorage.getItem(BGKEY)) || {}; } catch (e) { return {}; } })();
+bg = { img: null, op: 35, fit: 'cover', where: 'all', pages: {}, ...bg };
+if (!bg.fg) { bg.fg = 1; bg.op = 70; }   // opacity now means panel (foreground) opacity
+if (bg.img && !bg.pages.all && !bg.pages.vLive) { bg.pages[bg.where === 'all' ? 'all' : 'vLive'] = bg.img; }   // carry over the older single picture
+delete bg.img;
+if (!['all', 'vLive', 'vExec', 'vPhaser', 'vSetup'].includes(bg.where)) bg.where = 'all';
+function saveBg() { try { localStorage.setItem(BGKEY, JSON.stringify(bg)); } catch (e) { toast('Picture too large to remember after restart · it will show until you close the desk'); } }
+const PAGE_NAMES = { all: 'All pages', vLive: 'Live', vExec: 'Executors', vPhaser: 'Phaser', vSetup: 'Setup' };
+function applyBg() {
+  document.querySelectorAll('.bgimg').forEach(layer => {
+    const id = layer.parentElement.id, img = bg.pages[id] || bg.pages.all;
+    layer.style.backgroundImage = img ? `url(${img})` : 'none'; layer.style.opacity = 1; layer.style.backgroundSize = bg.fit;
+  });
+  document.documentElement.style.setProperty('--pa', bg.op / 100);
+  document.body.classList.toggle('hasbg', Object.values(bg.pages).some(Boolean));
+  const cur = bg.pages[bg.where];
+  const th = document.getElementById('bgThumb'); th.style.backgroundImage = cur ? `url(${cur})` : 'none'; th.textContent = cur ? '' : 'Click to choose a picture for ' + PAGE_NAMES[bg.where];
+  const own = Object.keys(bg.pages).filter(k => k !== 'all' && bg.pages[k]).map(k => PAGE_NAMES[k]);
+  document.getElementById('bgNote').textContent = (bg.where === 'all' ? 'Shown on every page that has no picture of its own.' : `Only on the ${PAGE_NAMES[bg.where]} page — it replaces the all-pages picture there.`)
+    + (own.length ? ` Pages with their own picture: ${own.join(', ')}.` : '');
+  document.getElementById('bgOp').value = bg.op; document.getElementById('bgOpV').textContent = bg.op + '%';
+  document.querySelectorAll('#bgFit button').forEach(b => b.classList.toggle('on', b.dataset.f === bg.fit));
+  document.querySelectorAll('#bgWhere button').forEach(b => b.classList.toggle('on', b.dataset.w === bg.where));
+}
+function loadPicture(file) {
+  if (!file || !file.type.startsWith('image/')) return toast('Choose an image file (JPG, PNG, GIF, WebP)');
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const max = 1800, k = Math.min(1, max / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    let data = cv.toDataURL('image/jpeg', 0.8); if (data.length > 1.2e6) data = cv.toDataURL('image/jpeg', 0.6);
+    URL.revokeObjectURL(url); bg.pages[bg.where] = data; saveBg(); applyBg(); toast('Background set · ' + PAGE_NAMES[bg.where]);
+  };
+  img.onerror = () => toast('Could not read that picture'); img.src = url;
+}
+const bgPop = document.getElementById('bgPop'), bgFile = document.getElementById('bgFile');
+document.getElementById('bgBtn').onclick = e => {
+  const curView = document.querySelector('.view.on').id; if (bg.pages[curView]) { bg.where = curView; applyBg(); } const r = e.currentTarget.getBoundingClientRect(); bgPop.style.top = (r.bottom + 6) + 'px'; bgPop.style.left = Math.max(8, Math.min(r.left, innerWidth - 312)) + 'px'; bgPop.classList.toggle('show'); };
+document.addEventListener('pointerdown', e => { if (!bgPop.contains(e.target) && !e.target.closest('#bgBtn')) bgPop.classList.remove('show'); });
+document.getElementById('bgThumb').onclick = () => bgFile.click();
+document.getElementById('bgPick').onclick = () => bgFile.click();
+bgFile.onchange = () => { loadPicture(bgFile.files[0]); bgFile.value = ''; };
+document.getElementById('bgOp').oninput = e => { bg.op = +e.target.value; applyBg(); };
+document.getElementById('bgOp').onchange = saveBg;
+document.querySelectorAll('#bgFit button').forEach(b => b.onclick = () => { bg.fit = b.dataset.f; saveBg(); applyBg(); });
+document.querySelectorAll('#bgWhere button').forEach(b => b.onclick = () => { bg.where = b.dataset.w; saveBg(); applyBg(); });
+document.getElementById('bgClear').onclick = () => { delete bg.pages[bg.where]; saveBg(); applyBg(); toast('Background removed · ' + PAGE_NAMES[bg.where]); };
+document.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) { e.preventDefault(); loadPicture(f); } });
+
+/* ================= DISPLAY: scale, button size, layout ================= */
+const DKEY = 'laserdesk-display';
+const SIZES = { S: [0.86, 0.92], M: [1, 1], L: [1.22, 1.12], XL: [1.45, 1.26] };
+const DESIGN_W = { side: 1820, swap: 1180, stack: 1180 };
+const sideW = () => document.body.classList.contains('sidehidden') ? 0 : 0;
+const PRESETS_D = [
+  { id: 'auto', t: 'Auto', s: 'fits this screen' },
+  { id: 'ipad', t: 'iPad', s: 'landscape · touch', d: { layout: 'swap', size: 'L', scale: 'fit', collapsed: true } },
+  { id: 'ipadp', t: 'iPad portrait', s: 'stacked · touch', d: { layout: 'stack', size: 'M', scale: 'fit', collapsed: true } },
+  { id: 'laptop', t: 'Laptop', s: '1366–1600 wide', d: { layout: 'side', size: 'S', scale: 'fit', collapsed: true } },
+  { id: 'desk', t: 'Desktop', s: '1920 monitor', d: { layout: 'side', size: 'M', scale: 'fit', collapsed: false } },
+  { id: 'big', t: 'Big touch', s: 'large buttons', d: { layout: 'swap', size: 'XL', scale: 'fit', collapsed: true } },
+];
+let disp = (() => { try { return JSON.parse(localStorage.getItem(DKEY)) || null; } catch (e) { return null; } })() || { preset: 'auto' };
+function autoDisp() {
+  const w = innerWidth, h = innerHeight, touch = matchMedia('(pointer: coarse)').matches;
+  if (w >= 1500 && !touch) return { layout: 'side', size: 'M', scale: 'fit', collapsed: w < 1700 };
+  if (h > w) return { layout: 'stack', size: 'M', scale: 'fit', collapsed: true };
+  return { layout: 'swap', size: touch ? 'L' : 'M', scale: 'fit', collapsed: true };
+}
+function effDisp() { return disp.preset === 'auto' ? { ...autoDisp(), ...(disp.over || {}) } : { ...(PRESETS_D.find(p => p.id === disp.preset) || {}).d, ...(disp.over || {}) }; }
+function saveDisp() { try { localStorage.setItem(DKEY, JSON.stringify(disp)); } catch (e) {} }
+let curZ = 1;
+function applyDisplay() {
+  const d = effDisp();
+  const [u, uf] = SIZES[d.size] || SIZES.M;
+  const root = document.documentElement.style;
+  root.setProperty('--u', u); root.setProperty('--uf', uf);
+  ['side', 'swap', 'stack'].forEach(l => document.body.classList.toggle('lay-' + l, d.layout === l));
+  if (!document.body.dataset.pane) document.body.dataset.pane = 'color';
+  if (d.collapsed !== undefined) ui.collapsed = d.collapsed;
+  document.body.classList.toggle('sidehidden', !!d.hidden);
+  applySide();
+  curZ = d.scale === 'fit' ? Math.max(0.5, Math.min(2.2, innerWidth / DESIGN_W[d.layout])) : d.scale;
+  if (d.scale === 'fit' && d.layout !== 'side') curZ = Math.max(curZ, 0.75);
+  const app = document.querySelector('.app');
+  root.setProperty('--z', curZ);
+  app.style.width = (innerWidth / curZ) + 'px'; app.style.height = (innerHeight / curZ) + 'px';
+  // panel UI
+  document.querySelectorAll('#dspPresets button').forEach(b => b.classList.toggle('on', b.dataset.id === disp.preset));
+  document.querySelectorAll('#dspLayout button').forEach(b => b.classList.toggle('on', b.dataset.l === d.layout));
+  document.querySelectorAll('#dspSize button').forEach(b => b.classList.toggle('on', b.dataset.s === d.size));
+  document.querySelectorAll('#dspSide button').forEach(b => b.classList.toggle('on', +b.dataset.c === (d.hidden ? 2 : ui.collapsed ? 1 : 0)));
+  document.getElementById('zVal').textContent = Math.round(curZ * 100) + '%';
+  document.getElementById('sensR').value = ui.sens; document.getElementById('sensV').textContent = ui.sens + '×';
+  document.getElementById('zFit').classList.toggle('pri', d.scale === 'fit');
+  document.getElementById('dspRes').textContent = `screen ${innerWidth}×${innerHeight}`;
+  document.querySelectorAll('#swapbar button').forEach(b => b.classList.toggle('on', b.dataset.p === document.body.dataset.pane));
+  fitPane();
+}
+/* In Swap layout, shrink cells just enough that the visible pane fits the screen without scrolling */
+function fitPane() {
+  const r = document.documentElement.style;
+  r.removeProperty('--cmax'); r.removeProperty('--fxh');
+  if (!document.body.classList.contains('lay-swap')) return;
+  const view = document.getElementById('vLive');
+  if (!view.classList.contains('on')) return;
+  requestAnimationFrame(() => {
+    const over = view.scrollHeight - view.clientHeight;
+    if (over <= 2) return;
+    const pane = document.body.dataset.pane;
+    if (pane === 'color') {
+      const lab = document.querySelector('#cgrid .lab');
+      if (lab) { const t = Math.max(28, lab.getBoundingClientRect().height / curZ - (over + 6) / 8) + 'px'; r.setProperty('--cmax', t); r.setProperty('--fxh', t); }
+    } else if (pane === 'fx') {
+      const b = document.querySelector('#fxgrid .fx');
+      if (b) r.setProperty('--fxh', Math.max(30, b.getBoundingClientRect().height / curZ - (over + 4) / 7) + 'px');
+    }
+  });
+}
+function setOver(o) { disp.over = { ...(disp.over || {}), ...o }; saveDisp(); applyDisplay(); renderLive(); }
+(() => {
+  const box = document.getElementById('dspPresets');
+  PRESETS_D.forEach(p => { const b = el('button'); b.dataset.id = p.id; b.innerHTML = `${p.t}<small>${p.s}</small>`;
+    b.onclick = () => { disp = { preset: p.id }; saveDisp(); applyDisplay(); renderLive(); }; box.append(b); });
+})();
+document.querySelectorAll('#dspLayout button').forEach(b => b.onclick = () => setOver({ layout: b.dataset.l }));
+document.querySelectorAll('#dspSize button').forEach(b => b.onclick = () => setOver({ size: b.dataset.s }));
+document.querySelectorAll('#dspSide button').forEach(b => b.onclick = () => setOver({ collapsed: b.dataset.c !== '0', hidden: b.dataset.c === '2' }));
+document.getElementById('showSide').onclick = () => setOver({ hidden: false, collapsed: false });
+document.getElementById('zDown').onclick = () => setOver({ scale: Math.max(0.5, Math.round((curZ - 0.05) * 100) / 100) });
+document.getElementById('zUp').onclick = () => setOver({ scale: Math.min(2.2, Math.round((curZ + 0.05) * 100) / 100) });
+document.getElementById('zFit').onclick = () => setOver({ scale: 'fit' });
+document.getElementById('sensR').oninput = e => { ui.sens = +e.target.value; document.getElementById('sensV').textContent = ui.sens + '×'; persist(); };
+document.getElementById('fsBtn').onclick = () => {
+  const d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else if (req) req.call(d).catch?.(() => toast('Full screen not allowed here — on iPad use Share › Add to Home Screen'));
+  else toast('On iPad: Share › Add to Home Screen opens the desk full screen');
+};
+document.querySelectorAll('#swapbar button').forEach(b => b.onclick = () => { document.body.dataset.pane = b.dataset.p; applyDisplay(); });
+const dspPop = document.getElementById('dspPop');
+document.getElementById('dspBtn').onclick = e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  dspPop.style.top = (r.bottom + 6) + 'px'; dspPop.style.left = Math.max(8, Math.min(r.left, innerWidth - 442)) + 'px';
+  dspPop.classList.toggle('show'); bgPop.classList.remove('show'); loadInfo();
+};
+document.addEventListener('pointerdown', e => { if (!dspPop.contains(e.target) && !e.target.closest('#dspBtn')) dspPop.classList.remove('show'); if (!keyPop.contains(e.target) && !e.target.closest('[data-a=keys]')) { keyPop.classList.remove('show'); keyListen = null; } });
+let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { applyDisplay(); renderLive(); }, 120); });
+async function loadInfo() {
+  const box = document.getElementById('dspUrl');
+  try {
+    const i = await (await fetch('/info')).json();
+    const urls = [].concat(i.urls || []);
+    if (i.lan && urls.length) box.innerHTML = 'On the iPad (same Wi-Fi), open Safari and go to:<br>' + urls.map(u => `<b>${u}</b>`).join('<br>') + '<br>Then Share › <i>Add to Home Screen</i> for a full-screen app icon.';
+    else box.innerHTML = 'iPad access is off. On the PC, run <b style="font-family:inherit;font-size:12px">Enable iPad access.bat</b> once, then restart the desk.';
+  } catch (e) { box.textContent = 'iPad info needs the latest relay — restart "Start Color Picker.bat".'; }
+}
+
+/* ================= SHARED SETTINGS (PC + iPad) via the relay ================= */
+function adoptState(st) {
+  if (!st || !st.fixtures || !st.fixtures.length) return false;
+  const changed = JSON.stringify(st.fixtures) !== JSON.stringify(fixtures);
+  fixtures = st.fixtures; rows = st.rows || rows; userPh = st.userPh || []; executors = st.executors || executors;
+  if (st.bpm) setBpm(st.bpm);
+  if (changed || prog.length !== fixtures.length) {
+    prog = fixtures.map(() => ({ color: null, dimmer: null }));
+    out.length = 0; base.length = 0; fixtures.forEach(() => { out.push({ color: ORIGINAL, dimmer: 100 }); base.push({ color: ORIGINAL, dimmer: 100 }); });
+    activeEx.length = 0; selection = []; lastSent.clear();
+  }
+  return true;
+}
+(async () => {
+  try {
+    const st = await (await fetch('/state')).json();
+    serverReady = true;
+    if (adoptState(st)) { strobeFx = strobeTargets(); renderAll(); }
+    else persist();                      // first run: seed the shared file from this device
+  } catch (e) { /* older relay: settings stay on this device only */ }
+})();
+
+/* ================= KEYBOARD SHORTCUTS (editable) ================= */
+const clickId = id => () => document.getElementById(id).click();
+const sbKey = kind => ({ down: () => sbStart(kind), up: () => sbEnd(kind) });
+const KEY_ACTIONS = [
+  ['STROBE'],
+  { id: 'whiteHold', n: 'White hit', h: 'hold', down: () => startStrobe('white', 'hold'), up: () => stopStrobe('white', 'hold'), def: 'Space' },
+  { id: 'whiteLatch', n: 'White hit', h: 'latch', down: clickId('whiteLatch') },
+  { id: 'dimHold', n: 'Dim strobe', h: 'hold', down: () => startStrobe('dim', 'hold'), up: () => stopStrobe('dim', 'hold'), def: 'KeyS' },
+  { id: 'dimLatch', n: 'Dim strobe', h: 'latch', down: clickId('dimLatch') },
+  { id: 'chaseHold', n: 'Zone chase', h: 'hold', down: () => startChase('hold'), up: () => stopChase('hold'), def: 'KeyC' },
+  { id: 'chaseLatch', n: 'Zone chase', h: 'latch', down: clickId('chaseLatch') },
+  { id: 'sbWhite', n: 'Bump white', h: 'hold', ...sbKey('white') },
+  { id: 'sbFull', n: 'Bump full on', h: 'hold', ...sbKey('full') },
+  { id: 'sbBlack', n: 'Bump black', h: 'hold', ...sbKey('black') },
+  { id: 'sbFlash', n: 'Flash ×1', ...sbKey('flash') },
+  { id: 'sbBurst', n: 'Burst', ...sbKey('burst') },
+  ['TEMPO'],
+  { id: 'tap', n: 'Tap tempo', down: () => tap(), def: 'KeyT' },
+  { id: 'half', n: 'BPM ÷2', down: () => bpmTimes(0.5) },
+  { id: 'double', n: 'BPM ×2', down: () => bpmTimes(2) },
+  { id: 'resync', n: 'Beat resync', down: () => ACT.resync() },
+  { id: 'sendBpm', n: 'Send BPM to BEYOND', down: clickId('bSend') },
+  ['MASTER'],
+  { id: 'blackout', n: 'Blackout (brightness 0 ↔ back)', down: clickId('blackoutBtn'), def: 'KeyB' },
+  { id: 'release', n: 'Release all', down: clickId('releaseTop') },
+  { id: 'panic', n: 'PANIC', down: clickId('panic') },
+  { id: 'fxstop', n: 'Stop all FX', down: () => ACT.fxstop() },
+  { id: 'enable', n: 'Enable laser output', down: () => ACT.enable() },
+  { id: 'brtUp', n: 'Brightness +10', down: () => { masterBrt = Math.min(100, masterBrt + 10); renderChips(); } },
+  { id: 'brtDn', n: 'Brightness −10', down: () => { masterBrt = Math.max(0, masterBrt - 10); renderChips(); } },
+  { id: 'hueReset', n: 'Hue rotate reset', down: () => { hueRot = 0; renderChips(); } },
+  ['SCREEN'],
+  { id: 'pColor', n: 'Show COLOR', down: () => showPane('color'), def: 'F1' },
+  { id: 'pFx', n: 'Show PHASER FX', down: () => showPane('fx'), def: 'F2' },
+  { id: 'pStrobe', n: 'Show STROBE', down: () => showPane('strobe'), def: 'F3' },
+  { id: 'pCtrl', n: 'Show CONTROL', down: () => showPane('control'), def: 'F4' },
+  { id: 'fxNext', n: 'Next Phaser FX page', down: () => { const i = FX_PAGES.findIndex(p => p.id === ui.fxPage); ui.fxPage = FX_PAGES[(i + 1) % FX_PAGES.length].id; persist(); renderFxPages(); renderFxGrid(); } },
+  { id: 'sidebar', n: 'Sidebar open / icons', down: clickId('collapseBtn'), def: 'BracketLeft' },
+  { id: 'keysEdit', n: 'Open this keyboard editor', down: () => openKeys() },
+];
+const KDEF = Object.fromEntries(KEY_ACTIONS.filter(a => a.id && a.def).map(a => [a.id, a.def]));
+if (!ui.keys) ui.keys = { ...KDEF };
+let keyListen = null;
+function keyLabel(code) {
+  if (!code) return '';
+  return code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num ').replace('Arrow', '').replace('BracketLeft', '[').replace('BracketRight', ']')
+    .replace('Semicolon', ';').replace('Quote', "'").replace('Comma', ',').replace('Period', '.').replace('Slash', '/').replace('Backslash', '\\').replace('Minus', '−').replace('Equal', '=').replace('Backquote', '`');
+}
+function showPane(p) { if (!document.body.classList.contains('lay-swap')) setOver({ layout: 'swap' }); document.body.dataset.pane = p; show('vLive'); applyDisplay(); }
+function renderKeys() {
+  const tk = document.querySelector('[data-a=tap] .k'); if (tk) tk.textContent = keyLabel(ui.keys.tap);
+  const box = document.getElementById('keyList'); box.innerHTML = '';
+  KEY_ACTIONS.forEach(a => {
+    if (Array.isArray(a)) { box.append(el('div', 'kgrp', a[0])); return; }
+    const r = el('div', 'krow'), n = el('div', 'n', a.n); if (a.h) n.append(el('small', '', a.h));
+    const code = ui.keys[a.id], k = el('button', 'kbox' + (code ? '' : ' empty') + (keyListen === a.id ? ' listen' : ''), keyListen === a.id ? 'press a key…' : (keyLabel(code) || '— none —'));
+    k.onclick = () => { keyListen = keyListen === a.id ? null : a.id; renderKeys(); };
+    r.append(n, k); box.append(r);
+  });
+}
+const keyPop = document.getElementById('keyPop');
+function openKeys() { keyListen = null; renderKeys(); keyPop.classList.add('show'); }
+ACT.keys = openKeys;
+renderKeys();
+document.getElementById('keyDone').onclick = () => { keyListen = null; keyPop.classList.remove('show'); };
+document.getElementById('keyDefaults').onclick = () => { ui.keys = { ...KDEF }; persist(); renderKeys(); toast('Keyboard reset to defaults'); };
+document.getElementById('keyClearAll').onclick = () => { ui.keys = {}; persist(); renderKeys(); toast('All shortcuts cleared'); };
+const keyDown = new Set();
+document.addEventListener('keydown', e => {
+  if (keyListen) {                                   // capturing a new shortcut
+    e.preventDefault(); e.stopPropagation();
+    if (e.code === 'Escape') { keyListen = null; renderKeys(); return; }
+    if (e.code === 'Backspace' || e.code === 'Delete') { delete ui.keys[keyListen]; toast('Shortcut cleared'); }
+    else {
+      const other = Object.keys(ui.keys).find(k => ui.keys[k] === e.code && k !== keyListen);
+      if (other) { delete ui.keys[other]; toast(`${keyLabel(e.code)} moved from "${KEY_ACTIONS.find(a => a.id === other).n}"`); }
+      ui.keys[keyListen] = e.code;
+    }
+    keyListen = null; persist(); renderKeys(); return;
+  }
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Escape') { disarm(); keyPop.classList.remove('show'); return; }
+  const id = Object.keys(ui.keys).find(k => ui.keys[k] === e.code);
+  if (!id) return;
+  e.preventDefault();
+  if (e.repeat || keyDown.has(e.code)) return;
+  keyDown.add(e.code);
+  const a = KEY_ACTIONS.find(x => x.id === id); if (a && a.down) a.down();
+}, true);
+document.addEventListener('keyup', e => {
+  keyDown.delete(e.code);
+  if (keyListen) return;
+  const id = Object.keys(ui.keys).find(k => ui.keys[k] === e.code);
+  const a = id && KEY_ACTIONS.find(x => x.id === id); if (a && a.up) a.up();
+});
+window.addEventListener('blur', () => { keyDown.clear(); if (sb && sb.held) sbEnd(sb.kind); stopStrobe('white', 'hold'); stopStrobe('dim', 'hold'); stopChase('hold'); if (bump && !bump.latched) bump = null; });
+
+function renderAll() { renderHeads(); renderFxPages(); renderLive(); renderStrobe(); refreshChaseSet(); renderChase(); renderFixRow(); renderWB(); renderPool(); renderExecs(); setTab(attrTab); fitPane(); }
+strobeFx = strobeTargets();
+applySide(); applyBg(); setBpm(bpm); applyDisplay(); renderAll(); paintLive(); setTimeout(fitPane, 400); if (document.fonts) document.fonts.ready.then(fitPane); ping(); setInterval(ping, 5000); setInterval(renderChips, 1000);
+</script>
+</body>
+</html>

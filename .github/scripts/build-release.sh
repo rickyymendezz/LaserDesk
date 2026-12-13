@@ -7,7 +7,8 @@
 #   version  e.g. 1.3.0, 1.3 or 1.3.0-beta.1. The source comes from the
 #            "Laser Desk <version>" folder, or "Laser Desk <major>.<minor>"
 #            when there is no folder for the full number. With no version,
-#            the newest "Laser Desk X.Y" folder is used.
+#            the newest "Laser Desk X.Y" folder is used. Only folders at the
+#            top of the repo count, so "Old builds" is never picked up.
 #
 # Writes dist/LaserDesk-<version>-Windows.zip and dist/release-notes.md, and
 # prints dir=, version= and zip= lines (also appended to $GITHUB_OUTPUT).
@@ -20,8 +21,8 @@ version="${1:-}"
 version="${version#v}"
 
 if [ -z "$version" ]; then
-  dir="$(ls -d "Laser Desk "*/ 2>/dev/null | sed 's:/$::' | sort -V | tail -n 1)"
-  [ -n "$dir" ] || { echo "::error::No 'Laser Desk X.Y' folder found."; exit 1; }
+  dir="$(ls -d "Laser Desk "*/ 2>/dev/null | sed 's:/$::' | sort -V | tail -n 1 || true)"
+  [ -n "$dir" ] || { echo "::error::No 'Laser Desk X.Y' folder at the top of the repo (the 'Old builds' folder is never used)."; exit 1; }
   version="${dir#Laser Desk }"
 else
   base="${version%%-*}"                       # drop -beta.1 etc.

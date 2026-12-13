@@ -1,0 +1,122 @@
+# Laser Desk preview build
+#
+# Every pull request gets a test copy of LaserDesk.exe to try on the rig
+# before anything is released. When a pull request is opened or updated,
+# this builds the "Laser Desk X.Y" folder the change touches (or the newest
+# one) and posts a "Download preview" link as a comment on the pull request.
+# Each new push to the pull request replaces the link with a fresh build.
+#
+# Nothing is released here: no tag, no GitHub Release. Releasing still
+# happens only through the "Release build" workflow (a version tag).
+#
+# Runs on GitHub's free hosted runners. No code signing.
+name: Preview build
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "Laser Desk */**"
+      - ".github/scripts/build-release.sh"
+      - ".github/workflows/preview.yml"
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Pick the folder to build
+        id: pick
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Newest "Laser Desk X.Y" folder this pull request changes...
+          dir="$(git diff --name-only "$BASE" HEAD \
+            | sed -n 's:^\(Laser Desk [0-9][0-9.]*\)/.*:\1:p' \
+            | sort -uV | tail -n 1)"
+          # ...that still exists, otherwise the newest folder in the repo.
+          if [ -z "$dir" ] || [ ! -f "$dir/source/main.go" ]; then
+            dir="$(ls -d "Laser Desk "*/ 2>/dev/null | sed 's:/$::' | sort -V | tail -n 1)"
+          fi
+          [ -n "$dir" ] || { echo "::error::No 'Laser Desk X.Y' folder found."; exit 1; }
+          short="${SHA:0:7}"
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "version=${dir#Laser Desk }-preview.pr${PR}" >> "$GITHUB_OUTPUT"
+          echo "short=$short" >> "$GITHUB_OUTPUT"
+          echo "Building $dir for pull request #$PR at $short"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Build LaserDesk.exe
+        id: build
+        shell: bash
+        env:
+          VERSION: ${{ steps.pick.outputs.version }}
+        run: bash .github/scripts/build-release.sh "$VERSION"
+
+      - name: Keep the preview with this run
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: LaserDesk-${{ steps.pick.outputs.version }}-${{ steps.pick.outputs.short }}-Windows
+          path: dist/pkg/
+          retention-days: 14
+
+      - name: Post the download link on the pull request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHORT: ${{ steps.pick.outputs.short }}
+          DIR: ${{ steps.pick.outputs.dir }}
+          URL: ${{ steps.upload.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          marker='<!-- laserdesk-preview -->'
+          body="$(cat <<EOF
+          $marker
+          ### Preview build ready to try
+
+          **[Download the preview]($URL)** (built from $DIR, commit $SHORT)
+
+          1. Close your normal Laser Desk if it's open (both use port 8765).
+          2. Unzip the download into a new folder, for example Documents\\LaserDesk Preview.
+          3. Double-click LaserDesk.exe there and try the change on your rig or iPad.
+
+          This preview uses the same settings folder as your normal Laser Desk, so layout and calibration carry over and any changes you make in it stay.
+          Nothing is released until this pull request is merged and a version tag is pushed. The link works for 14 days; [build log]($RUN_URL).
+          EOF
+          )"
+          body="$(printf '%s\n' "$body" | sed 's/^          //')"
+          existing="$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")"
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$existing" -f body="$body" >/dev/null
+            echo "Updated the preview comment."
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -f body="$body" >/dev/null
+            echo "Posted the preview comment."
+          fi

@@ -1,8 +1,9 @@
 # Laser Desk release build
 #
-# Push a version tag (for example v1.3.0, or v1.3.0-beta.1 for a beta) and
-# this builds LaserDesk.exe for Windows from the matching "Laser Desk 1.3"
-# folder, zips it with SETUP INSTRUCTIONS.txt as LaserDesk-1.3.0-Windows.zip,
+# Push a version tag (for example v0.9.0 for a beta, or v1.0.0 at launch) and
+# this builds LaserDesk.exe for Windows from the matching "Laser Desk 0.9" or
+# "Laser Desk 1.0" folder at the top of the repo, zips it with
+# SETUP INSTRUCTIONS.txt as LaserDesk-0.9.0-Windows.zip,
 # and saves it on a GitHub Release for that tag. Every version stays on the
 # Releases page, so any older one can be downloaded again.
 #
@@ -23,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to build, e.g. 1.2 (leave empty for the newest Laser Desk folder)"
+        description: "Version to build, e.g. 0.9 (leave empty for the newest Laser Desk folder)"
         required: false
         default: ""
 

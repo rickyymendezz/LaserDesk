@@ -1,0 +1,99 @@
+# Laser Desk release build
+#
+# Push a version tag (for example v1.3.0, or v1.3.0-beta.1 for a beta) and
+# this builds LaserDesk.exe for Windows from the matching "Laser Desk 1.3"
+# folder, zips it with SETUP INSTRUCTIONS.txt as LaserDesk-1.3.0-Windows.zip,
+# and saves it on a GitHub Release for that tag. Every version stays on the
+# Releases page, so any older one can be downloaded again.
+#
+# Publishing a release on github.com with a new tag works too: the zip is
+# added to that release.
+#
+# "Run workflow" on the Actions tab makes a test build without a release;
+# the zip is under that run's Artifacts.
+#
+# Runs on GitHub's free hosted runners. No code signing.
+name: Release build
+
+on:
+  push:
+    tags: ["v*"]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build, e.g. 1.2 (leave empty for the newest Laser Desk folder)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+
+      - name: Work out the version
+        id: ver
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "version=$INPUT_VERSION" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Build and zip LaserDesk.exe
+        id: build
+        shell: bash
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: bash .github/scripts/build-release.sh "$VERSION"
+
+      - name: Keep the zip with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: LaserDesk-${{ steps.build.outputs.version }}-Windows
+          path: ${{ steps.build.outputs.zip }}
+          retention-days: 30
+
+      - name: Save it on the GitHub Release
+        if: github.event_name != 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          ZIP: ${{ steps.build.outputs.zip }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists, adding the zip to it."
+            gh release upload "$TAG" "$ZIP" --clobber
+          else
+            pre=""
+            case "$TAG" in *-*) pre="--prerelease" ;; esac
+            gh release create "$TAG" "$ZIP" $pre \
+              --title "Laser Desk $VERSION" \
+              --notes-file dist/release-notes.md
+          fi

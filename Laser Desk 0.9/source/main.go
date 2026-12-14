@@ -397,7 +397,9 @@ func loadConfig() {
 }
 func saveConfig() {
 	b, _ := json.MarshalIndent(cfg, "", "  ")
-	os.WriteFile(cfgPath(), b, 0644)
+	if err := writeFileAtomic(cfgPath(), b); err != nil {
+		fmt.Println("  Warning: could not save settings:", err)
+	}
 }
 
 func lanURLs(port int) []string {
@@ -480,6 +482,7 @@ func main() {
 		fmt.Println("  Warning: could not set up OSC:", err)
 	}
 	startReplyListener()
+	go watchBeyond()
 
 	mux := http.NewServeMux()
 	nocache := func(w http.ResponseWriter) { w.Header().Set("Cache-Control", "no-store") }
@@ -556,8 +559,18 @@ func main() {
 		nocache(w)
 		if r.Method == http.MethodPost {
 			b, err := io.ReadAll(io.LimitReader(r.Body, 4<<20))
-			if err == nil && json.Valid(b) {
-				os.WriteFile(statePath(), b, 0644)
+			if err != nil {
+				http.Error(w, "could not read the setup", 400)
+				return
+			}
+			reason := ""
+			if r.URL.Query().Get("backup") == "import" {
+				reason = "before-import"
+			}
+			if err := saveState(b, reason); err != nil {
+				fmt.Printf("  %s  Setup not saved: %v\n", time.Now().Format("15:04:05"), err)
+				http.Error(w, err.Error(), 400)
+				return
 			}
 			w.WriteHeader(204)
 			return
@@ -568,6 +581,34 @@ func main() {
 		} else {
 			w.Write([]byte("{}"))
 		}
+	})
+	// backups of desk-state.json: GET = list; POST {name} to /backups/restore
+	mux.HandleFunc("/backups", func(w http.ResponseWriter, r *http.Request) {
+		nocache(w)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{"backups": listBackups(), "folder": backupDir()})
+	})
+	mux.HandleFunc("/backups/restore", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "POST only", 405)
+			return
+		}
+		var in struct {
+			Name string `json:"name"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&in); err != nil {
+			http.Error(w, "bad request", 400)
+			return
+		}
+		b, err := restoreBackup(in.Name)
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		fmt.Printf("  %s  Restored the desk setup from %s\n", time.Now().Format("15:04:05"), in.Name)
+		nocache(w)
+		w.Header().Set("Content-Type", "application/json")
+		w.Write(b)
 	})
 	mux.HandleFunc("/osc", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {

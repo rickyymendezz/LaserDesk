@@ -3,6 +3,15 @@
   Color / Phaser FX / Strobe desk for Pangolin BEYOND
 ==========================================================
 
+WHAT'S NEW IN 0.9
+  - BRIDGE STATUS (SETUP > Bridge, or tap BRIDGE in the top bar):
+    three lights show whether this screen reaches Laser Desk,
+    whether Laser Desk is sending to BEYOND, and whether anything
+    is coming back from BEYOND. REFRESH reconnects and tests again
+    (BEYOND shows a short "Laser Desk bridge test" popup).
+  - The top bar now says NO BEYOND (amber) when BEYOND is meant to
+    be on this PC but nothing is listening on its OSC port.
+
 WHAT'S NEW IN 1.2
   - LAYOUT tab (also in the sidebar and on the CONTROL page): a stage
     view of your lasers like grandMA's layout. Drag lasers into place,
@@ -70,7 +79,15 @@ WHAT YOU NEED
 
 
 4. CHECK THE CONNECTION
-  - The top bar of the desk should say BRIDGE LIVE.
+  - The top bar of the desk should say BRIDGE LIVE. If it says
+    NO BEYOND, BEYOND isn't open or its OSC input is off or on
+    another port. Tap it for the Bridge panel, fix it, then press
+    REFRESH.
+  - Optional: to see messages coming BACK from BEYOND, set BEYOND's
+    OSC output to this PC (127.0.0.1 if BEYOND is on the same
+    laptop) on port 12001. You can change 12001 in SETUP > Bridge.
+    BEYOND only sends back for /b/ controls and PangoScript OscOut,
+    so it's normal for that light to stay grey.
   - Tap a color on the ALL row - the lasers should change color.
   - If BEYOND runs on a DIFFERENT computer: in the desk go to
     SETUP > Bridge > BEYOND TARGET, type that computer's IP address

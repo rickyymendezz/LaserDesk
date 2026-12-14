@@ -3,34 +3,32 @@
   Color / Phaser FX / Strobe desk for Pangolin BEYOND
 ==========================================================
 
-WHAT'S NEW IN 1.2
-  - LAYOUT tab (also in the sidebar and on the CONTROL page): a stage
-    view of your lasers like grandMA's layout. Drag lasers into place,
-    tap one to set its name and BEYOND zone (one tap, it flashes
-    white), tick the rows it belongs to, or box-select several and
-    add them to a row at once. Tap a zone in the BEYOND ZONES strip
-    to flash it and find its laser. 'Number left -> right' renumbers
-    the lasers in stage order for chases and phasers.
-  - COLOR CALIBRATION (Layout tab): press TEST on Red, Blue and the
-    rest, nudge - / + until the lasers show that color cleanly. Every
-    color, Phaser FX and Split follows these values.
-  - Per-laser COLOR TRIM and MAX BRIGHTNESS to match lasers that look
-    slightly different from each other.
-  - Solid colors send exactly the same value to every zone, and the
-    desk keeps BEYOND's master color slider neutral.
+WHAT'S NEW IN 0.9
+  This is the first public beta of Laser Desk.
 
-WHAT'S NEW IN 1.1
-  - Colors now match what BEYOND shows: the desk's color table was
-    re-measured against BEYOND 5.8's color slider.
-  - Fades no longer sweep through the rainbow. Close colors glide;
-    distant colors (and white) dip to dark, swap, and come back.
-  - Phaser FX colorways fixed: Fire/Ice, Sunset, Red/White,
-    Lime/Blue, Amber/Teal, Yellow/Blue, Tropical (now with green),
-    Candy (pink/yellow/mint), Police (fast red/blue) and Stars
-    (red/white/blue) are all distinct.
-  - Dimmer FX rebuilt: Wave, Breathe, Saw, Ping-Pong, Flicker and
-    Half Wave now use the full dark-to-bright range, have their own
-    shapes, and never run too fast to see, even at a high BPM.
+  New in this beta:
+  - BRIDGE STATUS (SETUP > Bridge): see at a glance whether the desk
+    reaches Laser Desk, whether BEYOND is listening for OSC, and
+    whether OSC is coming back from BEYOND. Press Refresh to test
+    again; BEYOND shows a "Laser Desk connection test" popup.
+  - The top bar turns amber (BRIDGE - CHECK BEYOND) when Laser Desk
+    is running but BEYOND isn't listening. Tap it to see why.
+  - Reply port (SETUP > Bridge, 12001 by default): Laser Desk now
+    listens for OSC sent by BEYOND. 0 turns it off.
+
+  Also in the desk:
+  - LAYOUT tab: a stage view of your lasers. Drag them into place,
+    tap one to set its name and BEYOND zone (it flashes white), and
+    add lasers to rows. 'Number left -> right' renumbers them in
+    stage order for chases and phasers.
+  - COLOR CALIBRATION (Layout tab), per-laser COLOR TRIM and MAX
+    BRIGHTNESS, so every laser shows the same color.
+  - Colors matched to BEYOND 5.8's color slider. Fades glide between
+    close colors and dip to dark between distant ones.
+  - Phaser FX colorways: Fire/Ice, Sunset, Red/White, Lime/Blue,
+    Amber/Teal, Yellow/Blue, Tropical, Candy, Police and Stars.
+  - Dimmer FX: Wave, Breathe, Saw, Ping-Pong, Flicker and Half Wave,
+    using the full dark-to-bright range at any BPM.
 
 
 WHAT YOU NEED

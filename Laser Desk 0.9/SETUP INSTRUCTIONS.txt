@@ -72,6 +72,17 @@ WHAT YOU NEED
 4. CHECK THE CONNECTION
   - The top bar of the desk should say BRIDGE LIVE.
   - Tap a color on the ALL row - the lasers should change color.
+  - SETUP > Bridge > BRIDGE STATUS shows each link. Press Refresh
+    to test again:
+      * Desk -> Laser Desk: the desk can reach the black window.
+      * Laser Desk -> BEYOND: BEYOND is listening on its OSC port
+        (checked when BEYOND is on this PC; on another PC, look for
+        the "Laser Desk connection test" popup in BEYOND).
+      * BEYOND -> Laser Desk: OSC sent back by BEYOND arrives. To
+        use this, set BEYOND's OSC output to this PC on the reply
+        port (12001 by default; 127.0.0.1 if BEYOND is on this PC).
+  - The top bar turns amber (BRIDGE - CHECK BEYOND) when Laser Desk
+    runs but BEYOND isn't listening. Tap it to open the status.
   - If BEYOND runs on a DIFFERENT computer: in the desk go to
     SETUP > Bridge > BEYOND TARGET, type that computer's IP address
     (and port, usually 12000) and press Apply.

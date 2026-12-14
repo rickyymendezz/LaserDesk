@@ -68,6 +68,8 @@
   .sidechip.bad { background: #170609; border-color: #6e1d27; color: #ffc4ca; }
   .sidechip .d { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--ok); box-shadow: 0 0 6px var(--ok); }
   .sidechip.bad .d { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .sidechip.warn { background: #150f04; border-color: #6b4a12; color: #ffe2b0; }
+  .sidechip.warn .d { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
   .sidechip.plain { background: #0b0c0e; border-color: #24262b; color: var(--muted); }
   .sidechip.plain .d { background: #333; box-shadow: none; }
   .sbpm { display: flex; gap: 4px; margin-top: 4px; }
@@ -92,6 +94,23 @@
   .chip.ok .d { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
   .chip.bad { color: #ffc4ca; border-color: #6e1d27; }
   .chip.bad .d { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .chip.warn { color: #ffe2b0; border-color: #6b4a12; }
+  .chip.warn .d { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  #chBridge { cursor: pointer; }
+  .bstat { margin-top: 12px; border: 1px solid #24262b; border-radius: 6px; background: rgba(0,0,0,.35); }
+  .bstat .bh { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid #1a1c20; }
+  .bstat .bh b { letter-spacing: .12em; font-size: 12px; font-weight: 600; }
+  .bstat .br { display: grid; grid-template-columns: 14px 190px 1fr; gap: 8px; align-items: baseline; padding: 8px 10px; border-top: 1px solid #141518; font-size: 13px; }
+  .bstat .br:first-of-type { border-top: 0; }
+  .bstat .br .d { width: 8px; height: 8px; border-radius: 50%; background: #333; align-self: center; }
+  .bstat .br.ok .d { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .bstat .br.warn .d { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .bstat .br.bad .d { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .bstat .br .k { color: #cfd3da; letter-spacing: .04em; }
+  .bstat .br .v { color: var(--muted); }
+  .bstat .br.ok .v { color: #b8f2d2; } .bstat .br.warn .v { color: #ffe2b0; } .bstat .br.bad .v { color: #ffc4ca; }
+  .bstat .br .v code { font-family: Consolas, monospace; font-size: 12px; color: #e7e9ee; }
+  @media (max-width: 700px) { .bstat .br { grid-template-columns: 14px 1fr; } .bstat .br .v { grid-column: 2; } }
   /* horizontal faders in the top bar (brightness, hue) */
   .fader { position: relative; display: inline-flex; align-items: center; height: calc(30px * var(--u)); width: calc(190px * var(--u)); border-radius: 5px; overflow: hidden;
     background: #08090a; border: 1px solid #3a3d43; cursor: ew-resize; touch-action: none; }
@@ -587,11 +606,20 @@
           <div class="card cbox" id="bridge" style="grid-column: 1 / -1">
             <h3>BRIDGE</h3>
             <div class="hint" id="bridgeInfo"></div>
+            <div class="bstat" id="bstat">
+              <div class="bh"><b>BRIDGE STATUS</b><span class="hint" id="bsWhen">not tested yet</span><span class="sp" style="flex:1"></span>
+                <button class="btn sm" id="bsTest" title="Test the connection again: checks the desk, BEYOND's OSC port, and listens for OSC back from BEYOND">↻ Refresh</button></div>
+              <div class="br" id="bsDesk"><span class="d"></span><span class="k">Desk → Laser Desk</span><span class="v">—</span></div>
+              <div class="br" id="bsOut"><span class="d"></span><span class="k">Laser Desk → BEYOND (OSC out)</span><span class="v">—</span></div>
+              <div class="br" id="bsIn"><span class="d"></span><span class="k">BEYOND → Laser Desk (OSC in)</span><span class="v">—</span></div>
+            </div>
             <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap" id="oscRow">
               <span class="hint" style="letter-spacing:.12em">BEYOND TARGET</span>
               <input id="oscHost" type="text" placeholder="127.0.0.1" style="width:170px;background:#000;color:#fff;border:1px solid #2e3137;border-radius:4px;padding:7px 9px;font:inherit">
               <span class="hint">port</span>
               <input id="oscPort" type="number" placeholder="12000" style="width:90px;background:#000;color:#fff;border:1px solid #2e3137;border-radius:4px;padding:7px 9px;font:inherit">
+              <span class="hint" title="UDP port Laser Desk listens on for OSC sent by BEYOND. 0 = off.">reply port</span>
+              <input id="replyPort" type="number" placeholder="12001" style="width:90px;background:#000;color:#fff;border:1px solid #2e3137;border-radius:4px;padding:7px 9px;font:inherit">
               <button class="btn" id="oscSave">Apply</button>
               <span class="hint">127.0.0.1 = BEYOND on this computer. Use the other PC's IP address if BEYOND runs elsewhere.</span>
             </div>
@@ -917,16 +945,79 @@ async function send(msgs) {
   } catch (e) { msgs.filter(m => m.t && m.t !== 'f').forEach(m => oneShots.unshift(m)); bridge(false); }
   finally { busy = false; }
 }
+let bridgeWarn = '';   // set when the desk reaches Laser Desk but BEYOND isn't confirmed
 function bridge(ok) {
-  document.getElementById('sideBridge').classList.toggle('bad', !ok);
-  document.getElementById('sideBridgeT').textContent = ok ? 'Bridge · OSC live' : 'Bridge offline';
-  setChip('chBridge', ok ? 'ok' : 'bad', ok ? 'BRIDGE LIVE' : 'BRIDGE DOWN');
+  const side = document.getElementById('sideBridge'), warn = ok && bridgeWarn;
+  side.classList.toggle('bad', !ok); side.classList.toggle('warn', !!warn);
+  document.getElementById('sideBridgeT').textContent = !ok ? 'Bridge offline' : warn ? 'Bridge · ' + bridgeWarn : 'Bridge · OSC live';
+  setChip('chBridge', !ok ? 'bad' : warn ? 'warn' : 'ok', !ok ? 'BRIDGE DOWN' : warn ? 'BRIDGE · CHECK BEYOND' : 'BRIDGE LIVE');
 }
 async function ping() {
+  const t0 = performance.now();
   try { const r = await fetch('/ping'); const t = await r.text(); bridge(r.ok);
-    document.getElementById('bridgeInfo').textContent = r.ok ? `Connected · sending OSC to BEYOND at ${t.replace('ok ', '')}.` : 'Laser Desk is not answering.'; }
-  catch (e) { bridge(false); document.getElementById('bridgeInfo').textContent = location.protocol === 'file:' ? 'Open the desk by starting LaserDesk.exe, not by opening this file directly.' : 'Laser Desk is not reachable — is the LaserDesk window still open on the PC?'; }
+    document.getElementById('bridgeInfo').textContent = r.ok ? `Connected · sending OSC to BEYOND at ${t.replace('ok ', '')}.` : 'Laser Desk is not answering.';
+    bsRow('bsDesk', r.ok ? 'ok' : 'bad', r.ok ? `Answering · ${Math.round(performance.now() - t0)} ms` : 'Laser Desk is not answering.');
+    if (r.ok) bridgeCheck(false); }
+  catch (e) { bridge(false); document.getElementById('bridgeInfo').textContent = location.protocol === 'file:' ? 'Open the desk by starting LaserDesk.exe, not by opening this file directly.' : 'Laser Desk is not reachable — is the LaserDesk window still open on the PC?';
+    bsRow('bsDesk', 'bad', 'Not reachable — is the black LaserDesk window still open on the PC?');
+    bsRow('bsOut', '', 'Unknown while the desk can\'t reach Laser Desk.'); bsRow('bsIn', '', 'Unknown while the desk can\'t reach Laser Desk.'); }
 }
+
+/* ---------------- bridge status: OSC to and from BEYOND ---------------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function bsRow(id, cls, html) { const r = document.getElementById(id); r.className = 'br ' + (cls || ''); r.lastElementChild.innerHTML = html; }
+function agoTxt(ms) { if (ms < 0) return 'never'; const s = Math.round(ms / 1000); return s < 2 ? 'just now' : s < 90 ? s + ' s ago' : s < 5400 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago'; }
+let bsBusy = false, bsLastTest = 0, bsNoReply = -1;
+async function bridgeCheck(test, quiet) {
+  if (test && bsBusy) return;
+  if (test) { bsBusy = true; const b = document.getElementById('bsTest'); b.disabled = true; b.textContent = 'Testing…'; }
+  try {
+    const t0 = performance.now();
+    const r = await fetch('/bridge' + (quiet ? '?quiet=1' : ''), { method: test ? 'POST' : 'GET' });
+    if (!r.ok) throw new Error('old');
+    const s = await r.json();
+    if (test) { bsLastTest = Date.now(); bsRow('bsDesk', 'ok', `Answering · test took ${Math.round(performance.now() - t0)} ms`); }
+    renderBridge(s);
+  } catch (e) {
+    if (test) bsRow('bsOut', '', 'This Laser Desk doesn\'t report bridge status — restart LaserDesk.exe with the latest version.');
+  } finally {
+    if (test) { bsBusy = false; const b = document.getElementById('bsTest'); b.disabled = false; b.textContent = '↻ Refresh'; }
+  }
+}
+function renderBridge(s) {
+  const o = s.out, i = s.in, port = s.target.split(':').pop();
+  if (s.tested) bsNoReply = i.gotReply ? -1 : i.count;          // remember an unanswered test
+  else if (bsNoReply >= 0 && i.count !== bsNoReply) bsNoReply = -1; // something arrived since
+  const recentIn = i.lastAgo >= 0 && i.lastAgo < 30000 && bsNoReply < 0;
+  let oc, ot;
+  const sentTxt = o.sent ? `${o.sent} message${o.sent === 1 ? '' : 's'} sent · last ${agoTxt(o.lastAgo)}` : 'nothing sent yet';
+  const refused = /refused|reset/i.test(o.err || '');
+  if (o.err && !refused) { oc = 'bad'; ot = `Sending to <code>${esc(s.target)}</code> failed: ${esc(o.err)}`; }
+  else if (o.probe === 'closed' || refused) { oc = 'bad'; ot = `Nothing is listening on UDP port ${esc(port)} on this PC. In BEYOND turn on OSC input on port ${esc(port)} (Settings › Configuration › OSC), then press Refresh.`; }
+  else if (o.probe === 'own') { oc = 'warn'; ot = `The reply port is the same as BEYOND's port ${esc(port)} — choose a different reply port.`; }
+  else if (o.probe === 'listening') { oc = 'ok'; ot = `BEYOND is listening on <code>${esc(s.target)}</code> · ${sentTxt}`; }
+  else if (o.probe === 'remote') {
+    oc = recentIn || o.sent ? 'ok' : 'warn';
+    ot = `Sending to <code>${esc(s.target)}</code> · ${sentTxt}` + (recentIn ? ' · BEYOND is answering' : ' · another PC can\'t be checked directly: look for the "Laser Desk connection test" popup in BEYOND after Refresh');
+  } else { oc = ''; ot = `Sending to <code>${esc(s.target)}</code> · ${sentTxt} · press Refresh to test`; }
+  bsRow('bsOut', oc, ot);
+
+  let ic, it;
+  const here = (i.urls || []).length ? i.urls.map(u => `<code>${esc(u)}:${i.port}</code>`).join(' or ') : `this PC's IP address, port ${i.port}`;
+  if (!(i.port > 0)) { ic = ''; it = 'Off — set a reply port above to listen for OSC from BEYOND.'; }
+  else if (i.err) { ic = 'bad'; it = `Can't listen on UDP port ${i.port}: ${esc(i.err)}. Choose another reply port.`; }
+  else if (i.lastAgo >= 0) {
+    ic = recentIn ? 'ok' : 'warn';
+    it = (recentIn ? 'Receiving' : bsNoReply >= 0 ? 'No answer to the last test' : 'Quiet') + ` · last message ${agoTxt(i.lastAgo)} from <code>${esc(i.from)}</code>` + (i.addr ? ` (<code>${esc(i.addr)}</code>)` : '') + ` · ${i.count} total`;
+  } else { ic = 'warn'; it = `Nothing received yet on port ${i.port}. To check this direction, set BEYOND's OSC output to send to <code>127.0.0.1:${i.port}</code> (BEYOND on this PC) or ${here} (BEYOND on another PC).`; }
+  bsRow('bsIn', ic, it);
+
+  bridgeWarn = oc === 'bad' ? (o.err && !refused ? 'send error' : 'BEYOND not listening') : '';
+  bridge(true);
+  document.getElementById('bsWhen').textContent = bsLastTest ? 'tested ' + agoTxt(Date.now() - bsLastTest) : 'not tested yet';
+}
+document.getElementById('bsTest').onclick = async () => { await ping(); await bridgeCheck(true); };
+document.getElementById('chBridge').onclick = () => show('vSetup', 'bridge');
 
 /* ---------------- engine: 25 fps normally, 50 fps while strobing / bumping ---------------- */
 let frame = 0;
@@ -1924,15 +2015,17 @@ async function loadInfo() {
 /* ================= BEYOND target (OSC host / port) ================= */
 async function loadOscTarget() {
   try { const i = await (await fetch('/info')).json();
-    if (i.oscHost) { document.getElementById('oscHost').value = i.oscHost; document.getElementById('oscPort').value = i.oscPort; }
+    if (i.oscHost) { document.getElementById('oscHost').value = i.oscHost; document.getElementById('oscPort').value = i.oscPort; document.getElementById('replyPort').value = i.replyPort == null ? '' : i.replyPort; }
     else document.getElementById('oscRow').style.display = 'none';
   } catch (e) { document.getElementById('oscRow').style.display = 'none'; }
 }
 document.getElementById('oscSave').onclick = async () => {
   const oscHost = document.getElementById('oscHost').value.trim(), oscPort = parseInt(document.getElementById('oscPort').value, 10);
+  const rp = document.getElementById('replyPort').value.trim(), replyPort = rp === '' ? undefined : parseInt(rp, 10);
   if (!oscHost || !(oscPort > 0)) return toast('Enter an IP address and port');
-  try { const r = await fetch('/config', { method: 'POST', body: JSON.stringify({ oscHost, oscPort }) });
-    if (!r.ok) throw new Error(await r.text()); lastSent.clear(); ping(); toast(`Now sending to BEYOND at ${oscHost}:${oscPort}`);
+  if (replyPort !== undefined && !(replyPort >= 0 && replyPort <= 65535)) return toast('Reply port must be 0 – 65535');
+  try { const r = await fetch('/config', { method: 'POST', body: JSON.stringify({ oscHost, oscPort, replyPort }) });
+    if (!r.ok) throw new Error(await r.text()); lastSent.clear(); await ping(); bridgeCheck(true, true); toast(`Now sending to BEYOND at ${oscHost}:${oscPort}`);
   } catch (e) { toast('Could not change target: ' + e.message); }
 };
 loadOscTarget();
@@ -2061,7 +2154,7 @@ window.addEventListener('blur', () => { keyDown.clear(); if (sb && sb.held) sbEn
 
 function renderAll() { renderHeads(); renderFxPages(); renderLive(); renderStrobe(); refreshChaseSet(); renderChase(); renderFixRow(); renderWB(); renderPool(); renderExecs(); setTab(attrTab); fitPane(); }
 strobeFx = strobeTargets();
-applySide(); applyBg(); setBpm(bpm); applyDisplay(); renderAll(); paintLive(); setTimeout(fitPane, 400); if (document.fonts) document.fonts.ready.then(fitPane); ping(); setInterval(ping, 5000); setInterval(renderChips, 1000);
+applySide(); applyBg(); setBpm(bpm); applyDisplay(); renderAll(); paintLive(); setTimeout(fitPane, 400); if (document.fonts) document.fonts.ready.then(fitPane); ping().then(() => bridgeCheck(true, true)); setInterval(ping, 5000); setInterval(renderChips, 1000);
 </script>
 </body>
 </html>

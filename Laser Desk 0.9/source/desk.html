@@ -170,6 +170,11 @@
   .lk.on { color: #fff; filter: drop-shadow(0 0 5px #8fb6ff); }
   .lk.on .pill { fill: #4f8dff; }
   .lk.all { cursor: default; color: #e6e8ec; }
+  .fl { display: grid; place-items: center; height: var(--fxh, calc(44px * var(--u))); cursor: pointer; color: #9ea3ab; border: 1px solid #2c2f35; border-radius: 4px; background: rgba(5,5,6,var(--pa)); }
+  .fl svg { width: calc(22px * var(--uf)); height: calc(16px * var(--uf)); }
+  .fl:hover { color: #fff; border-color: #6c7078; }
+  .fl.part { color: #cfe0ff; border-color: #4f8dff; border-style: dashed; }
+  .fl.on { color: #fff; border-color: #cfe0ff; background: linear-gradient(#7fb0ff, #3c74f0); box-shadow: 0 0 12px #4f8dff88; }
   .c { position: relative; aspect-ratio: 1 / 1; border-radius: 4px; cursor: pointer; border: 2px solid var(--c);
     background: radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--c) 34%, transparent), rgba(5,5,6,var(--pa)) 72%);
     box-shadow: inset 0 0 10px color-mix(in srgb, var(--c) 45%, transparent), 0 0 6px color-mix(in srgb, var(--c) 30%, transparent); transition: transform .05s, box-shadow .1s; }
@@ -1070,6 +1075,10 @@ function tick() {
     if (lastSent.get(da) !== rd) msgs.push({ a: da, v: rd });
   });
   if (ident && now > ident.until) ident = null;
+  // Flip X: negative Size X mirrors the zone. Only zones Laser Desk has flipped get this, so BEYOND's own Size X is left alone otherwise.
+  const flipZ = new Map();
+  fixtures.forEach(f => { if (f.flipX) { sxTouched.add(f.zone); flipZ.set(f.zone, true); } });
+  sxTouched.forEach(z => { const a = `/beyond/zone/${z}/livecontrol/sizex`, v = flipZ.get(z) ? -100 : 100; if (lastSent.get(a) !== v) msgs.push({ a, v }); });
   // keep BEYOND's master color slider neutral so it can't tint some zones differently
   if (lastSent.get('/beyond/master/livecontrol/colorslider') !== 0) msgs.push({ a: '/beyond/master/livecontrol/colorslider', v: 0 });
   if (lastSent.get('/beyond/master/livecontrol/brightness') !== masterBrt) msgs.push({ a: '/beyond/master/livecontrol/brightness', v: masterBrt });
@@ -1092,6 +1101,7 @@ const rowFx = r => r === 'all' ? allFx() : (rows[r] ? rows[r].fx.filter(i => i <
 const rowKeys = () => ['all', ...rows.map((_, i) => i)];
 const rowName = k => k === 'all' ? 'ALL' : rows[k].name;
 const LINK_SVG = '<svg viewBox="0 0 26 16"><rect class="pill" x="1" y="1" width="24" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="8" r="4" fill="currentColor"/></svg>';
+const FLIP_SVG = '<svg viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1v14" stroke-dasharray="2 2"/><path d="M8 4L2 8l6 4z"/><path d="M14 4l6 4-6 4z" fill="currentColor"/></svg>';
 const ALL_SVG = '<svg viewBox="0 0 24 24" style="width:22px;height:22px" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 3v15M5 12l7 7 7-7"/></svg>';
 
 /* ================= LIVE: COLOR GRID ================= */
@@ -1114,16 +1124,35 @@ function linkCell(key) {
   if (key !== 'all') d.onclick = () => { const k = linked.indexOf(key); k >= 0 ? linked.splice(k, 1) : linked.push(key); strobeFx = strobeTargets(); renderLive(); };
   return d;
 }
+/* Flip X: mirrors a row's lasers left-right by sending a negative Size X to their BEYOND zones.
+   The flip lives on each laser (f.flipX), so a laser shared by two rows shows flipped in both. */
+const sxTouched = new Set();          // zones Laser Desk has flipped at some point (only these get Size X sent)
+function flipCell(key) {
+  const fxs = rowFx(key), n = fxs.filter(fi => fixtures[fi].flipX).length;
+  const d = el('div', 'fl' + (fxs.length && n === fxs.length ? ' on' : n ? ' part' : ''));
+  d.innerHTML = FLIP_SVG;
+  d.title = rowName(key) + ' · flip X (mirror left-right)' + (n && n < fxs.length ? ' · some lasers flipped' : '');
+  d.onclick = () => rowFlip(key);
+  return d;
+}
+function rowFlip(key) {
+  const fxs = rowFx(key);
+  if (!fxs.length) return toast('No lasers in ' + rowName(key));
+  const on = !fxs.every(fi => fixtures[fi].flipX);
+  fxs.forEach(fi => { if (on) fixtures[fi].flipX = true; else delete fixtures[fi].flipX; sxTouched.add(fixtures[fi].zone); });
+  persist(); renderLive();
+  toast(rowName(key) + (on ? ' · X flipped' : ' · X back to normal'));
+}
 function renderColor() {
-  const g = document.getElementById('cgrid'), cols = `calc(86px * var(--uf)) calc(34px * var(--uf)) repeat(${COLS.length + 2}, minmax(0, var(--cmax, calc(84px * var(--u)))))`;
+  const g = document.getElementById('cgrid'), cols = `calc(86px * var(--uf)) calc(34px * var(--uf)) calc(34px * var(--uf)) repeat(${COLS.length + 2}, minmax(0, var(--cmax, calc(84px * var(--u)))))`;
   g.style.gridTemplateColumns = cols; g.innerHTML = '';
-  g.append(el('div'), el('div'), el('div', 'colh', 'Off'));
+  g.append(el('div'), el('div'), el('div', 'colh', 'Flip'), el('div', 'colh', 'Off'));
   COLS.forEach(([n]) => g.append(el('div', 'colh', n)));
   g.append(el('div', 'colh', 'Orig'));
   rowKeys().forEach(key => {
     const st = rowState(rowFx(key));
     const lab = el('div', 'lab', rowName(key)); if (st.fx || st.dfx) lab.append(el('span', 'phi', 'FX'));
-    g.append(lab, linkCell(key));
+    g.append(lab, linkCell(key), flipCell(key));
     const off = el('div', 'c off' + (st.off ? ' act' : '')); off.title = rowName(key) + ' → off'; off.onclick = () => rowOff(key); g.append(off);
     COLS.forEach(([n, v]) => {
       const c = el('div', 'c' + (v === WHITE ? ' white' : '') + (st.lit === v ? ' act' : ''));
@@ -1135,7 +1164,7 @@ function renderColor() {
   });
   const b = document.getElementById('bgrid');
   b.style.gridTemplateColumns = cols; b.innerHTML = '';
-  const bl = el('div', 'lab click'); bl.style.gridColumn = 'span 2'; bl.style.cursor = 'pointer';
+  const bl = el('div', 'lab click'); bl.style.gridColumn = 'span 3'; bl.style.cursor = 'pointer';
   bl.innerHTML = `<div>BUMP<span class="bmode">${ui.bumpMode === 'latch' ? 'LATCH' : 'HOLD'} ▸</span></div>`;
   bl.title = 'Tap to switch BUMP between HOLD (flash while pressed) and LATCH (tap on / tap off)';
   bl.onclick = () => { ui.bumpMode = ui.bumpMode === 'latch' ? 'hold' : 'latch'; bump = null; persist(); renderColor(); toast('BUMP: ' + (ui.bumpMode === 'latch' ? 'tap on / tap off' : 'hold to flash')); };
@@ -1365,7 +1394,7 @@ function renderLive() { renderColor(); renderFxGrid(); renderChips(); }
 const ACT = {
   enable: () => { osc('/beyond/general/EnableLaserOutput', null, 'n'); lasersOn = true; blackout = false; renderChips(); },
   stopall: () => osc('/beyond/general/StopAllNow', null, 'n'),
-  resetlc: () => { releaseAll(); masterBrt = 100; lastSent.clear(); toast('Live control reset · original colors, full brightness'); },
+  resetlc: () => { releaseAll(); fixtures.forEach(f => delete f.flipX); persist(); renderLive(); masterBrt = 100; lastSent.clear(); toast('Live control reset · original colors, full brightness, X not flipped'); },
   oneper: () => osc('/beyond/general/OnePer', null, 'n'),
   multi: () => osc('/beyond/general/MultiCue', null, 'n'),
   pause: () => { pauseOn = !pauseOn; osc('/beyond/general/MasterPause', pauseOn ? 1 : 0, 'i'); document.getElementById('pauseK').textContent = pauseOn ? 'ON' : 'off';

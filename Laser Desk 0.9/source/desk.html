@@ -305,7 +305,28 @@
   .lfx .ix { position: absolute; top: 4px; right: 7px; font-size: 10px; color: var(--dim); }
   .lfx .tags { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; margin-top: 5px; min-height: 13px; }
   .lfx .tags span { font-size: 9px; letter-spacing: .05em; padding: 1px 4px; border-radius: 3px; background: #1d2026; color: #aeb3bb; }
-  .lbox { position: absolute; border: 1px dashed var(--sel); background: #4f8dff14; pointer-events: none; }
+  .lbox { position: absolute; border: 1px dashed var(--sel); background: #4f8dff14; pointer-events: none; z-index: 3; }
+  /* layout map: zoom / pan world + align tools */
+  .lyworld { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; pointer-events: none; }
+  .lyworld .lfx { pointer-events: auto; }
+  .lyworld .stframe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 1px dashed #ffffff10; border-radius: 6px; pointer-events: none; }
+  .lyworld.far .lfx .tags, .lyworld.far .lfx .ix { display: none; }
+  .lyworld.far .lfx .beam { height: 22px; margin-bottom: 4px; }
+  .lyworld.far .lfx .nm { font-size: 22px; line-height: 1.1; }
+  .lyworld.far .lfx .zb { font-size: 16px; height: 28px; line-height: 26px; border-radius: 14px; top: -14px; left: -14px; }
+  .lfx .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stage.panning { cursor: grabbing; }
+  .lyzoom { position: absolute; right: 8px; bottom: 8px; z-index: 4; display: flex; gap: 4px; align-items: center; padding: 4px; border-radius: 6px; background: rgba(5,5,6,.86); border: 1px solid #2e3137; touch-action: none; }
+  .lyzoom button { height: calc(30px * var(--u)); min-width: calc(32px * var(--u)); padding: 0 8px; border-radius: 4px; background: linear-gradient(#1b1c20, #0b0c0e); border: 1px solid #3a3d43; color: #e7e9ee; font-size: 15px; }
+  .lyzoom button.zv { min-width: 58px; font-size: 12px; letter-spacing: .04em; }
+  .lyzoom button.fit { font-size: 12px; letter-spacing: .08em; }
+  .lytools { display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; margin: 0 0 8px; }
+  .lytools .grp { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .lytools .lab2 { font-size: 10px; letter-spacing: .18em; color: var(--muted); margin-right: 2px; }
+  .lytools button { height: calc(28px * var(--u)); min-width: calc(30px * var(--u)); padding: 0 7px; border-radius: 4px; background: #08090a; border: 1px solid #2e3137; color: #d7d9de; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; }
+  .lytools button svg { width: 16px; height: 16px; }
+  .lytools button:disabled { opacity: .35; cursor: default; }
+  .lytools button.on { background: var(--chrome); color: #000; border-color: #fff; }
   .zstrip { margin-top: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .zchips { display: flex; gap: 5px; flex-wrap: wrap; }
   .zchips button { min-width: 46px; height: 38px; border-radius: 5px; background: #08090a; border: 1px solid #2e3137; color: #8d929b; font-size: 12px; line-height: 1.05; padding: 0 6px; }
@@ -632,7 +653,9 @@
           <div class="card cbox lstage">
             <h3>LAYOUT <span class="hint">drag lasers to where they hang · tap to select · Shift/Ctrl or drag a box for several</span><span class="sp"></span>
               <button class="btn sm" id="lyAdd">+ Laser</button><button class="btn sm" id="lyArr">Arrange ▸ <span id="lyArrK">Line</span></button><button class="btn sm" id="lyOrder">Number left → right</button><button class="btn sm" id="lyAll">Select all</button></h3>
-            <div class="stage" id="lyStage"><div class="stlab top">BACK OF STAGE</div><div class="stlab bot">AUDIENCE</div></div>
+            <div class="lytools" id="lyTools"><div class="grp"><span class="lab2">ALIGN</span><button data-al="left" title="Align left: line the selected lasers up on the leftmost one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v18"/><rect x="7" y="6" width="12" height="4" rx="1"/><rect x="7" y="14" width="7" height="4" rx="1"/></svg></button><button data-al="center" title="Align center: line the selected lasers up on a vertical center line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/></svg></button><button data-al="right" title="Align right: line the selected lasers up on the rightmost one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 3v18"/><rect x="5" y="6" width="12" height="4" rx="1"/><rect x="10" y="14" width="7" height="4" rx="1"/></svg></button><button data-al="top" title="Align top: put the selected lasers in one straight row at the one nearest the back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18"/><rect x="6" y="7" width="4" height="12" rx="1"/><rect x="14" y="7" width="4" height="7" rx="1"/></svg></button><button data-al="middle" title="Align middle: put the selected lasers in one straight row through their middle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/></svg></button><button data-al="bottom" title="Align bottom: put the selected lasers in one straight row at the one nearest the audience"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18"/><rect x="6" y="5" width="4" height="12" rx="1"/><rect x="14" y="10" width="4" height="7" rx="1"/></svg></button></div><div class="grp"><span class="lab2">SPACE</span><button data-sp="across" title="Space across: even gaps from left to right (pushes them apart if they overlap)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4v16M21 4v16"/><rect x="7" y="8" width="3" height="8" rx="1"/><rect x="14" y="8" width="3" height="8" rx="1"/></svg></button><button data-sp="down" title="Space down: even gaps from back to front (pushes them apart if they overlap)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h16M4 21h16"/><rect x="8" y="7" width="8" height="3" rx="1"/><rect x="8" y="14" width="8" height="3" rx="1"/></svg></button></div><div class="grp"><button id="lySnap" title="Snap dragged lasers to the grid">Snap to grid</button></div><span class="hint" id="lyToolHint">select 2 or more lasers to align them</span></div>
+            <div class="stage" id="lyStage"><div class="lyworld" id="lyWorld"><div class="stframe"></div><div class="stlab top">BACK OF STAGE</div><div class="stlab bot">AUDIENCE</div></div>
+              <div class="lyzoom" id="lyZoom"><button data-z="out" title="Zoom out">−</button><button class="zv" id="lyZv" title="Back to 100%">100%</button><button data-z="in" title="Zoom in">+</button><button class="fit" data-z="fit" title="Zoom to fit every laser">FIT</button></div></div>
             <div class="zstrip"><span class="hint" style="letter-spacing:.12em">BEYOND ZONES</span><div id="lyZones" class="zchips"></div><span class="hint">tap a zone to flash it white and find its laser</span></div>
           </div>
           <div class="lside">
@@ -1659,14 +1682,14 @@ document.getElementById('setupSave').onclick = () => {
 document.getElementById('setupReset').onclick = () => { dFix = DEFAULT_FIX.map(f => ({ ...f })); dRows = DEFAULT_ROWS.map(r => ({ ...r, fx: r.fx.slice() })); drawSetup(); toast('Defaults loaded · press Save setup'); };
 
 /* ================= LAYOUT (grandMA-style layout view) ================= */
-const ARR = ['Line', 'Arc', 'Two rows'];
+const ARR = ['Line', 'Arc', 'Two rows', 'Grid'];
 let arrK = 0;
 function ensurePos() { const n = fixtures.length; fixtures.forEach((f, i) => { if (f.x == null || f.y == null) { f.x = (i + 1) / (n + 1); f.y = .45; } }); }
 function zoneCount() { const c = {}; fixtures.forEach(f => c[f.zone] = (c[f.zone] || 0) + 1); return c; }
 function fixChanged() { lastSent.clear(); strobeFx = strobeTargets(); persist(); renderAll(); renderLayout(); }
 function renderLayout() {
   ensurePos(); lySel = lySel.filter(i => i < fixtures.length);
-  const st = document.getElementById('lyStage'), zc = zoneCount();
+  const st = document.getElementById('lyWorld'), zc = zoneCount();
   st.querySelectorAll('.lfx').forEach(n => n.remove());
   fixtures.forEach((f, i) => {
     const t = el('div', 'lfx' + (lySel.includes(i) ? ' sel' : '')); t.dataset.fi = i;
@@ -1676,7 +1699,7 @@ function renderLayout() {
     const tg = el('div', 'tags'); rows.forEach(r => { if (r.fx.includes(i)) tg.append(el('span', '', r.name)); }); t.append(tg);
     st.append(t);
   });
-  renderZoneStrip(); renderInsp(); renderCal(); paintLayout();
+  renderZoneStrip(); renderInsp(); renderCal(); paintLayout(); lyApplyView(); lyTools();
 }
 function paintLayout() {
   document.querySelectorAll('#lyStage .lfx').forEach(t => { const o = out[+t.dataset.fi]; if (!o) return;
@@ -1783,42 +1806,153 @@ function renderCal() {
   });
   box.append(el('div', 'hint', lySel.length ? 'TEST lights only the selected lasers.' : 'TEST lights every laser. Select lasers on the layout to test just those.'));
 }
-(() => {                                   // stage: tap / drag / box select
-  const st = document.getElementById('lyStage'); let drag = null;
+/* ---- layout map view: zoom, pan, fit (positions are stage fractions; 0..1 is the original stage box) ---- */
+const LY_LO = -3, LY_HI = 4, LY_ZMIN = .15, LY_ZMAX = 4, LY_GRID = 40;
+let lyView = ui.lyView && isFinite(ui.lyView.z) && isFinite(ui.lyView.cx) && isFinite(ui.lyView.cy) ? { ...ui.lyView } : null, lyViewT = null;
+const lyClampP = v => Math.min(LY_HI, Math.max(LY_LO, v));
+const lyClampZ = z => Math.min(LY_ZMAX, Math.max(LY_ZMIN, z));
+function lyGeo() {                         // stage size in layout px, plus the app's display scale
+  const st = document.getElementById('lyStage'), R = st.getBoundingClientRect(), s = st.offsetWidth ? R.width / st.offsetWidth : 1;
+  return { st, W: st.clientWidth || 1, H: st.clientHeight || 1, s: s || 1, L: R.left + st.clientLeft * s, T: R.top + st.clientTop * s };
+}
+function lyTrans(g, v = lyView) { return { tx: g.W / 2 - v.cx * v.z * g.W, ty: g.H / 2 - v.cy * v.z * g.H }; }
+function lyLocal(g, cx, cy) { return { x: (cx - g.L) / g.s, y: (cy - g.T) / g.s }; }                 // client px → stage px
+function lyWorldAt(g, lx, ly) { const { tx, ty } = lyTrans(g); return { x: (lx - tx) / (lyView.z * g.W), y: (ly - ty) / (lyView.z * g.H) }; }
+function lyCard(g) { const c = document.querySelector('#lyWorld .lfx'); return { cw: (c ? c.offsetWidth : 108) / g.W, ch: (c ? c.offsetHeight : 96) / g.H }; }
+function lyApplyView(save) {
+  const g = lyGeo(); if (!g.st.clientWidth) return;
+  if (!lyView) {                           // first visit: plain 100% view, or fit if lasers sit off the stage box
+    lyView = { z: 1, cx: .5, cy: .5 };
+    if (fixtures.some(f => f.x < 0 || f.x > 1 || f.y < 0 || f.y > 1)) return lyFit();
+  }
+  const v = lyView, { tx, ty } = lyTrans(g), w = document.getElementById('lyWorld');
+  w.style.transform = `translate(${tx}px, ${ty}px) scale(${v.z})`;
+  w.classList.toggle('far', v.z < .62);
+  const gs = LY_GRID * v.z;
+  g.st.style.backgroundSize = `${gs}px ${gs}px, ${gs}px ${gs}px, auto`;
+  g.st.style.backgroundPosition = `${tx}px ${ty}px, ${tx}px ${ty}px, 0 0`;
+  document.getElementById('lyZv').textContent = Math.round(v.z * 100) + '%';
+  if (save) { ui.lyView = { z: +v.z.toFixed(4), cx: +v.cx.toFixed(4), cy: +v.cy.toFixed(4) }; clearTimeout(lyViewT); lyViewT = setTimeout(persist, 500); }
+}
+function lyZoomAt(z, lx, ly) {             // zoom keeping the point under (lx, ly) still
+  const g = lyGeo(); if (!lyView) lyView = { z: 1, cx: .5, cy: .5 };
+  if (lx == null) { lx = g.W / 2; ly = g.H / 2; }
+  const p = lyWorldAt(g, lx, ly); z = lyClampZ(z);
+  lyView = { z, cx: p.x - (lx - g.W / 2) / (z * g.W), cy: p.y - (ly - g.H / 2) / (z * g.H) };
+  lyApplyView(true);
+}
+function lyFit(ids) {
+  const g = lyGeo(); if (!g.st.clientWidth) return;
+  ids = ids && ids.length ? ids : fixtures.map((_, i) => i); if (!ids.length) return;
+  const { cw, ch } = lyCard(g), xs = ids.map(i => fixtures[i].x), ys = ids.map(i => fixtures[i].y);
+  const x1 = Math.min(...xs) - cw / 2, x2 = Math.max(...xs) + cw / 2, y1 = Math.min(...ys) - ch / 2 - 14 / g.H, y2 = Math.max(...ys) + ch / 2;
+  const pad = 26, z = lyClampZ(Math.min(1.6, (g.W - pad * 2) / ((x2 - x1) * g.W), (g.H - pad * 2 - 40) / ((y2 - y1) * g.H)));
+  lyView = { z, cx: (x1 + x2) / 2, cy: (y1 + y2) / 2 + 20 / (z * g.H) };   // leave room for the zoom bar
+  lyApplyView(true);
+}
+function lyAllVisible(ids) {               // are these lasers fully on screen at the current view?
+  const g = lyGeo(), { tx, ty } = lyTrans(g), { cw, ch } = lyCard(g), z = lyView.z;
+  return ids.every(i => { const f = fixtures[i], x = tx + f.x * z * g.W, y = ty + f.y * z * g.H, hw = cw * z * g.W / 2, hh = ch * z * g.H / 2;
+    return x - hw >= 0 && x + hw <= g.W && y - hh >= 0 && y + hh <= g.H; });
+}
+document.getElementById('lyZoom').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.z === 'in') lyZoomAt((lyView ? lyView.z : 1) * 1.25);
+  else if (b.dataset.z === 'out') lyZoomAt((lyView ? lyView.z : 1) / 1.25);
+  else if (b.dataset.z === 'fit') lyFit();
+  else if (b.id === 'lyZv') { lyView = { z: 1, cx: .5, cy: .5 }; lyApplyView(true); }
+});
+document.getElementById('lyZoom').title = 'Scroll or pinch to zoom · Alt-drag, middle-drag or two fingers to move the map';
+if (window.ResizeObserver) new ResizeObserver(() => lyApplyView()).observe(document.getElementById('lyStage'));
+function lySnapXY(g, x, y) { const sx = LY_GRID / g.W, sy = LY_GRID / g.H; return [Math.round(x / sx) * sx, Math.round(y / sy) * sy]; }
+
+(() => {                                   // stage: tap / drag / box select / pan / pinch
+  const st = document.getElementById('lyStage'), ptrs = new Map(); let drag = null;
+  const mark = () => st.querySelectorAll('.lfx').forEach(n => n.classList.toggle('sel', lySel.includes(+n.dataset.fi)));
+  const place = k => { const n = st.querySelector(`.lfx[data-fi="${k}"]`); if (n) { n.style.left = fixtures[k].x * 100 + '%'; n.style.top = fixtures[k].y * 100 + '%'; } };
+  const undoDrag = () => {                 // a second finger turns a half-done drag into a pinch
+    if (!drag) return;
+    if (drag.mode === 'move') drag.start.forEach(([k, x, y]) => { fixtures[k].x = x; fixtures[k].y = y; place(k); });
+    if (drag.mode === 'box') { lySel = drag.base.slice(); mark(); }
+    const b = document.getElementById('lyBox'); if (b) b.remove();
+  };
+  const pinchStart = () => {
+    const g = lyGeo(), [a, b] = [...ptrs.values()], la = lyLocal(g, a.x, a.y), lb = lyLocal(g, b.x, b.y);
+    const m = { x: (la.x + lb.x) / 2, y: (la.y + lb.y) / 2 };
+    drag = { mode: 'pinch', d0: Math.hypot(la.x - lb.x, la.y - lb.y) || 1, z0: lyView.z, w0: lyWorldAt(g, m.x, m.y) };
+  };
+  st.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });   // no autoscroll on middle-drag
   st.addEventListener('pointerdown', e => {
-    const t = e.target.closest('.lfx'), r = st.getBoundingClientRect(), add = e.shiftKey || e.ctrlKey || e.metaKey;
-    st.setPointerCapture(e.pointerId);
+    if (e.target.closest('#lyZoom')) return;
+    if (!lyView) lyApplyView();
+    if (!lyView) lyView = { z: 1, cx: .5, cy: .5 };
+    st.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) { undoDrag(); pinchStart(); return; }
+    if (ptrs.size > 2 || (drag && drag.mode === 'idle')) return;
+    const g = lyGeo(), t = e.target.closest('.lfx'), add = e.shiftKey || e.ctrlKey || e.metaKey;
+    if (e.button === 1 || e.altKey || e.button === 2) {
+      e.preventDefault(); drag = { mode: 'pan', x0: e.clientX, y0: e.clientY, cx0: lyView.cx, cy0: lyView.cy }; st.classList.add('panning'); return;
+    }
     if (t) {
       const i = +t.dataset.fi;
       if (add) { const k = lySel.indexOf(i); k >= 0 ? lySel.splice(k, 1) : lySel.push(i); } else if (!lySel.includes(i)) lySel = [i];
-      drag = { mode: 'move', x0: e.clientX, y0: e.clientY, r, start: lySel.map(k => [k, fixtures[k].x, fixtures[k].y]), moved: false, tap: i, add };
-      st.querySelectorAll('.lfx').forEach(n => n.classList.toggle('sel', lySel.includes(+n.dataset.fi)));
+      drag = { mode: 'move', x0: e.clientX, y0: e.clientY, start: lySel.map(k => [k, fixtures[k].x, fixtures[k].y]), moved: false, tap: i, add };
+      mark();
     } else {
-      drag = { mode: 'box', x0: e.clientX, y0: e.clientY, r, base: add ? lySel.slice() : [] };
+      const p = lyLocal(g, e.clientX, e.clientY);
+      drag = { mode: 'box', x0: e.clientX, y0: e.clientY, l0: p, base: add ? lySel.slice() : [], moved: false };
       const b = el('div', 'lbox'); b.id = 'lyBox'; st.append(b);
     }
   });
+  st.addEventListener('contextmenu', e => e.preventDefault());
   st.addEventListener('pointermove', e => {
+    if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (!drag) return;
-    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    const g = lyGeo(), dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (drag.mode === 'pinch') {
+      if (ptrs.size < 2) return;
+      const [a, b] = [...ptrs.values()], la = lyLocal(g, a.x, a.y), lb = lyLocal(g, b.x, b.y);
+      const m = { x: (la.x + lb.x) / 2, y: (la.y + lb.y) / 2 }, z = lyClampZ(drag.z0 * Math.hypot(la.x - lb.x, la.y - lb.y) / drag.d0);
+      lyView = { z, cx: drag.w0.x - (m.x - g.W / 2) / (z * g.W), cy: drag.w0.y - (m.y - g.H / 2) / (z * g.H) };
+      return lyApplyView();
+    }
+    if (drag.mode === 'pan') {
+      lyView.cx = drag.cx0 - dx / g.s / (lyView.z * g.W); lyView.cy = drag.cy0 - dy / g.s / (lyView.z * g.H);
+      return lyApplyView();
+    }
+    if (drag.mode === 'idle') return;
     if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true;
     if (drag.mode === 'move') {
       if (!drag.moved) return;
-      drag.start.forEach(([k, x, y]) => {
-        fixtures[k].x = Math.min(.96, Math.max(.04, x + dx / drag.r.width)); fixtures[k].y = Math.min(.9, Math.max(.08, y + dy / drag.r.height));
-        const n = st.querySelector(`.lfx[data-fi="${k}"]`); if (n) { n.style.left = fixtures[k].x * 100 + '%'; n.style.top = fixtures[k].y * 100 + '%'; }
-      });
+      let ddx = dx / g.s / (lyView.z * g.W), ddy = dy / g.s / (lyView.z * g.H);
+      if (ui.lySnap) {                     // snap the grabbed laser to the grid; the rest keep their spacing
+        const s0 = drag.start.find(([k]) => k === drag.tap) || drag.start[0], [sx, sy] = lySnapXY(g, s0[1] + ddx, s0[2] + ddy);
+        ddx = sx - s0[1]; ddy = sy - s0[2];
+      }
+      drag.start.forEach(([k, x, y]) => { fixtures[k].x = lyClampP(x + ddx); fixtures[k].y = lyClampP(y + ddy); place(k); });
     } else {
-      const b = document.getElementById('lyBox'), x = Math.min(e.clientX, drag.x0) - drag.r.left, y = Math.min(e.clientY, drag.y0) - drag.r.top, w = Math.abs(dx), hh = Math.abs(dy);
+      const b = document.getElementById('lyBox'), p = lyLocal(g, e.clientX, e.clientY);
+      const x = Math.min(p.x, drag.l0.x), y = Math.min(p.y, drag.l0.y), w = Math.abs(p.x - drag.l0.x), hh = Math.abs(p.y - drag.l0.y);
       Object.assign(b.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: hh + 'px' });
-      const X1 = x / drag.r.width, Y1 = y / drag.r.height, X2 = (x + w) / drag.r.width, Y2 = (y + hh) / drag.r.height;
-      const hit = fixtures.map((_, i) => i).filter(i => fixtures[i].x >= X1 && fixtures[i].x <= X2 && fixtures[i].y >= Y1 && fixtures[i].y <= Y2);
+      const A = lyWorldAt(g, x, y), B = lyWorldAt(g, x + w, y + hh);
+      const hit = fixtures.map((_, i) => i).filter(i => fixtures[i].x >= A.x && fixtures[i].x <= B.x && fixtures[i].y >= A.y && fixtures[i].y <= B.y);
       lySel = [...new Set([...drag.base, ...hit])];
-      st.querySelectorAll('.lfx').forEach(n => n.classList.toggle('sel', lySel.includes(+n.dataset.fi)));
+      mark();
     }
   });
-  const end = () => {
+  st.addEventListener('wheel', e => {
+    e.preventDefault();
+    const g = lyGeo(), p = lyLocal(g, e.clientX, e.clientY), d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    lyZoomAt((lyView ? lyView.z : 1) * Math.exp(-Math.max(-300, Math.min(300, d)) * (e.ctrlKey ? .01 : .0015)), p.x, p.y);
+  }, { passive: false });
+  const end = e => {
+    ptrs.delete(e.pointerId);
     if (!drag) return;
+    if (drag.mode === 'pinch' || drag.mode === 'idle') {          // wait for every finger to lift
+      if (ptrs.size) { drag = { mode: 'idle' }; return; }
+      drag = null; lyApplyView(true); return;
+    }
+    if (drag.mode === 'pan') { drag = null; st.classList.remove('panning'); lyApplyView(true); return; }
     if (drag.mode === 'move') { if (drag.moved) persist(); else if (!drag.add) lySel = [drag.tap]; }
     else if (!drag.moved) lySel = drag.base;
     const b = document.getElementById('lyBox'); if (b) b.remove();
@@ -1826,21 +1960,57 @@ function renderCal() {
   };
   st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
 })();
+
+/* ---- align / space selected lasers ---- */
+function lyTools() {
+  const n = lySel.length;
+  document.querySelectorAll('#lyTools [data-al]').forEach(b => b.disabled = n < 2);
+  document.querySelectorAll('#lyTools [data-sp]').forEach(b => b.disabled = n < 3);
+  document.getElementById('lySnap').classList.toggle('on', !!ui.lySnap);
+  document.getElementById('lyToolHint').textContent = n >= 3 ? n + ' lasers selected' : n === 2 ? '2 selected · select 3 or more to space them' : 'select 2 or more lasers to align them · scroll or pinch to zoom';
+}
+document.getElementById('lyTools').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.id === 'lySnap') { ui.lySnap = !ui.lySnap; persist(); lyTools(); return toast(ui.lySnap ? 'Snap to grid on' : 'Snap to grid off'); }
+  const ids = lySel.slice(), F = i => fixtures[i];
+  if (b.dataset.al) {
+    const k = b.dataset.al, hz = ['left', 'center', 'right'].includes(k), vs = ids.map(i => hz ? F(i).x : F(i).y);
+    const lo = Math.min(...vs), hi = Math.max(...vs), v = k === 'left' || k === 'top' ? lo : k === 'right' || k === 'bottom' ? hi : (lo + hi) / 2;
+    ids.forEach(i => { if (hz) F(i).x = v; else F(i).y = v; });
+    toast(ids.length + ' lasers aligned ' + k);
+  } else {
+    const ax = b.dataset.sp === 'across' ? 'x' : 'y', g = lyGeo(), { cw, ch } = lyCard(g), gap = ax === 'x' ? cw * 1.12 : ch * 1.15;
+    const sorted = ids.slice().sort((p, q) => F(p)[ax] - F(q)[ax] || p - q), n = sorted.length;
+    let lo = F(sorted[0])[ax], hi = F(sorted[n - 1])[ax];
+    if ((hi - lo) / (n - 1) < gap) { const mid = (lo + hi) / 2, span = gap * (n - 1); lo = mid - span / 2; hi = mid + span / 2; }
+    sorted.forEach((i, k) => F(i)[ax] = lyClampP(lo + (hi - lo) * k / (n - 1)));
+    toast(n + ' lasers spaced evenly ' + (ax === 'x' ? 'across' : 'front to back'));
+  }
+  persist(); renderLayout();
+  if (!lyAllVisible(ids)) lyFit();
+});
 document.getElementById('lyAdd').onclick = () => {
   const used = new Set(fixtures.map(f => f.zone)); let z = 0; while (used.has(z)) z++;
-  fixtures.push({ name: 'L' + (fixtures.length + 1), zone: z, x: .5, y: .7 });
+  fixtures.push({ name: 'L' + (fixtures.length + 1), zone: z, x: lyView ? lyClampP(lyView.cx) : .5, y: lyView ? lyClampP(lyView.cy + .12 / lyView.z) : .7 });
   prog.push({ color: null, dimmer: null }); out.push({ color: ORIGINAL, dimmer: 100 }); base.push({ color: ORIGINAL, dimmer: 100 });
   lySel = [fixtures.length - 1]; fixChanged(); toast('Laser added on zone ' + z + ' · pick its zone on the right');
 };
 document.getElementById('lyAll').onclick = () => { lySel = fixtures.map((_, i) => i); renderLayout(); };
 document.getElementById('lyArr').onclick = () => {
-  const ids = (lySel.length > 1 ? lySel : fixtures.map((_, i) => i)).slice().sort((a, b) => fixtures[a].x - fixtures[b].x), n = ids.length, kind = ARR[arrK];
+  const kind = ARR[arrK], pool = (lySel.length > 1 ? lySel : fixtures.map((_, i) => i)).slice();
+  const ids = kind === 'Grid' ? pool.sort((a, b) => a - b) : pool.sort((a, b) => fixtures[a].x - fixtures[b].x), n = ids.length;
+  const g = lyGeo(), { cw, ch } = lyCard(g), gx = cw * 1.18, gy = ch * 1.3;   // room per laser so big rigs don't pile up
+  const span = m => Math.max(.8, (m - 1) * gx);
   ids.forEach((fi, k) => { const t = n > 1 ? k / (n - 1) : .5, f = fixtures[fi];
-    if (kind === 'Line') { f.x = .1 + .8 * t; f.y = .45; }
-    else if (kind === 'Arc') { f.x = .1 + .8 * t; f.y = .62 - .34 * Math.sin(Math.PI * t); }
-    else { const half = Math.ceil(n / 2), row = k < half ? 0 : 1, j = row ? k - half : k, m = row ? n - half : half; f.x = .12 + .76 * (m > 1 ? j / (m - 1) : .5); f.y = row ? .66 : .3; } });
+    if (kind === 'Line') { const w = span(n); f.x = .5 - w / 2 + w * t; f.y = .45; }
+    else if (kind === 'Arc') { const w = span(n); f.x = .5 - w / 2 + w * t; f.y = .62 - .34 * Math.max(1, w / 1.6) * Math.sin(Math.PI * t); }
+    else if (kind === 'Two rows') { const half = Math.ceil(n / 2), row = k < half ? 0 : 1, j = row ? k - half : k, m = row ? n - half : half, w = Math.max(.76, (half - 1) * gx), dy = Math.max(.18, gy / 2);
+      f.x = .5 - w / 2 + w * (m > 1 ? j / (m - 1) : .5); f.y = .48 + (row ? dy : -dy); }
+    else { const cols = Math.max(1, Math.ceil(Math.sqrt(n * gy / gx))), r = Math.floor(k / cols), c = k % cols, rowsN = Math.ceil(n / cols);
+      f.x = .5 + (c - (cols - 1) / 2) * gx; f.y = .48 + (r - (rowsN - 1) / 2) * gy; } });
+  ids.forEach(i => { fixtures[i].x = lyClampP(fixtures[i].x); fixtures[i].y = lyClampP(fixtures[i].y); });
   arrK = (arrK + 1) % ARR.length; document.getElementById('lyArrK').textContent = ARR[arrK];
-  persist(); renderLayout();
+  persist(); renderLayout(); lyFit();             // zoom so the whole new arrangement is in view
 };
 document.getElementById('lyOrder').onclick = () => {
   const order = fixtures.map((_, i) => i).sort((a, b) => fixtures[a].x - fixtures[b].x || fixtures[a].y - fixtures[b].y);

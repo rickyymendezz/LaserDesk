@@ -447,6 +447,21 @@
   .tbl td, .tbl th { padding: 6px; text-align: left; border-bottom: 1px solid #1b1d21; font-size: 12px; }
   .tbl th { color: var(--muted); font-size: 10px; letter-spacing: .14em; font-weight: 600; }
   .tbl input[type=text], .tbl input[type=number] { background: #000; color: #fff; border: 1px solid #2e3137; border-radius: 4px; padding: 6px 8px; font: inherit; width: 100%; }
+  .mdl { position: fixed; inset: 0; z-index: 45; background: #000a; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .mdl.show { display: flex; }
+  .mdl .mbox { width: min(640px, 96vw); max-height: 88vh; display: flex; flex-direction: column; background: #0a0b0d; border: 1px solid #5b5f67; border-radius: 8px; padding: 14px 16px; box-shadow: 0 14px 40px #000c; }
+  .mdl h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12px; letter-spacing: .18em; color: var(--muted); font-weight: 600; }
+  .mdl h4 .sp { flex: 1; }
+  .mdl .mbody { overflow: auto; min-height: 60px; }
+  .mdl .mfoot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .mdl .mfoot .sp { flex: 1; }
+  .mdl .tbl td { vertical-align: middle; }
+  .mdl .zn { font-weight: 600; color: #fff; }
+  .mdl .chg { color: var(--ok); }
+  .mdl .same { color: var(--muted); }
+  .mdl .zserr { color: #fff; margin-bottom: 8px; }
+  .mdl ol { margin: 6px 0 8px 18px; padding: 0; font-size: 12px; line-height: 1.6; color: var(--text); }
+  .mdl input[type=number] { width: 90px; background: #000; color: #fff; border: 1px solid #2e3137; border-radius: 4px; padding: 6px 8px; font: inherit; }
   .tick { display: inline-flex; gap: 3px; }
   .tick label { display: inline-grid; place-items: center; width: 32px; height: 26px; border-radius: 4px; background: #000; border: 1px solid #2e3137; font-size: 11px; cursor: pointer; }
   .tick input { display: none; }
@@ -664,7 +679,7 @@
       <section class="view" id="vSetup"><div class="bgimg"></div>
         <div class="cards" style="grid-template-columns: 1fr 1fr">
           <div class="card cbox" id="zones">
-            <h3>ZONES · LASERS <span class="hint">BEYOND's first zone is 0</span><span class="sp"></span><button class="btn sm" id="addFix">+ Laser</button></h3>
+            <h3>ZONES · LASERS <span class="hint">numbered like BEYOND: first zone is 1</span><span class="sp"></span><button class="btn sm" id="zoneSync" title="Read the zone names from BEYOND and copy them to the lasers">↻ Names from BEYOND</button><button class="btn sm" id="addFix">+ Laser</button></h3>
             <table class="tbl"><thead><tr><th>NAME (LEFT → RIGHT)</th><th>ZONE</th><th></th></tr></thead><tbody id="fixRows"></tbody></table>
           </div>
           <div class="card cbox">
@@ -703,7 +718,7 @@
             <div class="lytools" id="lyTools"><div class="grp"><span class="lab2">ALIGN</span><button data-al="left" title="Align left: line the selected lasers up on the leftmost one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v18"/><rect x="7" y="6" width="12" height="4" rx="1"/><rect x="7" y="14" width="7" height="4" rx="1"/></svg></button><button data-al="center" title="Align center: line the selected lasers up on a vertical center line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/></svg></button><button data-al="right" title="Align right: line the selected lasers up on the rightmost one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 3v18"/><rect x="5" y="6" width="12" height="4" rx="1"/><rect x="10" y="14" width="7" height="4" rx="1"/></svg></button><button data-al="top" title="Align top: put the selected lasers in one straight row at the one nearest the back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18"/><rect x="6" y="7" width="4" height="12" rx="1"/><rect x="14" y="7" width="4" height="7" rx="1"/></svg></button><button data-al="middle" title="Align middle: put the selected lasers in one straight row through their middle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/></svg></button><button data-al="bottom" title="Align bottom: put the selected lasers in one straight row at the one nearest the audience"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18"/><rect x="6" y="5" width="4" height="12" rx="1"/><rect x="14" y="10" width="4" height="7" rx="1"/></svg></button></div><div class="grp"><span class="lab2">SPACE</span><button data-sp="across" title="Space across: even gaps from left to right (pushes them apart if they overlap)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4v16M21 4v16"/><rect x="7" y="8" width="3" height="8" rx="1"/><rect x="14" y="8" width="3" height="8" rx="1"/></svg></button><button data-sp="down" title="Space down: even gaps from back to front (pushes them apart if they overlap)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h16M4 21h16"/><rect x="8" y="7" width="8" height="3" rx="1"/><rect x="8" y="14" width="8" height="3" rx="1"/></svg></button></div><div class="grp"><button id="lySnap" title="Snap dragged lasers to the grid">Snap to grid</button></div><span class="hint" id="lyToolHint">select 2 or more lasers to align them</span></div>
             <div class="stage" id="lyStage"><div class="lyworld" id="lyWorld"><div class="stframe"></div><div class="stlab top">BACK OF STAGE</div><div class="stlab bot">AUDIENCE</div></div>
               <div class="lyzoom" id="lyZoom"><button data-z="out" title="Zoom out">−</button><button class="zv" id="lyZv" title="Back to 100%">100%</button><button data-z="in" title="Zoom in">+</button><button class="fit" data-z="fit" title="Zoom to fit every laser">FIT</button></div></div>
-            <div class="zstrip"><span class="hint" style="letter-spacing:.12em">BEYOND ZONES</span><div id="lyZones" class="zchips"></div><span class="hint">tap a zone to flash it white and find its laser</span></div>
+            <div class="zstrip"><span class="hint" style="letter-spacing:.12em">BEYOND ZONES</span><div id="lyZones" class="zchips"></div><span class="hint">tap a zone to flash it white and find its laser</span><button class="btn sm" id="lyZoneSync" title="Read the zone names from BEYOND and copy them to the lasers">↻ Refresh from BEYOND</button></div>
           </div>
           <div class="lside">
             <div class="card cbox ins" id="lyInsp"></div>
@@ -715,6 +730,11 @@
   </main>
 </div>
 
+<div class="mdl" id="zsDlg"><div class="mbox">
+  <h4>ZONE NAMES FROM BEYOND <span class="sp"></span><button class="btn sm" id="zsClose" title="Close">×</button></h4>
+  <div class="mbody" id="zsBody"></div>
+  <div class="mfoot" id="zsFoot"></div>
+</div></div>
 <div class="bgpop" id="bgPop">
   <h4>BACKGROUND</h4>
   <div class="thumb" id="bgThumb">Click to choose a picture</div>
@@ -851,6 +871,8 @@ const WB = [
 
 /* ---------------- persistence ---------------- */
 const KEY = 'laserdesk-v4';
+const BZKEY = 'laserdesk.beyondZones';     // last zone names read from BEYOND {zone index: name} (this device only)
+let bzNames = (() => { try { return JSON.parse(localStorage.getItem(BZKEY)) || {}; } catch (e) { return {}; } })();
 const S = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.fixtures) return s; } catch (e) {} return {}; })();
 let fixtures = S.fixtures || DEFAULT_FIX.map(f => ({ ...f }));
 let rows = S.rows || DEFAULT_ROWS.map(r => ({ ...r, fx: r.fx.slice() }));
@@ -1552,7 +1574,7 @@ function renderFixRow() {
   const r = document.getElementById('fixRow'); r.innerHTML = '';
   fixtures.forEach((f, fi) => {
     const d = el('div', 'fxl' + (selection.includes(fi) ? ' sel' : ''));
-    d.append(el('b', '', f.name), el('span', 'z', 'zone ' + f.zone), el('span', 'lamp'));
+    d.append(el('b', '', f.name), el('span', 'z', 'zone ' + (f.zone + 1)), el('span', 'lamp'));
     const k = selection.indexOf(fi); if (k >= 0) d.append(el('span', 'o', '#' + (k + 1)));
     d.dataset.fi = fi;
     d.onclick = () => { const k = selection.indexOf(fi); k >= 0 ? selection.splice(k, 1) : selection.push(fi); renderFixRow(); renderEditor(); };
@@ -1715,7 +1737,7 @@ function drawSetup() {
   const fb = document.getElementById('fixRows'); fb.innerHTML = '';
   dFix.forEach((f, i) => {
     const tr = el('tr'); const n = el('input'); n.type = 'text'; n.value = f.name; n.oninput = () => { f.name = n.value; };
-    const z = el('input'); z.type = 'number'; z.min = 0; z.value = f.zone; z.oninput = () => f.zone = Math.max(0, parseInt(z.value, 10) || 0);
+    const z = el('input'); z.type = 'number'; z.min = 1; z.value = f.zone + 1; z.oninput = () => f.zone = Math.max(1, parseInt(z.value, 10) || 1) - 1;   // shown from 1 like BEYOND, stored from 0 like OSC
     const x = el('button', 'btn sm', '×'); x.onclick = () => { dFix.splice(i, 1); dRows.forEach(r => r.fx = r.fx.filter(k => k !== i).map(k => k > i ? k - 1 : k)); drawSetup(); };
     [n, z, x].forEach(c => { const td = el('td'); td.append(c); tr.append(td); }); fb.append(tr);
   });
@@ -1730,7 +1752,7 @@ function drawSetup() {
     [n, ticks, x].forEach(c => { const td = el('td'); td.append(c); tr.append(td); }); rb.append(tr);
   });
 }
-document.getElementById('addFix').onclick = () => { dFix.push({ name: 'L' + (dFix.length + 1), zone: dFix.length }); drawSetup(); };
+document.getElementById('addFix').onclick = () => { const used = new Set(dFix.map(f => f.zone)); let z = 0; while (used.has(z)) z++; dFix.push({ name: 'L' + (dFix.length + 1), zone: z }); drawSetup(); };
 document.getElementById('addRow').onclick = () => { dRows.push({ name: 'Row ' + (dRows.length + 1), fx: [] }); drawSetup(); };
 document.getElementById('setupSave').onclick = () => {
   if (!dFix.length) return toast('Need at least one laser');
@@ -1758,7 +1780,7 @@ function renderLayout() {
   fixtures.forEach((f, i) => {
     const t = el('div', 'lfx' + (lySel.includes(i) ? ' sel' : '')); t.dataset.fi = i;
     t.style.left = (f.x * 100) + '%'; t.style.top = (f.y * 100) + '%';
-    const zb = el('div', 'zb' + (zc[f.zone] > 1 ? ' dup' : ''), 'Z' + f.zone); if (zc[f.zone] > 1) zb.title = 'Two lasers share this zone';
+    const zb = el('div', 'zb' + (zc[f.zone] > 1 ? ' dup' : ''), 'Z' + (f.zone + 1)); if (zc[f.zone] > 1) zb.title = 'Two lasers share this zone';
     t.append(zb, el('div', 'ix', '#' + (i + 1)), el('div', 'beam'), el('div', 'nm', f.name));
     const tg = el('div', 'tags'); rows.forEach(r => { if (r.fx.includes(i)) tg.append(el('span', '', r.name)); }); t.append(tg);
     st.append(t);
@@ -1771,10 +1793,11 @@ function paintLayout() {
 }
 function renderZoneStrip() {
   const box = document.getElementById('lyZones'); box.innerHTML = '';
-  const top = Math.max(7, ...fixtures.map(f => f.zone)) + 1;
+  const top = Math.max(7, ...fixtures.map(f => f.zone), ...Object.keys(bzNames).map(Number)) + 1;
   for (let z = 0; z < Math.min(32, top + 1); z++) {
     const who = fixtures.filter(f => f.zone === z).map(f => f.name).join(', ');
-    const b = el('button', who ? 'used' : '', 'Z' + z); b.append(el('small', '', who || 'free'));
+    const b = el('button', who ? 'used' : '', 'Z' + (z + 1)); b.append(el('small', '', who || bzNames[z] || 'free'));
+    b.title = 'BEYOND zone ' + (z + 1) + (bzNames[z] ? ' · ' + bzNames[z] : '') + (who ? ' · ' + who : '');
     b.onclick = () => flashZone(z, b); box.append(b);
   }
 }
@@ -1798,11 +1821,11 @@ function renderInsp() {
     line('NAME', n);
     const zs = el('div', 'chipsel'), zc = zoneCount();
     for (let z = 0; z < Math.max(16, one.zone + 1); z++) {
-      const b = el('button', one.zone === z ? 'on' : zc[z] ? 'used' : '', String(z));
-      b.title = zc[z] && one.zone !== z ? 'Zone ' + z + ' is used by ' + fixtures.filter(f => f.zone === z).map(f => f.name).join(', ') : 'Use BEYOND zone ' + z;
+      const b = el('button', one.zone === z ? 'on' : zc[z] ? 'used' : '', String(z + 1));
+      b.title = (zc[z] && one.zone !== z ? 'Zone ' + (z + 1) + ' is used by ' + fixtures.filter(f => f.zone === z).map(f => f.name).join(', ') : 'Use BEYOND zone ' + (z + 1)) + (bzNames[z] ? ' · ' + bzNames[z] + ' in BEYOND' : '');
       b.onclick = () => { const old = one.zone; if (old === z) return flashFix(sel[0]);
         osc(`/beyond/zone/${old}/livecontrol/colorslider`, 0); osc(`/beyond/zone/${old}/livecontrol/brightness`, 100);   // hand the old zone back to its cue
-        one.zone = z; fixChanged(); flashFix(sel[0]); toast(one.name + ' → zone ' + z); };
+        one.zone = z; fixChanged(); flashFix(sel[0]); toast(one.name + ' → zone ' + (z + 1)); };
       zs.append(b);
     }
     line('ZONE', zs);
@@ -2057,7 +2080,7 @@ document.getElementById('lyAdd').onclick = () => {
   const used = new Set(fixtures.map(f => f.zone)); let z = 0; while (used.has(z)) z++;
   fixtures.push({ name: 'L' + (fixtures.length + 1), zone: z, x: lyView ? lyClampP(lyView.cx) : .5, y: lyView ? lyClampP(lyView.cy + .12 / lyView.z) : .7 });
   prog.push({ color: null, dimmer: null }); out.push({ color: ORIGINAL, dimmer: 100 }); base.push({ color: ORIGINAL, dimmer: 100 });
-  lySel = [fixtures.length - 1]; fixChanged(); toast('Laser added on zone ' + z + ' · pick its zone on the right');
+  lySel = [fixtures.length - 1]; fixChanged(); toast('Laser added on zone ' + (z + 1) + ' · pick its zone on the right');
 };
 document.getElementById('lyAll').onclick = () => { lySel = fixtures.map((_, i) => i); renderLayout(); };
 document.getElementById('lyArr').onclick = () => {
@@ -2244,6 +2267,103 @@ async function loadInfo() {
     else box.innerHTML = 'iPad access is off. On the PC, run <b style="font-family:inherit;font-size:12px">Enable iPad access.bat</b> once, then restart the desk.';
     if (i.app === 'exe' && urls.length) box.innerHTML += '<br><span style="color:#8d929b">If the iPad can\'t connect: on the PC, allow LaserDesk through Windows Firewall (Private networks).</span>';
   } catch (e) { box.textContent = 'iPad info needs the latest Laser Desk — restart it.'; }
+}
+
+/* ================= ZONE NAMES FROM BEYOND =================
+   Laser Desk asks BEYOND's HTTP server (BEYOND Ultimate: Settings > HTTP Server settings) for the
+   zone list, then renames each laser after the zone it is on. Zones are shown from 1 like BEYOND;
+   internally they stay 0-based because that's the number in /beyond/zone/<n>/ OSC addresses. */
+const zsDlg = document.getElementById('zsDlg');
+let zsZones = null, zsAdd = new Set();
+function zsOpen() { zsDlg.classList.add('show'); zsLoad(); }
+function zsClose() { zsDlg.classList.remove('show'); }
+document.getElementById('zsClose').onclick = zsClose;
+zsDlg.addEventListener('pointerdown', e => { if (e.target === zsDlg) zsClose(); });
+document.getElementById('zoneSync').onclick = zsOpen;
+document.getElementById('lyZoneSync').onclick = zsOpen;
+const zsBtn = (txt, cls, fn) => { const b = el('button', 'btn ' + (cls || ''), txt); b.onclick = fn; return b; };
+
+async function zsLoad(port) {
+  const body = document.getElementById('zsBody'), foot = document.getElementById('zsFoot');
+  body.innerHTML = ''; foot.innerHTML = ''; zsZones = null; zsAdd = new Set();
+  body.append(el('div', 'hint', 'Reading zone names from BEYOND…'));
+  let r;
+  try { const res = await fetch('/beyond/zones' + (port ? '?port=' + port : '')); r = await res.json(); }
+  catch (e) {
+    body.innerHTML = ''; body.append(el('div', 'zserr', 'This needs Laser Desk 0.9 or newer running on the PC (the black LaserDesk window). Start it and try again.'));
+    foot.append(el('span', 'sp'), zsBtn('Close', '', zsClose)); return;
+  }
+  if (!r.ok) return zsError(r);
+  zsZones = (r.zones || []).slice().sort((a, b) => a.index - b.index);
+  bzNames = {}; zsZones.forEach(z => { if (z.name) bzNames[z.index] = z.name; });
+  try { localStorage.setItem(BZKEY, JSON.stringify(bzNames)); } catch (e) {}
+  zsDraw();
+  renderZoneStrip();
+}
+function zsError(r) {
+  const body = document.getElementById('zsBody'), foot = document.getElementById('zsFoot');
+  body.innerHTML = ''; foot.innerHTML = '';
+  const where = (r.host || '127.0.0.1') + ':' + (r.port || 8088);
+  const lead = r.step === 'connect' ? 'BEYOND\u2019s HTTP server didn\u2019t answer at ' + where + '.'
+    : r.step === 'http' ? 'BEYOND\u2019s HTTP server answered with an error.'
+    : 'BEYOND answered, but Laser Desk couldn\u2019t find the zone names in its answer.';
+  body.append(el('div', 'zserr', lead));
+  const ol = el('ol');
+  ['In BEYOND open Settings \u203a HTTP Server settings.', 'Tick Enable, set the port (8088 unless you changed it) and press Apply. The HTTP server comes with BEYOND Ultimate.',
+   'If BEYOND runs on another PC, Laser Desk uses the BEYOND TARGET address (SETUP \u203a Bridge). Allow TCP port ' + (r.port || 8088) + ' through that PC\u2019s Windows Firewall.']
+    .forEach(t => ol.append(el('li', '', t)));
+  body.append(ol);
+  if (r.error) body.append(el('div', 'hint', 'Details: ' + r.error));
+  const pl = el('span', 'hint', 'HTTP port'), pi = el('input'); pi.type = 'number'; pi.min = 1; pi.max = 65535; pi.value = r.port || 8088;
+  foot.append(pl, pi, el('span', 'sp'), zsBtn('Close', '', zsClose), zsBtn('Try again', 'pri', () => zsLoad(parseInt(pi.value, 10) || 8088)));
+}
+// renames for any list of lasers: each laser takes its zone's BEYOND name (two lasers on one zone get " 1", " 2")
+function zsRenames(list) {
+  const by = {}; list.forEach((f, i) => (by[f.zone] = by[f.zone] || []).push(i));
+  const out = [];
+  (zsZones || []).forEach(z => { const ids = by[z.index]; if (!ids || !z.name) return;
+    ids.forEach((i, k) => { const to = ids.length > 1 ? z.name + ' ' + (k + 1) : z.name; if (list[i].name !== to) out.push({ i, from: list[i].name, to }); }); });
+  return out;
+}
+function zsDraw() {
+  const body = document.getElementById('zsBody'), foot = document.getElementById('zsFoot');
+  body.innerHTML = ''; foot.innerHTML = '';
+  if (!zsZones.length) { body.append(el('div', 'zserr', 'BEYOND didn\u2019t list any zones.')); foot.append(el('span', 'sp'), zsBtn('Close', '', zsClose)); return; }
+  const ren = zsRenames(fixtures), byZone = {}; fixtures.forEach((f, i) => (byZone[f.zone] = byZone[f.zone] || []).push(i));
+  const t = el('table', 'tbl'), th = el('tr'); ['ZONE', 'NAME IN BEYOND', 'LASER DESK'].forEach(h => th.append(el('th', '', h)));
+  const thead = el('thead'); thead.append(th); t.append(thead); const tb = el('tbody'); t.append(tb);
+  zsZones.forEach(z => {
+    const tr = el('tr'), c3 = el('td');
+    tr.append(el('td', '', String(z.index + 1)), el('td', 'zn', z.name || '(no name)'));
+    const ids = byZone[z.index];
+    if (ids) ids.forEach(i => { const r = ren.find(x => x.i === i), d = el('div', r ? 'chg' : 'same', r ? r.from + ' \u2192 ' + r.to : fixtures[i].name + ' \u00b7 already matches'); c3.append(d); });
+    else if (z.name) { const l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = zsAdd.has(z.index);
+      c.onchange = () => { c.checked ? zsAdd.add(z.index) : zsAdd.delete(z.index); zsFootDraw(); }; l.append(c, document.createTextNode(' add a laser')); c3.append(l); }
+    tr.append(c3); tb.append(tr);
+  });
+  body.append(t);
+  const known = new Set(zsZones.map(z => z.index)), stray = fixtures.filter(f => !known.has(f.zone));
+  if (stray.length) body.append(el('div', 'hint', stray.map(f => f.name + ' (zone ' + (f.zone + 1) + ')').join(', ') + (stray.length > 1 ? ' are on zones' : ' is on a zone') + ' BEYOND didn\u2019t list, so ' + (stray.length > 1 ? 'they stay' : 'it stays') + ' as ' + (stray.length > 1 ? 'they are.' : 'it is.')));
+  zsFootDraw();
+}
+function zsFootDraw() {
+  const foot = document.getElementById('zsFoot'); foot.innerHTML = '';
+  const n = zsRenames(fixtures).length, a = zsAdd.size;
+  const msg = n || a ? [n ? n + ' name' + (n > 1 ? 's' : '') + ' to copy' : '', a ? a + ' laser' + (a > 1 ? 's' : '') + ' to add' : ''].filter(Boolean).join(' \u00b7 ') : 'Every laser already matches BEYOND.';
+  const go = zsBtn('Copy names', 'pri', zsApply); go.disabled = !(n || a);
+  foot.append(el('span', 'hint', msg), el('span', 'sp'), zsBtn('↻ Read again', '', () => zsLoad()), zsBtn(n || a ? 'Cancel' : 'Close', '', zsClose), go);
+}
+function zsApply() {
+  const adds = (zsZones || []).filter(z => zsAdd.has(z.index) && !fixtures.some(f => f.zone === z.index));
+  const apply = list => zsRenames(list).forEach(r => list[r.i].name = r.to);
+  const n = zsRenames(fixtures).length;
+  // keep an open SETUP page in step without losing its unsaved edits
+  const draftClean = dFix && JSON.stringify(dFix.map(f => [f.name, f.zone])) === JSON.stringify(fixtures.map(f => [f.name, f.zone]));
+  apply(fixtures);
+  adds.forEach(z => { fixtures.push({ name: z.name, zone: z.index }); prog.push({ color: null, dimmer: null }); out.push({ color: ORIGINAL, dimmer: 100 }); base.push({ color: ORIGINAL, dimmer: 100 }); });
+  if (dFix) { if (draftClean) dFix = fixtures.map(f => ({ ...f })); else { apply(dFix); adds.forEach(z => { if (!dFix.some(f => f.zone === z.index)) dFix.push({ name: z.name, zone: z.index }); }); } drawSetup(); }
+  fixChanged(); zsClose();
+  toast([n ? 'Copied ' + n + ' name' + (n > 1 ? 's' : '') + ' from BEYOND' : '', adds.length ? 'added ' + adds.length + ' laser' + (adds.length > 1 ? 's' : '') : ''].filter(Boolean).join(' · '));
 }
 
 /* ================= BEYOND target (OSC host / port) ================= */

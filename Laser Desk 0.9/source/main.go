@@ -34,10 +34,12 @@ type config struct {
 	OscPort     int    `json:"oscPort"`
 	OpenBrowser bool   `json:"openBrowser"`
 	ReplyPort   int    `json:"replyPort"` // UDP port Laser Desk listens on for OSC from BEYOND (0 = off)
+	// BEYOND Ultimate's HTTP server port, used only to read zone names (SETUP > Zones > From BEYOND)
+	BeyondHTTPPort int `json:"beyondHttpPort"`
 }
 
 var (
-	cfg     = config{Port: 8765, OscHost: "127.0.0.1", OscPort: 12000, OpenBrowser: true, ReplyPort: 12001}
+	cfg     = config{Port: 8765, OscHost: "127.0.0.1", OscPort: 12000, OpenBrowser: true, ReplyPort: 12001, BeyondHTTPPort: 8088}
 	cfgMu   sync.Mutex
 	dataDir string
 	udp     *net.UDPConn
@@ -552,6 +554,7 @@ func main() {
 		test := r.Method == http.MethodPost
 		json.NewEncoder(w).Encode(bridgeStatus(test, test && r.URL.Query().Get("quiet") == ""))
 	})
+	mux.HandleFunc("/beyond/zones", handleBeyondZones) // zone names from BEYOND's HTTP server (zones.go)
 	mux.HandleFunc("/state", func(w http.ResponseWriter, r *http.Request) {
 		nocache(w)
 		if r.Method == http.MethodPost {

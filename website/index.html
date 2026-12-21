@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laser Desk</title>
+<meta name="description" content="Laser Desk is a free touch desk for Pangolin BEYOND. Color, phaser FX and strobes for live laser shows, on Windows and iPad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Laser Desk home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13 9 15 11 23 12 C15 13 13 15 12 23 C11 15 9 13 1 12 C9 11 11 9 12 1Z" fill="currentColor"/></svg>
+    Laser Desk
+  </a>
+  <nav class="links">
+    <a href="#features">Features</a>
+    <a href="#setup">Setup</a>
+    <a href="#ipad">iPad</a>
+  </nav>
+  <a class="btn small" href="#" data-dl>Download</a>
+</header>
+
+<main id="top">
+
+<section class="hero band">
+  <div class="copy">
+    <p class="tag"><span class="dot"></span><span data-t="hero.badge"></span></p>
+    <h1 data-t="hero.title"></h1>
+    <p class="lede" data-t="hero.text"></p>
+    <div class="cta">
+      <a class="btn" href="#" data-dl>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10 4.5V11.5H3ZM11 4.4 21 3V11.5H11ZM3 12.5H10V19.5L3 18.5ZM11 12.5H21V21L11 19.6Z" fill="currentColor"/></svg>
+        <span data-t="hero.downloadButton"></span>
+      </a>
+      <a class="btn ghost" href="#setup" data-t="hero.secondButton"></a>
+    </div>
+    <p class="mono meta" data-t="hero.smallLine"></p>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    <div class="eclipse"></div>
+    <svg class="star" viewBox="0 0 200 200">
+      <defs>
+        <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset=".35" stop-color="#6d6d74"/>
+          <stop offset=".55" stop-color="#16161a"/>
+          <stop offset=".75" stop-color="#b9b9c2"/>
+          <stop offset="1" stop-color="#2a2a30"/>
+        </linearGradient>
+        <linearGradient id="rim" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+          <stop offset=".5" stop-color="#fff" stop-opacity=".05"/>
+          <stop offset="1" stop-color="#fff" stop-opacity=".6"/>
+        </linearGradient>
+      </defs>
+      <path d="M100 6 C107 70 130 93 194 100 C130 107 107 130 100 194 C93 130 70 107 6 100 C70 93 93 70 100 6Z" fill="url(#chrome)" stroke="url(#rim)" stroke-width="1.6"/>
+      <path d="M100 30 C104 78 118 92 166 100 C118 104 104 110 100 118 Z" fill="#fff" opacity=".18"/>
+    </svg>
+
+    <div class="desk">
+      <div class="desk-top">
+        <span class="mono">LASER DESK</span>
+        <span class="live mono"><i></i>BRIDGE LIVE</span>
+      </div>
+      <div class="swatches">
+        <b style="--c:#ff2a2a"></b><b style="--c:#ff8a00"></b><b style="--c:#ffe100"></b><b style="--c:#18ff4a"></b>
+        <b style="--c:#00e5ff"></b><b style="--c:#2a5bff"></b><b style="--c:#c22bff"></b><b style="--c:#ffffff"></b>
+      </div>
+      <div class="chips mono"><span class="on">FIRE/ICE</span><span>SUNSET</span><span>POLICE</span><span>WAVE</span></div>
+      <div class="desk-row">
+        <span class="fader"><i style="width:72%"></i></span>
+        <span class="mono bpm">128 BPM</span>
+      </div>
+      <div class="desk-row btns mono"><span>STROBE</span><span>CHASE</span><span class="panic">PANIC</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="band">
+  <div class="head">
+    <h2 data-t="featuresTitle"></h2>
+    <p data-t="featuresText"></p>
+  </div>
+  <div class="grid" id="features-list"></div>
+</section>
+
+<section id="setup" class="band">
+  <div class="head">
+    <h2 data-t="setupTitle"></h2>
+    <p data-t="setupText"></p>
+  </div>
+  <ol class="steps" id="steps-list"></ol>
+  <div class="needs">
+    <h3 data-t="needsTitle"></h3>
+    <ul id="needs-list"></ul>
+  </div>
+</section>
+
+<section id="ipad" class="band split">
+  <div class="tablet" aria-hidden="true">
+    <div class="screen">
+      <div class="pads">
+        <b style="--c:#ff2a2a"></b><b style="--c:#ffe100"></b><b style="--c:#18ff4a"></b><b style="--c:#00e5ff"></b>
+        <b style="--c:#2a5bff"></b><b style="--c:#c22bff"></b><b style="--c:#ffffff"></b><b class="p"></b>
+      </div>
+    </div>
+  </div>
+  <div class="copy">
+    <h2 data-t="ipadTitle"></h2>
+    <p data-t="ipadText"></p>
+    <ol class="mini" id="ipad-list"></ol>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="eclipse sm" aria-hidden="true"></div>
+  <h2 data-t="finalTitle"></h2>
+  <p data-t="finalText"></p>
+  <a class="btn" href="#" data-dl data-t="finalButton"></a>
+</section>
+
+</main>
+
+<footer class="band foot">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13 9 15 11 23 12 C15 13 13 15 12 23 C11 15 9 13 1 12 C9 11 11 9 12 1Z" fill="currentColor"/></svg>
+    Laser Desk
+  </div>
+  <p class="legal" data-t="legal"></p>
+  <p class="mono small-meta"><span data-t="copyright"></span> · <a href="#" data-gh>GitHub</a> · <a href="#" data-dl>Releases</a></p>
+</footer>
+
+<!-- The words come from content.js. The script below just puts them on the page. -->
+<script src="content.js"></script>
+<script>
+{
+  const S = window.SITE || {};
+  const get = k => k.split('.').reduce((o, p) => (o || {})[p], S);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+  const beams = '<div class="beams" aria-hidden="true"><i style="--c:#ff2a2a;--r:-18deg"></i><i style="--c:#18ff4a;--r:-6deg"></i><i style="--c:#00e5ff;--r:6deg"></i><i style="--c:#c22bff;--r:18deg"></i></div>';
+
+  if (S.pageTitle) document.title = S.pageTitle;
+  document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = fmt(get(el.dataset.t)); });
+  document.querySelectorAll('[data-dl]').forEach(a => { a.href = S.downloadLink || '#'; });
+  document.querySelectorAll('[data-gh]').forEach(a => { a.href = S.githubLink || '#'; });
+
+  document.getElementById('features-list').innerHTML = (S.features || []).map((f, i) =>
+    `<article class="card${i ? '' : ' big'}">${i ? '' : beams}<h3>${fmt(f.title)}</h3><p>${fmt(f.text)}</p></article>`).join('');
+  document.getElementById('steps-list').innerHTML = (S.steps || []).map((s, i) =>
+    `<li><span class="mono n">${i + 1}</span><div><h3>${fmt(s.title)}</h3><p>${fmt(s.text)}</p></div></li>`).join('');
+  document.getElementById('needs-list').innerHTML = (S.needs || []).map(t => `<li>${fmt(t)}</li>`).join('');
+  document.getElementById('ipad-list').innerHTML = (S.ipadSteps || []).map(t => `<li>${fmt(t)}</li>`).join('');
+}
+</script>
+
+</body>
+</html>

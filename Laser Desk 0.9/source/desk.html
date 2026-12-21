@@ -427,6 +427,14 @@
   .bgpop input[type=range] { flex: 1; accent-color: #c9ccd2; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #0a0b0d; border: 1px solid #b9bdc4; color: #fff; padding: 9px 16px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; letter-spacing: .04em; }
   .toast.show { opacity: 1; }
+  .alertbar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(920px, calc(100vw - 24px)); z-index: 45; display: none; align-items: center; gap: 12px;
+    padding: 10px 12px 10px 16px; border-radius: 8px; background: #1c0509; border: 2px solid var(--red); color: #ffd9dd; box-shadow: 0 0 28px rgba(255,59,77,.45); animation: alertPulse 1.2s ease-in-out infinite; }
+  .alertbar.show { display: flex; }
+  .alertbar .ai { width: 12px; height: 12px; flex: none; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); }
+  .alertbar .at { flex: 1; font-size: 13px; line-height: 1.35; }
+  .alertbar .at b { display: block; letter-spacing: .14em; font-size: 13px; color: #fff; }
+  @keyframes alertPulse { 50% { box-shadow: 0 0 6px rgba(255,59,77,.2); border-color: #7a1a25; } }
+  .toast.good { border-color: var(--ok); color: #b8f2d2; }
 </style>
 </head>
 <body>
@@ -645,7 +653,16 @@
               <button class="btn" id="oscSave">Apply</button>
               <span class="hint">127.0.0.1 = BEYOND on this computer. Use the other PC's IP address if BEYOND runs elsewhere.</span>
             </div>
+            <label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="alertSound"> Beep on this device when the bridge or BEYOND drops (keep off if this computer's sound goes to the PA)</label>
             <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" id="setupSave">SAVE SETUP</button><button class="btn" id="setupReset">Defaults</button></div>
+          </div>
+          <div class="card cbox" id="backups" style="grid-column: 1 / -1">
+            <h3>BACKUPS &amp; TRANSFER <span class="hint">lasers, rows, saved FX, executors, BPM and calibration</span><span class="sp"></span>
+              <button class="btn sm" id="bkExport" title="Download this setup as a file to keep or to load on another laptop">Export setup…</button>
+              <button class="btn sm" id="bkImport" title="Load a setup file exported from Laser Desk">Import setup…</button></h3>
+            <input type="file" id="bkFile" accept=".json,application/json" style="display:none">
+            <div class="hint" id="bkInfo">Laser Desk keeps a backup of your setup every 10 minutes while you change it, and before every import or restore.</div>
+            <table class="tbl" style="margin-top:8px"><thead><tr><th>SAVED</th><th>LASERS</th><th>NOTE</th><th></th></tr></thead><tbody id="bkRows"></tbody></table>
           </div>
         </div>
       </section>
@@ -697,6 +714,13 @@
   <div class="r" style="justify-content:flex-end;margin-top:12px"><button class="btn sm" id="keyDefaults">Reset to defaults</button><button class="btn sm" id="keyClearAll">Clear all</button><button class="btn sm pri" id="keyDone">Done</button></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="alertbar" id="alertBar" role="alert">
+  <span class="ai"></span>
+  <div class="at"><b id="alertT">BRIDGE DOWN</b><span id="alertM"></span></div>
+  <button class="btn sm" id="alertTest">Test again</button>
+  <button class="btn sm" id="alertMore">Details</button>
+  <button class="btn sm" id="alertHide" title="Hide until the status changes">Hide</button>
+</div>
 
 <script>
 /* =========================================================================
@@ -976,13 +1000,15 @@ function bridge(ok) {
   document.getElementById('sideBridgeT').textContent = !ok ? 'Bridge offline' : warn ? 'Bridge · ' + bridgeWarn : 'Bridge · OSC live';
   setChip('chBridge', !ok ? 'bad' : warn ? 'warn' : 'ok', !ok ? 'BRIDGE DOWN' : warn ? 'BRIDGE · CHECK BEYOND' : 'BRIDGE LIVE');
 }
+let pingFails = 0;
 async function ping() {
   const t0 = performance.now();
-  try { const r = await fetch('/ping'); const t = await r.text(); bridge(r.ok);
+  try { const r = await fetch('/ping'); const t = await r.text(); bridge(r.ok); pingFails = r.ok ? 0 : pingFails + 1; checkAlert();
     document.getElementById('bridgeInfo').textContent = r.ok ? `Connected · sending OSC to BEYOND at ${t.replace('ok ', '')}.` : 'Laser Desk is not answering.';
     bsRow('bsDesk', r.ok ? 'ok' : 'bad', r.ok ? `Answering · ${Math.round(performance.now() - t0)} ms` : 'Laser Desk is not answering.');
     if (r.ok) bridgeCheck(false); }
   catch (e) { bridge(false); document.getElementById('bridgeInfo').textContent = location.protocol === 'file:' ? 'Open the desk by starting LaserDesk.exe, not by opening this file directly.' : 'Laser Desk is not reachable — is the LaserDesk window still open on the PC?';
+    pingFails++; checkAlert();
     bsRow('bsDesk', 'bad', 'Not reachable — is the black LaserDesk window still open on the PC?');
     bsRow('bsOut', '', 'Unknown while the desk can\'t reach Laser Desk.'); bsRow('bsIn', '', 'Unknown while the desk can\'t reach Laser Desk.'); }
 }
@@ -1037,10 +1063,50 @@ function renderBridge(s) {
   bsRow('bsIn', ic, it);
 
   bridgeWarn = oc === 'bad' ? (o.err && !refused ? 'send error' : 'BEYOND not listening') : '';
-  bridge(true);
+  bridgeWhy = oc === 'bad' ? ot.replace(/<[^>]+>/g, '') : '';
+  bridge(true); checkAlert();
   document.getElementById('bsWhen').textContent = bsLastTest ? 'tested ' + agoTxt(Date.now() - bsLastTest) : 'not tested yet';
 }
 document.getElementById('bsTest').onclick = async () => { await ping(); await bridgeCheck(true); };
+
+/* ---------------- alert when the bridge or BEYOND drops ---------------- */
+let bridgeWhy = '', alertKind = '', alertHidden = '', beepT = null, actx = null;
+const ALERTKEY = 'laserdesk-alert-sound';
+const alertSound = document.getElementById('alertSound');
+alertSound.checked = localStorage.getItem(ALERTKEY) === '1';
+alertSound.onchange = () => { try { localStorage.setItem(ALERTKEY, alertSound.checked ? '1' : '0'); } catch (e) {} if (alertSound.checked) beep(); };
+function beep() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = 'square'; o.frequency.value = 880; g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.3);
+  } catch (e) {}
+}
+function checkAlert() {
+  // two missed pings in a row (about 4 s) before calling the bridge down, so one slow answer doesn't alarm
+  const kind = pingFails >= 2 ? 'bridge' : bridgeWarn ? 'beyond' : '';
+  if (kind === alertKind) return;
+  const was = alertKind; alertKind = kind;
+  const bar = document.getElementById('alertBar');
+  if (!kind) {
+    bar.classList.remove('show'); alertHidden = ''; clearInterval(beepT); beepT = null;
+    if (was) { const t = document.getElementById('toast'); toast(was === 'bridge' ? 'Bridge back online' : 'BEYOND is listening again'); t.classList.add('good'); setTimeout(() => t.classList.remove('good'), 1700); }
+    return;
+  }
+  document.getElementById('alertT').textContent = kind === 'bridge' ? 'BRIDGE DOWN — commands are not reaching Laser Desk' : 'BEYOND NOT RECEIVING — commands are not reaching BEYOND';
+  document.getElementById('alertM').textContent = kind === 'bridge'
+    ? (location.protocol === 'file:' ? 'Start LaserDesk.exe and open the desk from it.' : 'Is the black LaserDesk window still open on the PC? On an iPad, check the Wi-Fi.')
+    : (bridgeWhy || 'Check that BEYOND is open with OSC input turned on.');
+  alertHidden = '';
+  bar.classList.add('show');
+  clearInterval(beepT); beepT = null;
+  if (alertSound.checked) { beep(); beepT = setInterval(() => { if (alertKind && alertHidden !== alertKind) beep(); }, 4000); }
+}
+document.getElementById('alertHide').onclick = () => { alertHidden = alertKind; document.getElementById('alertBar').classList.remove('show'); };
+document.getElementById('alertMore').onclick = () => show('vSetup', 'bridge');
+document.getElementById('alertTest').onclick = async () => { await ping(); await bridgeCheck(true); };
 document.getElementById('chBridge').onclick = () => show('vSetup', 'bridge');
 
 /* ---------------- engine: 25 fps normally, 50 fps while strobing / bumping ---------------- */
@@ -2243,7 +2309,72 @@ function adoptState(st) {
     if (adoptState(st)) { strobeFx = strobeTargets(); renderAll(); }
     else persist();                      // first run: seed the shared file from this device
   } catch (e) { /* older relay: settings stay on this device only */ }
+  loadBackups();
 })();
+
+/* ================= BACKUPS, EXPORT & IMPORT ================= */
+function setupSnapshot() { return { v: 1, fixtures, rows, userPh, executors, bpm, cal }; }
+function useSetup(st) {
+  if (!adoptState(st)) return false;
+  strobeFx = strobeTargets(); linked = []; persist(); renderAll(); renderSetup(); return true;
+}
+function checkSetupFile(st) {
+  if (!st || typeof st !== 'object') return 'This file is not a Laser Desk setup.';
+  if (!Array.isArray(st.fixtures) || !st.fixtures.length) return 'This file has no lasers in it.';
+  if (st.fixtures.some(f => !f || typeof f !== 'object' || !(Number.isFinite(+f.zone)))) return 'Some lasers in this file have no BEYOND zone.';
+  if (st.rows && !Array.isArray(st.rows)) return 'The rows in this file are damaged.';
+  return '';
+}
+async function loadBackups() {
+  const body = document.getElementById('bkRows');
+  try {
+    const r = await fetch('/backups'); if (!r.ok) throw new Error();
+    const { backups = [] } = await r.json();
+    body.innerHTML = '';
+    if (!backups.length) { body.innerHTML = '<tr><td colspan="4" class="hint">No backups yet. The first one is made once the setup changes.</td></tr>'; return; }
+    const note = { 'before-import': 'before an import', 'before-restore': 'before a restore' };
+    backups.forEach(b => {
+      const tr = el('tr');
+      const when = new Date(b.time).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      [when, b.lasers || '?', note[b.reason] || 'automatic'].forEach(t => { const td = el('td'); td.textContent = t; tr.append(td); });
+      const btn = el('button', 'btn sm', 'Restore');
+      btn.onclick = async () => {
+        if (!confirm(`Replace the current setup with the backup from ${when} (${b.lasers} lasers)?\n\nThe current setup is backed up first, so you can undo this.`)) return;
+        try {
+          const r = await fetch('/backups/restore', { method: 'POST', body: JSON.stringify({ name: b.name }) });
+          if (!r.ok) throw new Error(await r.text());
+          useSetup(await r.json()); toast('Setup restored from ' + when); loadBackups();
+        } catch (e) { toast('Could not restore: ' + e.message); }
+      };
+      const td = el('td'); td.style.textAlign = 'right'; td.append(btn); tr.append(td); body.append(tr);
+    });
+  } catch (e) { document.getElementById('backups').querySelector('.tbl').style.display = 'none';
+    document.getElementById('bkInfo').textContent = 'Backups need Laser Desk running on the PC. Export and import still work.'; }
+}
+document.getElementById('bkExport').onclick = () => {
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  const name = `LaserDesk-setup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+  const blob = new Blob([JSON.stringify({ app: 'Laser Desk', exported: d.toISOString(), ...setupSnapshot() }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('Exported ' + name);
+};
+document.getElementById('bkImport').onclick = () => document.getElementById('bkFile').click();
+document.getElementById('bkFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  let st;
+  try { st = JSON.parse(await f.text()); } catch (err) { return toast('That file is not a Laser Desk setup'); }
+  const bad = checkSetupFile(st); if (bad) return toast(bad);
+  const rowsN = (st.rows || []).length;
+  if (!confirm(`Load "${f.name}"?\n\n${st.fixtures.length} lasers, ${rowsN} rows. This replaces the current setup on this desk${serverReady ? ' and every device using it' : ''}.` + (serverReady ? '\n\nThe current setup is backed up first, so you can undo this.' : ''))) return;
+  const next = { v: 1, fixtures: st.fixtures, rows: st.rows || rows, userPh: st.userPh || [], executors: st.executors || Array(10).fill(null), bpm: st.bpm || bpm, cal: st.cal || cal };
+  if (serverReady) {
+    try { const r = await fetch('/state?backup=import', { method: 'POST', body: JSON.stringify(next) }); if (!r.ok) throw new Error(await r.text()); }
+    catch (err) { return toast('Could not import: ' + err.message); }
+  }
+  useSetup(next); toast(`Imported ${st.fixtures.length} lasers from ${f.name}`); loadBackups();
+};
 
 /* ================= KEYBOARD SHORTCUTS (editable) ================= */
 const clickId = id => () => document.getElementById(id).click();
@@ -2345,7 +2476,7 @@ window.addEventListener('blur', () => { keyDown.clear(); if (sb && sb.held) sbEn
 
 function renderAll() { renderHeads(); renderFxPages(); renderLive(); renderStrobe(); refreshChaseSet(); renderChase(); renderFixRow(); renderWB(); renderPool(); renderExecs(); setTab(attrTab); fitPane(); }
 strobeFx = strobeTargets();
-applySide(); applyBg(); setBpm(bpm); applyDisplay(); renderAll(); paintLive(); setTimeout(fitPane, 400); if (document.fonts) document.fonts.ready.then(fitPane); ping().then(() => bridgeCheck(true, true)); setInterval(ping, 5000); setInterval(renderChips, 1000);
+applySide(); applyBg(); setBpm(bpm); applyDisplay(); renderAll(); paintLive(); setTimeout(fitPane, 400); if (document.fonts) document.fonts.ready.then(fitPane); ping().then(() => bridgeCheck(true, true)); setInterval(ping, 2000); setInterval(renderChips, 1000);
 </script>
 </body>
 </html>

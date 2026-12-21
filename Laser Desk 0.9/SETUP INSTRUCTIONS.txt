@@ -15,6 +15,13 @@ WHAT'S NEW IN 0.9
     is running but BEYOND isn't listening. Tap it to see why.
   - Reply port (SETUP > Bridge, 12001 by default): Laser Desk now
     listens for OSC sent by BEYOND. 0 turns it off.
+  - DROP ALERT: a red bar at the bottom of the desk when the desk
+    loses Laser Desk, or BEYOND stops listening. It clears itself
+    when the link comes back. Optional beep (SETUP > Bridge).
+  - BACKUPS & TRANSFER (SETUP): Laser Desk saves your setup safely,
+    keeps a backup every 10 minutes while you change it and before
+    every import or restore, and lets you restore any backup.
+    Export setup / Import setup move your rig to another laptop.
 
   Also in the desk:
   - LAYOUT tab: a stage view of your lasers. Drag them into place,
@@ -116,6 +123,10 @@ WHAT YOU NEED
 TROUBLESHOOTING
   - Desk says BRIDGE DOWN: the black LaserDesk window was closed -
     start LaserDesk.exe again.
+  - Red bar says BEYOND NOT RECEIVING: BEYOND was closed or its OSC
+    input was turned off. Start BEYOND / turn OSC input back on; the
+    bar clears by itself within a few seconds.
+  - Setup lost or wrong: SETUP > Backups & Transfer > Restore.
   - Nothing changes on the lasers: check BEYOND's OSC input is on
     and the port matches SETUP > Bridge > BEYOND TARGET.
   - "Laser Desk is already running": it is - the desk window just
@@ -132,9 +143,11 @@ WHERE SETTINGS ARE KEPT
   %APPDATA%\LaserDesk\
     config.json      - BEYOND address, port, auto-open window
     desk-state.json  - lasers, rows, saved FX, executors, BPM
-  To move your setup to another laptop, copy desk-state.json into the
-  same folder on the new laptop. Display settings, keyboard shortcuts
-  and background pictures are saved by each device's browser.
+    backups\         - the last 30 backups of desk-state.json
+  To move your setup to another laptop, use SETUP > Backups &
+  Transfer > Export setup, then Import setup on the new laptop.
+  Display settings, keyboard shortcuts and background pictures are
+  saved by each device's browser.
 
 
 SAFETY

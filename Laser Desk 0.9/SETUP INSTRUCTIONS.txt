@@ -7,6 +7,12 @@ WHAT'S NEW IN 0.9
   This is the first public beta of Laser Desk.
 
   New in this beta:
+  - Zones are numbered from 1, the same as in BEYOND. Your saved
+    lasers keep their zones; only the number shown changes.
+  - NAMES FROM BEYOND (SETUP > Zones & Rows, or Refresh from BEYOND
+    on the Layout tab): reads BEYOND's zone names and renames each
+    laser after its zone. Needs BEYOND Ultimate's HTTP server
+    (step 5).
   - BRIDGE STATUS (SETUP > Bridge): see at a glance whether the desk
     reaches Laser Desk, whether BEYOND is listening for OSC, and
     whether OSC is coming back from BEYOND. Press Refresh to test
@@ -15,12 +21,6 @@ WHAT'S NEW IN 0.9
     is running but BEYOND isn't listening. Tap it to see why.
   - Reply port (SETUP > Bridge, 12001 by default): Laser Desk now
     listens for OSC sent by BEYOND. 0 turns it off.
-  - Zones are numbered from 1, the same as in BEYOND. Your saved
-    lasers keep their zones; only the number shown changes.
-  - NAMES FROM BEYOND (SETUP > Zones & Rows, or Refresh from BEYOND
-    on the Layout tab): reads BEYOND's zone names and renames each
-    laser after its zone. Needs BEYOND Ultimate's HTTP server
-    (step 5).
 
   Also in the desk:
   - LAYOUT tab: a stage view of your lasers. Drag them into place,

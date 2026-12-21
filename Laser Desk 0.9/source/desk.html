@@ -414,19 +414,6 @@
   .tbl td, .tbl th { padding: 6px; text-align: left; border-bottom: 1px solid #1b1d21; font-size: 12px; }
   .tbl th { color: var(--muted); font-size: 10px; letter-spacing: .14em; font-weight: 600; }
   .tbl input[type=text], .tbl input[type=number] { background: #000; color: #fff; border: 1px solid #2e3137; border-radius: 4px; padding: 6px 8px; font: inherit; width: 100%; }
-  .tick { display: inline-flex; gap: 3px; }
-  .tick label { display: inline-grid; place-items: center; width: 32px; height: 26px; border-radius: 4px; background: #000; border: 1px solid #2e3137; font-size: 11px; cursor: pointer; }
-  .tick input { display: none; }
-  .tick label:has(input:checked) { border-color: #fff; background: var(--chrome); color: #000; }
-  .bgpop { position: fixed; z-index: 40; width: 340px; background: #0a0b0d; border: 1px solid #5b5f67; border-radius: 8px; padding: 14px; box-shadow: 0 14px 40px #000c; display: none; }
-  .bgpop.show { display: block; }
-  .bgpop h4 { margin: 0 0 10px; font-size: 12px; letter-spacing: .18em; color: var(--muted); font-weight: 600; }
-  .bgpop .thumb { height: 120px; border-radius: 6px; background: #000 center/cover no-repeat; border: 1px dashed #3a3d43; display: grid; place-items: center; color: var(--muted); font-weight: 400; font-size: 12px; cursor: pointer; }
-  .bgpop .r { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; }
-  .bgpop .r > span:first-child { width: 64px; color: var(--muted); font-size: 11px; letter-spacing: .1em; }
-  .bgpop input[type=range] { flex: 1; accent-color: #c9ccd2; }
-  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #0a0b0d; border: 1px solid #b9bdc4; color: #fff; padding: 9px 16px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; letter-spacing: .04em; }
-  .toast.show { opacity: 1; }
   .mdl { position: fixed; inset: 0; z-index: 45; background: #000a; display: none; align-items: center; justify-content: center; padding: 16px; }
   .mdl.show { display: flex; }
   .mdl .mbox { width: min(640px, 96vw); max-height: 88vh; display: flex; flex-direction: column; background: #0a0b0d; border: 1px solid #5b5f67; border-radius: 8px; padding: 14px 16px; box-shadow: 0 14px 40px #000c; }
@@ -442,6 +429,19 @@
   .mdl .zserr { color: #fff; margin-bottom: 8px; }
   .mdl ol { margin: 6px 0 8px 18px; padding: 0; font-size: 12px; line-height: 1.6; color: var(--text); }
   .mdl input[type=number] { width: 90px; background: #000; color: #fff; border: 1px solid #2e3137; border-radius: 4px; padding: 6px 8px; font: inherit; }
+  .tick { display: inline-flex; gap: 3px; }
+  .tick label { display: inline-grid; place-items: center; width: 32px; height: 26px; border-radius: 4px; background: #000; border: 1px solid #2e3137; font-size: 11px; cursor: pointer; }
+  .tick input { display: none; }
+  .tick label:has(input:checked) { border-color: #fff; background: var(--chrome); color: #000; }
+  .bgpop { position: fixed; z-index: 40; width: 340px; background: #0a0b0d; border: 1px solid #5b5f67; border-radius: 8px; padding: 14px; box-shadow: 0 14px 40px #000c; display: none; }
+  .bgpop.show { display: block; }
+  .bgpop h4 { margin: 0 0 10px; font-size: 12px; letter-spacing: .18em; color: var(--muted); font-weight: 600; }
+  .bgpop .thumb { height: 120px; border-radius: 6px; background: #000 center/cover no-repeat; border: 1px dashed #3a3d43; display: grid; place-items: center; color: var(--muted); font-weight: 400; font-size: 12px; cursor: pointer; }
+  .bgpop .r { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; }
+  .bgpop .r > span:first-child { width: 64px; color: var(--muted); font-size: 11px; letter-spacing: .1em; }
+  .bgpop input[type=range] { flex: 1; accent-color: #c9ccd2; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #0a0b0d; border: 1px solid #b9bdc4; color: #fff; padding: 9px 16px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; letter-spacing: .04em; }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
@@ -684,6 +684,11 @@
   </main>
 </div>
 
+<div class="mdl" id="zsDlg"><div class="mbox">
+  <h4>ZONE NAMES FROM BEYOND <span class="sp"></span><button class="btn sm" id="zsClose" title="Close">×</button></h4>
+  <div class="mbody" id="zsBody"></div>
+  <div class="mfoot" id="zsFoot"></div>
+</div></div>
 <div class="bgpop" id="bgPop">
   <h4>BACKGROUND</h4>
   <div class="thumb" id="bgThumb">Click to choose a picture</div>
@@ -712,11 +717,6 @@
   <div class="r" style="justify-content:flex-end;margin-top:12px"><button class="btn sm" id="keyDefaults">Reset to defaults</button><button class="btn sm" id="keyClearAll">Clear all</button><button class="btn sm pri" id="keyDone">Done</button></div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="mdl" id="zsDlg"><div class="mbox">
-  <h4>ZONE NAMES FROM BEYOND <span class="sp"></span><button class="btn sm" id="zsClose" title="Close">×</button></h4>
-  <div class="mbody" id="zsBody"></div>
-  <div class="mfoot" id="zsFoot"></div>
-</div></div>
 
 <script>
 /* =========================================================================

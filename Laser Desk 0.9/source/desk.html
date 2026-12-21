@@ -476,6 +476,7 @@
             <div class="heads">
               <div class="hblock"><div class="htitle">Fade</div><div class="hrow" id="fadeRow"></div></div>
               <div class="hblock"><div class="htitle">Sweep</div><div class="hrow" id="sweepDir"></div><div class="hrow" id="sweepTime"></div></div>
+              <div class="hblock"><div class="htitle">Direction</div><div class="hrow" id="xdirRow"></div></div>
             </div>
             <div class="cgrid" id="cgrid"></div>
             <div class="cgrid bumprow" id="bgrid"></div>
@@ -1070,6 +1071,12 @@ function tick() {
     if (lastSent.get(da) !== rd) msgs.push({ a: da, v: rd });
   });
   if (ident && now > ident.until) ident = null;
+  // Direction: Size X +100 (normal) or -100 (reversed) per zone. Nothing is sent until a Direction button has been pressed.
+  if (ui.xdir) {
+    const zv = new Map();
+    fixtures.forEach((f, fi) => { sxTouched.add(f.zone); if (!zv.has(f.zone)) zv.set(f.zone, xFlipped(fi) ? -100 : 100); });
+    sxTouched.forEach(z => { const a = `/beyond/zone/${z}/livecontrol/sizex`, v = zv.has(z) ? zv.get(z) : 100; if (lastSent.get(a) !== v) msgs.push({ a, v }); });
+  }
   // keep BEYOND's master color slider neutral so it can't tint some zones differently
   if (lastSent.get('/beyond/master/livecontrol/colorslider') !== 0) msgs.push({ a: '/beyond/master/livecontrol/colorslider', v: 0 });
   if (lastSent.get('/beyond/master/livecontrol/brightness') !== masterBrt) msgs.push({ a: '/beyond/master/livecontrol/brightness', v: masterBrt });
@@ -1268,7 +1275,21 @@ function hbRow(id, items, cur, onPick, cls = '') {
   const r = document.getElementById(id); r.innerHTML = '';
   items.forEach(([v, l]) => { const b = el('button', 'hb ' + cls + (v === cur ? ' on' : ''), l); b.onclick = () => onPick(v); r.append(b); });
 }
+/* Direction (universal): sets every laser's Size X by its left-to-right place on the Layout map.
+   > = normal (+100), < = flipped (-100). With an odd count the middle laser stays normal in >><< and <<>>. */
+const XDIRS = [['rr', '>>>>'], ['ll', '<<<<'], ['in', '>><<'], ['out', '<<>>']];
+const XDIR_NAME = { rr: 'all normal', ll: 'all flipped', in: 'pointing in', out: 'pointing out' };
+const sxTouched = new Set();          // zones Laser Desk has set Size X on (BEYOND's own Size X is left alone until a Direction is picked)
+function xFlipped(fi) {               // true = this laser's X is reversed under the current Direction
+  const m = ui.xdir; if (!m || m === 'rr') return false; if (m === 'll') return true;
+  const order = fixtures.map((_, i) => i).sort((a, b) => (fixtures[a].x ?? a) - (fixtures[b].x ?? b) || a - b);
+  const n = order.length, k = order.indexOf(fi), half = Math.floor(n / 2);
+  const left = k < half, right = k >= n - half;
+  return m === 'in' ? right : left;
+}
+function setXdir(v) { ui.xdir = v; persist(); renderHeads(); toast('Direction ' + XDIRS.find(d => d[0] === v)[1] + ' · ' + XDIR_NAME[v]); }
 function renderHeads() {
+  hbRow('xdirRow', XDIRS, ui.xdir, setXdir);
   hbRow('fadeRow', FADES.map(f => [f, String(f)]), ui.fade, v => { ui.fade = v; persist(); renderHeads(); });
   hbRow('sweepDir', SWEEP_D, ui.sweepD, v => { ui.sweepD = v; persist(); renderHeads(); });
   hbRow('sweepTime', SWEEP_T, ui.sweepT, v => { ui.sweepT = v; persist(); renderHeads(); });
@@ -1365,7 +1386,7 @@ function renderLive() { renderColor(); renderFxGrid(); renderChips(); }
 const ACT = {
   enable: () => { osc('/beyond/general/EnableLaserOutput', null, 'n'); lasersOn = true; blackout = false; renderChips(); },
   stopall: () => osc('/beyond/general/StopAllNow', null, 'n'),
-  resetlc: () => { releaseAll(); masterBrt = 100; lastSent.clear(); toast('Live control reset · original colors, full brightness'); },
+  resetlc: () => { releaseAll(); if (ui.xdir) { ui.xdir = 'rr'; persist(); renderHeads(); } masterBrt = 100; lastSent.clear(); toast('Live control reset · original colors, full brightness' + (ui.xdir ? ', direction >>>>' : '')); },
   oneper: () => osc('/beyond/general/OnePer', null, 'n'),
   multi: () => osc('/beyond/general/MultiCue', null, 'n'),
   pause: () => { pauseOn = !pauseOn; osc('/beyond/general/MasterPause', pauseOn ? 1 : 0, 'i'); document.getElementById('pauseK').textContent = pauseOn ? 'ON' : 'off';

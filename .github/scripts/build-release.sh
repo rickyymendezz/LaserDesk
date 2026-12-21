@@ -55,7 +55,8 @@ rm -rf "$out"
 mkdir -p "$out/pkg"
 
 ( cd "$src" && CGO_ENABLED=0 GOOS=windows GOARCH=amd64 \
-    go build -trimpath -o "$out/pkg/LaserDesk.exe" . )
+    go build -trimpath -ldflags "-s -w" -o "$out/pkg/LaserDesk.exe" . )
+# -s -w leaves out debugging data nobody needs, which roughly halves the download.
 
 if [ -f "$dir/SETUP INSTRUCTIONS.txt" ]; then
   cp "$dir/SETUP INSTRUCTIONS.txt" "$out/pkg/"

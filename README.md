@@ -8,11 +8,17 @@ Laser Desk runs next to BEYOND on your show laptop. Play it on the laptop screen
   <a href="https://github.com/rickyymendezz/LaserDesk/releases">
     <img src="https://img.shields.io/badge/Download-Laser%20Desk%20for%20Windows-ffd200?style=for-the-badge&logo=windows&logoColor=black&labelColor=1b1c20" alt="Download Laser Desk for Windows">
   </a>
+  &nbsp;
+  <a href="https://rickyymendezz.github.io/laserdesk-site/">
+    <img src="https://img.shields.io/badge/Website-laserdesk-ffffff?style=for-the-badge&logo=googlechrome&logoColor=black&labelColor=1b1c20" alt="Laser Desk website">
+  </a>
 </p>
 
 <p align="center">
   Free &nbsp;·&nbsp; Windows 10 and 11 &nbsp;·&nbsp; Nothing to install
 </p>
+
+> **Website:** [rickyymendezz.github.io/laserdesk-site](https://rickyymendezz.github.io/laserdesk-site/)
 
 > **Beta:** Laser Desk 0.9 is the public beta. Version 1.0 is planned for February 2027.
 

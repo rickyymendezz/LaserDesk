@@ -10,7 +10,7 @@ Laser Desk runs next to BEYOND on your show laptop. Play it on the laptop screen
   </a>
   &nbsp;
   <a href="https://rickyymendezz.github.io/laserdesk-site/">
-    <img src="https://img.shields.io/badge/Website-laserdesk-ffffff?style=for-the-badge&logo=googlechrome&logoColor=black&labelColor=1b1c20" alt="Laser Desk website">
+    <img src="https://img.shields.io/badge/Website-LaserDesk-ffffff?style=for-the-badge&logo=googlechrome&logoColor=black&labelColor=1b1c20" alt="Laser Desk website">
   </a>
 </p>
 

@@ -17,6 +17,11 @@ WHAT'S NEW IN 0.9
     listens for OSC sent by BEYOND. 0 turns it off.
 
   Also in the desk:
+  - KEY BINDS page (where Executors used to be): every keyboard
+    shortcut in one place. Click a key on the on-screen keyboard, or
+    click a key box and press the key, to bind it. Each key can be
+    FLASH (on while held) or TOGGLE (press on, press again off).
+    Your executors are at the bottom of the same page.
   - LAYOUT tab: a stage view of your lasers. Drag them into place,
     tap one to set its name and BEYOND zone (it flashes white), and
     add lasers to rows. 'Number left -> right' renumbers them in

@@ -418,55 +418,6 @@
   .menc.off .v { color: var(--dim); }
   .menc .bb { display: flex; gap: 4px; }
   .menc .bb button { width: 30px; height: 24px; border-radius: 4px; background: #111215; border: 1px solid #3a3d43; }
-  /* ================= PHASER EDITOR (1.1 look) ================= */
-  .pxw { padding: 0; display: flex; flex-direction: column; min-height: calc(100% - 4px); }
-  .pxtabs { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 4px; padding: 6px; border-bottom: 1px solid #1c1e22; }
-  .pxtabs button { height: calc(34px * var(--u)); border-radius: 4px; background: #121317; border: 1px solid #26292e; color: var(--muted); letter-spacing: .1em; font-size: 13px; }
-  .pxtabs button.on { background: linear-gradient(#2d8a4e, #1d6237); border-color: #4fd07f; color: #fff; }
-  .pxtabs button.cl { padding: 0 16px; font-size: 11px; letter-spacing: .12em; }
-  .pxtabs button.cl.on { background: var(--chrome); color: #000; border-color: #fff; }
-  .pxpane { display: none; padding: 10px 12px; flex: 1; }
-  .pxpane.on { display: block; }
-  .pxrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-  .pxrow .sp { flex: 1; }
-  .pxlab { font-size: 11px; letter-spacing: .16em; color: #d9dce1; padding: 0 4px 0 0; min-width: 84px; }
-  .pxlab.sm { min-width: 0; margin-left: 10px; color: var(--muted); }
-  .pxnote { margin-top: 12px; line-height: 1.45; max-width: 760px; }
-  .pxcols { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(74px * var(--u)), 1fr)); gap: 5px; }
-  .pxcol { position: relative; height: calc(40px * var(--u)); border-radius: 5px; border: 2px solid #0000; color: #000; font-size: 13px; letter-spacing: .02em; text-shadow: 0 0 6px #fff6; }
-  .pxcol.on { border-color: #fff; box-shadow: 0 0 0 1px #000 inset, 0 0 12px #fff8; }
-  .pxcol .o { position: absolute; left: 4px; top: 3px; min-width: 17px; height: 17px; line-height: 17px; border-radius: 9px; background: #000; color: #fff; font-size: 11px; text-shadow: none; }
-  .pxcol.dark { color: #fff; text-shadow: none; }
-  .pxdir button { min-width: 50px; }
-  canvas.pxstage { width: 100%; height: calc(100px * var(--u)); display: block; border-radius: 6px; margin: 6px 0 2px; border: 1px solid #1d1f24;
-    background: radial-gradient(800px 140px at 50% 120%, #101217, #020203); }
-  .pxspd { display: inline-flex; gap: 4px; align-items: center; }
-  .pxspd button { height: 30px; min-width: 38px; padding: 0 8px; border-radius: 4px; background: #111215; border: 1px solid #3a3d43; }
-  .pxspd .v { height: 30px; line-height: 28px; min-width: 104px; padding: 0 10px; text-align: center; border-radius: 4px; background: #24262b; border: 1px solid #3a3d43; color: #fff; }
-  .pxcat button.on { background: linear-gradient(#2d8a4e, #1d6237); border-color: #4fd07f; color: #fff; }
-  .pxgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(190px * var(--u)), 1fr)); gap: 8px; margin-top: 6px; }
-  .pxt { padding: 0; border-radius: 6px; background: #08090a; border: 1px solid #3a3d43; overflow: hidden; text-align: left; }
-  .pxt .nm { display: flex; align-items: center; height: 24px; padding: 0 8px; background: #1a1b1f; font-size: 12px; letter-spacing: .03em; color: #e7e9ee; }
-  .pxt .nm small { margin-left: auto; color: var(--dim); font-size: 10px; letter-spacing: .1em; }
-  .pxt canvas { width: 100%; height: calc(54px * var(--u)); display: block; }
-  .pxt:hover { border-color: #8d929b; }
-  .pxt.on { border-color: #4fd07f; box-shadow: 0 0 0 1px #4fd07f; }
-  .pxt.on .nm { background: linear-gradient(#2d8a4e, #1d6237); color: #fff; }
-  .pxfoot { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid #1c1e22; position: sticky; bottom: -12px; background: #050506ee; border-radius: 0 0 6px 6px; }
-  .pxfoot .sp { flex: 1; }
-  .pxfoot #pxNext { min-width: 120px; }
-  .pxfoot #pxBack { min-width: 90px; }
-  .pxfin { max-width: 900px; }
-  .pxsum { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 12px; border-radius: 6px; background: #08090a; border: 1px solid #2e3137; }
-  .pxsum .sw { width: 160px; height: 34px; border-radius: 4px; }
-  .pxsum b { font-size: 18px; }
-  input.pxname { height: 32px; width: 260px; border-radius: 4px; background: #000; border: 1px solid #3a3d43; color: #fff; padding: 0 10px; font: inherit; -webkit-user-select: text; user-select: text; }
-  .pxsaved { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
-  .pxsaved .it { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px 0 10px; border-radius: 5px; background: #08090a; border: 1px solid #2e3137; cursor: pointer; }
-  .pxsaved .it .sw { width: 34px; height: 14px; border-radius: 3px; flex: none; }
-  .pxsaved .it span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .pxsaved .it button { width: 26px; height: 26px; border-radius: 4px; background: #111215; border: 1px solid #3a3d43; }
-  @media (max-width: 900px) { .pxtabs { grid-template-columns: repeat(3, 1fr); } .pxtabs .cl { grid-column: 1 / -1; } .pxlab { min-width: 0; } }
   .wbgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .wbgrid button { height: 58px; border-radius: 6px; background: #08090a; border: 1px solid #2e3137; color: #fff; }
   .wbgrid button small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 3px; }
@@ -681,103 +632,45 @@
 
       <!-- ================= PHASER EDITOR ================= -->
       <section class="view" id="vPhaser"><div class="bgimg"></div>
-        <div class="pxw cbox">
-          <div class="pxtabs" id="pxTabs">
-            <button data-s="1">1 &nbsp;Lasers</button><button data-s="2" class="on">2 &nbsp;Effect</button><button data-s="3">3 &nbsp;Finish</button>
-            <button data-s="4" class="cl" title="The older editor: forms, phase offsets, wings and blocks, dimmer shapes">Classic editor</button>
-          </div>
-
-          <!-- step 1: which lasers -->
-          <div class="pxpane" data-s="1">
-            <div class="pxrow"><span class="pxlab">SELECTION</span><span class="hint">tap the lasers the effect runs on · Tap order direction follows the order you tap them</span><span class="sp"></span>
-              <button class="btn sm" id="selAll">All</button><button class="btn sm" id="selNone">None</button></div>
+        <div class="cards" style="grid-template-columns: 1.2fr 1fr">
+          <div class="card cbox">
+            <h3>SELECTION <span class="hint">tap lasers in the order the phaser should travel</span><span class="sp"></span>
+              <button class="btn sm" id="selAll">All</button><button class="btn sm" id="selNone">None</button></h3>
             <div class="fixrow" id="fixRow"></div>
             <div class="mini" style="margin-top:10px" id="grpRow"></div>
-            <div class="pxnote hint">Effects use where each laser hangs on the Layout page, so Down, Up, Radial and Rotate effects follow your real rig. Nothing selected = all lasers.</div>
           </div>
-
-          <!-- step 2: the effect -->
-          <div class="pxpane on" data-s="2">
-            <div class="pxrow">
-              <span class="pxlab">COLORS</span><span class="hint" id="pxColHint">tap 2 to 6 colors, in order</span><span class="sp"></span>
-              <button class="btn sm" id="pxClear">Clear colors</button>
-              <span class="pxlab sm">BLEND</span><div class="seg" id="pxTrans"><button data-v="fade">Fade</button><button data-v="snap">Snap</button></div>
-              <span class="pxlab sm">DIMMER</span><div class="seg" id="pxDim"><button data-v="fx" title="Effects that light only part of the rig dim the rest">Effect</button><button data-v="full" title="Every laser stays at 100 %, only the colors move">100 % On</button></div>
-            </div>
-            <div class="pxcols" id="pxCols"></div>
-            <div class="pxrow">
-              <span class="pxlab">DIRECTION</span><div class="seg" id="pxDir"></div>
-              <span class="pxlab sm">SIZE</span><div class="seg" id="pxSize"></div>
-              <span class="pxlab sm">WINGS</span><div class="seg" id="pxWings"></div>
-            </div>
-            <canvas class="pxstage" id="pxStage" width="1600" height="200"></canvas>
-            <div class="pxrow">
-              <span class="pxlab">SPEED</span>
-              <div class="pxspd"><button id="pxHalf" title="Half as fast">/2</button><button id="pxBpmDn" title="BPM − 1">−</button><div class="v" id="pxBpm">120 BPM</div><button id="pxBpmUp" title="BPM + 1">+</button><button id="pxDbl" title="Twice as fast">x2</button><button id="pxTap" title="Tap the beat">TAP</button></div>
-              <span class="hint" id="pxCyc"></span>
-              <span class="sp"></span>
-              <div class="seg pxcat" id="pxCat"></div>
-            </div>
-            <div class="pxgrid" id="pxGrid"></div>
+          <div class="card cbox">
+            <h3>WINGS &amp; BLOCKS <span class="sp"></span><button class="btn sm" id="matReset">Reset</button></h3>
+            <div class="wbgrid" id="wbGrid"></div>
           </div>
-
-          <!-- step 3: finish -->
-          <div class="pxpane" data-s="3">
-            <div class="pxfin">
-              <div class="pxsum" id="pxSum"></div>
-              <div class="frm" style="margin-top:14px">
-                <label>Name</label><input class="pxname" id="pxName" maxlength="24" placeholder="My effect">
-                <label></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="pxSave">Save to the Live page</button><button class="btn" id="pxStop2">Stop the effect</button></div>
-              </div>
-              <div class="pxnote hint">Saved effects appear on the Live page's CLASSIC color FX row and play on any row there, using that row's lasers and the Live speed. To keep a look with other settings, store it to an executor from the Live page.</div>
-              <div class="pxrow" style="margin-top:18px"><span class="pxlab">YOUR SAVED EFFECTS</span><span class="hint">tap to load · × to delete</span></div>
-              <div class="pxsaved" id="pxSaved"></div>
+          <div class="card cbox">
+            <h3>PHASER <span class="sp"></span><div class="seg" id="attrTabs"><button data-a="color" class="on">COLOR</button><button data-a="dimmer">DIMMER</button></div></h3>
+            <div class="frm" id="colorEdit">
+              <label>Mode</label><div class="seg" id="colorMode"><button data-m="steps" class="on">Steps</button><button data-m="rainbow">Rainbow</button></div>
+              <label class="stepsOnly">Steps</label><div class="steps stepsOnly" id="steps"></div>
+              <label class="stepsOnly">Add step</label><div class="mini stepsOnly" id="addStep"></div>
+              <label class="stepsOnly">Transition</label><div class="seg stepsOnly" id="trans"><button data-t="fade" class="on">Fade</button><button data-t="snap">Snap</button></div>
             </div>
-          </div>
-
-          <!-- classic editor (the 0.9 phaser page) -->
-          <div class="pxpane" data-s="4">
-            <div class="cards" style="grid-template-columns: 1.2fr 1fr">
-              <div class="card cbox">
-                <h3>WINGS &amp; BLOCKS <span class="sp"></span><button class="btn sm" id="matReset">Reset</button></h3>
-                <div class="wbgrid" id="wbGrid"></div>
-              </div>
-              <div class="card cbox">
-                <h3>PHASER <span class="sp"></span><div class="seg" id="attrTabs"><button data-a="color" class="on">COLOR</button><button data-a="dimmer">DIMMER</button></div></h3>
-                <div class="frm" id="colorEdit">
-                  <label>Mode</label><div class="seg" id="colorMode"><button data-m="steps" class="on">Steps</button><button data-m="rainbow">Rainbow</button></div>
-                  <label class="stepsOnly">Steps</label><div class="steps stepsOnly" id="steps"></div>
-                  <label class="stepsOnly">Add step</label><div class="mini stepsOnly" id="addStep"></div>
-                  <label class="stepsOnly">Transition</label><div class="seg stepsOnly" id="trans"><button data-t="fade" class="on">Fade</button><button data-t="snap">Snap</button></div>
-                </div>
-                <div class="frm" id="dimEdit" style="display:none">
-                  <label>Form</label><div class="seg" id="forms"><button data-f="sine" class="on">Sine</button><button data-f="pulse">Pulse</button><button data-f="ramp">Ramp ↑</button><button data-f="rampdn">Ramp ↓</button><button data-f="tri">Swing</button></div>
-                  <label>Width</label><div class="enc" data-k="width"><button>−</button><div class="v"></div><button>+</button></div>
-                  <label>Low</label><div class="enc" data-k="low"><button>−</button><div class="v"></div><button>+</button></div>
-                  <label>High</label><div class="enc" data-k="high"><button>−</button><div class="v"></div><button>+</button></div>
-                </div>
-                <div class="frm" style="margin-top:9px">
-                  <label>Speed</label><div class="seg" id="beats"></div>
-                  <label>Phase</label><div style="display:flex;gap:8px;align-items:center"><div class="enc" data-k="phFrom"><button>−</button><div class="v"></div><button>+</button></div><span class="hint">to</span><div class="enc" data-k="phTo"><button>−</button><div class="v"></div><button>+</button></div></div>
-                </div>
-                <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" id="applyPh" style="flex:1">APPLY TO SELECTION</button><button class="btn" id="stopPh">Stop</button><button class="btn" id="savePh">Save as FX</button></div>
-              </div>
-              <div class="card cbox" style="grid-column: 1 / -1">
-                <h3>PREVIEW <span class="hint" id="pvFor"></span></h3>
-                <canvas class="wave" id="wave" width="900" height="340"></canvas>
-                <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap" id="matrow"></div>
-              </div>
-              <div class="card cbox" style="grid-column: 1 / -1">
-                <h3>PHASER POOL <span class="hint">tap = apply to selection · "Save as FX" adds your own phaser to the Live page</span></h3>
-                <div class="pool" id="phPool"></div>
-              </div>
+            <div class="frm" id="dimEdit" style="display:none">
+              <label>Form</label><div class="seg" id="forms"><button data-f="sine" class="on">Sine</button><button data-f="pulse">Pulse</button><button data-f="ramp">Ramp ↑</button><button data-f="rampdn">Ramp ↓</button><button data-f="tri">Swing</button></div>
+              <label>Width</label><div class="enc" data-k="width"><button>−</button><div class="v"></div><button>+</button></div>
+              <label>Low</label><div class="enc" data-k="low"><button>−</button><div class="v"></div><button>+</button></div>
+              <label>High</label><div class="enc" data-k="high"><button>−</button><div class="v"></div><button>+</button></div>
             </div>
+            <div class="frm" style="margin-top:9px">
+              <label>Speed</label><div class="seg" id="beats"></div>
+              <label>Phase</label><div style="display:flex;gap:8px;align-items:center"><div class="enc" data-k="phFrom"><button>−</button><div class="v"></div><button>+</button></div><span class="hint">to</span><div class="enc" data-k="phTo"><button>−</button><div class="v"></div><button>+</button></div></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" id="applyPh" style="flex:1">APPLY TO SELECTION</button><button class="btn" id="stopPh">Stop</button><button class="btn" id="savePh">Save as FX</button></div>
           </div>
-
-          <div class="pxfoot">
-            <button class="btn" id="pxBack">Back</button>
-            <span class="hint" id="pxInfo"></span><span class="sp"></span>
-            <button class="btn" id="pxStop">Stop</button><button class="btn pri" id="pxNext">Next</button>
+          <div class="card cbox">
+            <h3>PREVIEW <span class="hint" id="pvFor"></span></h3>
+            <canvas class="wave" id="wave" width="900" height="340"></canvas>
+            <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap" id="matrow"></div>
+          </div>
+          <div class="card cbox" style="grid-column: 1 / -1">
+            <h3>PHASER POOL <span class="hint">tap = apply to selection · "Save as FX" adds your own phaser to the Live page</span></h3>
+            <div class="pool" id="phPool"></div>
           </div>
         </div>
       </section>
@@ -1004,7 +897,6 @@ let linked = [];
 let selection = [];
 let mat = { blocks: 1, groups: 1, wings: 1 };
 let attrTab = 'color';
-var pxReady = false;   // the 1.1 phaser editor is built and drawing
 const activeEx = [];
 let storeArm = false, delArm = false, pauseOn = false, lasersOn = null, blackout = false;
 const strobe = { white: { hold: false, latch: false, t0: 0 }, dim: { hold: false, latch: false, t0: 0 } };
@@ -1099,7 +991,6 @@ function evalSlot(s, attr) {
     }
     return s.v;
   }
-  if (s.type === 'pat') return pxSlotEval(s, attr);
   if (attr === 'color') { const [v, dk] = colorAtK(s.p, cyc(s.p, s.phase)); curK = dk; return v; }
   return dimAt(s.p, cyc(s.p, s.phase), s.pos || 0, s.n || 1);
 }
@@ -1398,7 +1289,7 @@ function bindBump(elm, v) {
 /* ================= LIVE: COLOR FX GRID ================= */
 function fxDefs() {
   const pg = FX_PAGES.find(p => p.id === ui.fxPage) || FX_PAGES[0];
-  if (pg.id === 'classic') return [...FX, ...userPh.map((p, i) => p.kind === 'pat' ? { id: 'u' + i, name: p.name, kind: 'pat', p, sw: pxSwatch(p.cols) } : { id: 'u' + i, name: p.name, kind: 'ph', dim: p.attr === 'dimmer', p })].slice(0, 12);
+  if (pg.id === 'classic') return [...FX, ...userPh.map((p, i) => ({ id: 'u' + i, name: p.name, kind: 'ph', dim: p.attr === 'dimmer', p }))].slice(0, 12);
   if (pg.fx === 'dim') return DIM_FX;
   return pg.fx.map(([name, steps, special]) => {
     const id = pg.id + ':' + name, grad = steps.map(v => css(v)), sw = `linear-gradient(90deg,${grad.map((c, i) => `${c} ${i / grad.length * 100}% ${(i + 1) / grad.length * 100}%`).join(',')})`;
@@ -1437,11 +1328,9 @@ function renderFxGrid() {
 }
 function runFx(key, d, toggleOff) {
   const fxs = rowFx(key).slice().sort((a, b) => a - b), attr = d.dim ? 'dimmer' : 'color';
-  if (toggleOff) { fxs.forEach(fi => { prog[fi][attr] = null; if (d.kind === 'pat') prog[fi].dimmer = null; }); renderLive(); return; }
+  if (toggleOff) { fxs.forEach(fi => prog[fi][attr] = null); renderLive(); return; }
   const m = SPREAD_M[ui.spread];
-  if (d.kind === 'pat') {
-    applyPat(fxs, { ...JSON.parse(JSON.stringify(d.p)), beats: ui.speed, fxId: d.id });
-  } else if (d.kind === 'split') {
+  if (d.kind === 'split') {
     fxs.forEach((fi, pos) => {
       const [i] = mIndex(pos, fxs.length, { blocks: m.blocks, groups: d.colors.length, wings: m.wings });
       prog[fi].color = { type: 'static', v: d.colors[i % d.colors.length], from: base[fi].color, t0: performance.now(), dur: ui.fade * 1000, fxId: d.id };
@@ -1455,11 +1344,10 @@ function runFx(key, d, toggleOff) {
   renderLive();
 }
 function stopFx(key) {
-  rowFx(key).forEach(fi => ['color', 'dimmer'].forEach(a => { const s = prog[fi][a]; if (s && (s.type === 'phaser' || s.type === 'pat' || s.fxId)) prog[fi][a] = null; }));
+  rowFx(key).forEach(fi => ['color', 'dimmer'].forEach(a => { const s = prog[fi][a]; if (s && (s.type === 'phaser' || s.fxId)) prog[fi][a] = null; }));
   renderLive();
 }
 function reapplyFx() {
-  fixtures.forEach((_, fi) => ['color', 'dimmer'].forEach(a => { const s = prog[fi][a]; if (s && s.type === 'pat' && s.p.fxId) s.p.beats = ui.speed; }));
   const groups = {};
   fixtures.forEach((_, fi) => ['color', 'dimmer'].forEach(a => { const s = prog[fi][a]; if (s && s.type === 'phaser' && s.p.fxId) { const k = s.p.fxId + a; (groups[k] = groups[k] || { a, fxs: [] }).fxs.push(fi); } }));
   Object.values(groups).forEach(gr => {
@@ -1634,7 +1522,7 @@ function renderChips() {
   document.getElementById('hueKnob').style.left = ((hueRot + 180) / 360 * 100) + '%';
   if (blackout && masterBrt > 0) blackout = false;
   document.getElementById('blackoutBtn').classList.toggle('on', blackout);
-  const n = fixtures.reduce((a, _, fi) => a + ['color', 'dimmer'].filter(k => prog[fi][k] && (prog[fi][k].type === 'phaser' || (prog[fi][k].type === 'pat' && k === 'color') || (prog[fi][k].type !== 'pat' && prog[fi][k].fxId))).length, 0);
+  const n = fixtures.reduce((a, _, fi) => a + ['color', 'dimmer'].filter(k => prog[fi][k] && (prog[fi][k].type === 'phaser' || prog[fi][k].fxId)).length, 0);
   setChip('chFx', n ? 'ok' : '', 'FX ' + n);
 }
 /* horizontal faders: drag left/right (relative, scaled by the FADERS sensitivity setting) */
@@ -1674,7 +1562,6 @@ function show(id, scroll) {
   if (scroll) { const t = document.getElementById(scroll); vw.scrollTop = Math.max(0, t.offsetTop - 8); } else vw.scrollTop = 0;
   if (id === 'vSetup') renderSetup();
   if (id === 'vLayout') renderLayout();
-  if (id === 'vPhaser' && pxReady) renderPx();
   if (id === 'vExec') renderBinds();
   if (id !== 'vLayout' && calTest) { calTest = null; calOpen = null; }
   if (id === 'vLive') { renderLive(); fitPane(); }
@@ -1690,7 +1577,7 @@ function renderFixRow() {
     d.append(el('b', '', f.name), el('span', 'z', 'zone ' + (f.zone + 1)), el('span', 'lamp'));
     const k = selection.indexOf(fi); if (k >= 0) d.append(el('span', 'o', '#' + (k + 1)));
     d.dataset.fi = fi;
-    d.onclick = () => { const k = selection.indexOf(fi); k >= 0 ? selection.splice(k, 1) : selection.push(fi); renderFixRow(); renderEditor(); if (pxReady) renderPx(); };
+    d.onclick = () => { const k = selection.indexOf(fi); k >= 0 ? selection.splice(k, 1) : selection.push(fi); renderFixRow(); renderEditor(); };
     r.append(d);
   });
   const g = document.getElementById('grpRow'); g.innerHTML = '';
@@ -1698,7 +1585,7 @@ function renderFixRow() {
   [['All', idx], ['Odd', idx.filter(i => i % 2 === 0)], ['Even', idx.filter(i => i % 2)], ['Left', idx.slice(0, Math.ceil(n / 2))], ['Right', idx.slice(Math.ceil(n / 2))],
    ['Outside', n > 1 ? [0, n - 1] : idx], ['Inside', n > 2 ? idx.slice(1, -1) : idx], ['R → L', idx.slice().reverse()],
    ...rows.map((r, i) => [r.name, rowFx(i)])].forEach(([nm, ids]) => {
-    const b = el('button', 'btn sm', nm); b.onclick = () => { selection = ids.slice(); renderFixRow(); renderEditor(); if (pxReady) renderPx(); }; g.append(b);
+    const b = el('button', 'btn sm', nm); b.onclick = () => { selection = ids.slice(); renderFixRow(); renderEditor(); }; g.append(b);
   });
 }
 function paintLive() {
@@ -1708,7 +1595,7 @@ function paintLive() {
     const k = Math.floor(cyc(ed.color, 0) * ed.color.steps.length) % ed.color.steps.length;
     document.querySelectorAll('#steps .step').forEach((s, i) => s.classList.toggle('live', i === k));
   }
-  if (document.getElementById('vPhaser').classList.contains('on') && pxReady) paintPx();
+  if (document.getElementById('vPhaser').classList.contains('on')) drawWave();
   if (document.getElementById('vLayout').classList.contains('on')) paintLayout();
   requestAnimationFrame(paintLive);
 }
@@ -1734,8 +1621,8 @@ function setMat(ch, phase, label) {
   renderWB(); renderEditor(); if (label) toast(label);
 }
 document.getElementById('matReset').onclick = () => setMat({ blocks: 1, groups: 1, wings: 1 }, null, 'Linear');
-document.getElementById('selAll').onclick = () => { selection = allFx(); renderFixRow(); renderEditor(); if (pxReady) renderPx(); };
-document.getElementById('selNone').onclick = () => { selection = []; renderFixRow(); renderEditor(); if (pxReady) renderPx(); };
+document.getElementById('selAll').onclick = () => { selection = allFx(); renderFixRow(); renderEditor(); };
+document.getElementById('selNone').onclick = () => { selection = []; renderFixRow(); renderEditor(); };
 function setTab(a) {
   attrTab = a;
   document.querySelectorAll('#attrTabs button').forEach(b => b.classList.toggle('on', b.dataset.a === a));
@@ -1788,7 +1675,7 @@ document.getElementById('savePh').onclick = () => {
 };
 function renderPool() {
   const box = document.getElementById('phPool'); box.innerHTML = '';
-  [...PRESETS, ...userPh.filter(p => p.kind !== 'pat')].forEach((p, i) => {
+  [...PRESETS, ...userPh].forEach((p, i) => {
     const t = el('div', 'pt'), ic = el('div', 'ic');
     if (p.attr === 'color') ic.innerHTML = (p.mode === 'rainbow' ? [0, 60, 120, 180, 240, 300].map(h => `hsl(${h},100%,50%)`) : p.steps.map(v => css(v))).map(c => `<div style="flex:1;height:100%;background:${c}"></div>`).join('');
     else { const pts = []; for (let x = 0; x <= 40; x++) pts.push(`${x * 2.5},${24 - shape(p.form, x / 40, p.width) * 22}`); ic.innerHTML = `<svg viewBox="0 0 100 26" width="100%" height="26" preserveAspectRatio="none"><polyline points="${pts.join(' ')}" fill="none" stroke="#e6e8ec" stroke-width="2"/></svg>`; }
@@ -1812,267 +1699,6 @@ function drawWave() {
   });
   const x = frac(beatsNow() / p.beats) * W; g.strokeStyle = '#ffffffaa'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
 }
-
-/* ================= PHASER EDITOR · effect library (1.1) =================
-   An effect is a pattern played across the selected lasers using where they hang on the Layout page.
-   Slot { type: 'pat', p, g }: p = { pat, cols, trans, dim, dir, size, wings, beats, name, fxId }, g = this laser's place
-   in the effect (u along the direction, r from the center, a around the center, ri its rank, n how many). */
-const PX_DIRS = [['tap', 'Tap order', null], ['R', 'Right', [1, 0]], ['DR', 'Down R', [1, 1]], ['D', 'Down', [0, 1]], ['DL', 'Down L', [-1, 1]],
-  ['L', 'Left', [-1, 0]], ['UL', 'Up L', [-1, -1]], ['U', 'Up', [0, -1]], ['UR', 'Up R', [1, -1]]];
-const PX_CATS = [['all', 'All'], ['sweep', 'Sweeps'], ['radial', 'Radial'], ['rotate', 'Rotate'], ['chase', 'Chase'], ['pulse', 'Pulse'], ['random', 'Random'], ['rainbow', 'Rainbow']];
-const PX_SPEEDS = [0.25, 0.5, 1, 2, 4, 8, 16, 32];
-const cdist = (a, b) => Math.abs(frac(a - b + .5) - .5);          // distance between two points on a loop of length 1
-const tri01 = c => c < .5 ? c * 2 : 2 - c * 2;
-const lineW = g => Math.max(.06, .5 / Math.max(1, g.n));        // half-width of a line: about one laser
-const hashN = (a, b) => hash01(Math.imul(a | 0, 7919) + Math.imul(b | 0, 104729) + 17);
-/* Each effect returns one of:  { f } 0-1 how much of the 2nd color (dark: true = unlit parts go dark)
-   { k } 0-1 position through the color list · { ci } color number · { hue } 0-1 rainbow.  Optional d = 0-1 brightness. */
-const PX = [
-  { id: 'sweep', n: 'Color Sweep', cat: 'sweep', fn: (g, t, c) => ({ k: frac(c - g.u) }) },
-  { id: 'bars', n: 'Color Bars', cat: 'sweep', fn: (g, t, c) => ({ k: frac(c - g.u), snap: true }) },
-  { id: 'scan', n: 'Scan Line', cat: 'sweep', fn: (g, t, c) => ({ f: cdist(g.u, c) < lineW(g) ? 1 : 0 }) },
-  { id: 'spot', n: 'Spot Line', cat: 'sweep', fn: (g, t, c) => ({ f: cdist(g.u, c) < lineW(g) ? 1 : 0, dark: true }) },
-  { id: 'double', n: 'Double Line', cat: 'sweep', fn: (g, t, c) => ({ f: Math.min(cdist(g.u, c), cdist(g.u, c + .5)) < lineW(g) * .8 ? 1 : 0 }) },
-  { id: 'comet', n: 'Comet', cat: 'sweep', fn: (g, t, c) => { const x = frac(c - g.u); return { f: Math.max(0, 1 - x * 2.4), dark: true }; } },
-  { id: 'wipe', n: 'Wipe', cat: 'sweep', fn: (g, t, c) => ({ ci: Math.floor(t) + (g.u * (g.n > 1 ? g.n / (g.n - 1) : 1) < c ? 1 : 0) }) },
-  { id: 'bounce', n: 'Bounce', cat: 'sweep', fn: (g, t, c) => ({ f: Math.abs(g.u * (g.n > 1 ? g.n / (g.n - 1) : 1) - tri01(c)) < lineW(g) * 1.6 ? 1 : 0, dark: true }) },
-  { id: 'fill', n: 'Fill & Empty', cat: 'sweep', fn: (g, t, c) => ({ f: g.u * (g.n > 1 ? g.n / (g.n - 1) : 1) < tri01(c) ? 1 : 0 }) },
-
-  { id: 'mout', n: 'Mirror Out', cat: 'radial', fn: (g, t, c) => ({ f: cdist(g.r, c) < lineW(g) * 1.6 ? 1 : 0 }) },
-  { id: 'min', n: 'Mirror In', cat: 'radial', fn: (g, t, c) => ({ f: cdist(g.r, 1 - c) < lineW(g) * 1.6 ? 1 : 0 }) },
-  { id: 'ripple', n: 'Ripple', cat: 'radial', fn: (g, t, c) => ({ k: frac(c - g.r) }) },
-  { id: 'rings', n: 'Rings', cat: 'radial', fn: (g, t, c) => ({ k: frac(c - g.r), snap: true }) },
-  { id: 'pulseout', n: 'Pulse Out', cat: 'radial', fn: (g, t, c) => ({ f: Math.max(0, 1 - frac(c - g.r) * 3), dark: true }) },
-  { id: 'shock', n: 'Shockwave', cat: 'radial', fn: (g, t, c) => ({ f: Math.max(0, 1 - frac(c - g.r) * 2.2) }) },
-  { id: 'implode', n: 'Implode', cat: 'radial', fn: (g, t, c) => ({ f: Math.max(0, 1 - frac(c + g.r) * 3), dark: true }) },
-
-  { id: 'radar', n: 'Radar', cat: 'rotate', fn: (g, t, c) => ({ f: cdist(g.a, c) < lineW(g) ? 1 : 0 }) },
-  { id: 'radarfade', n: 'Radar Fade', cat: 'rotate', fn: (g, t, c) => ({ f: Math.max(0, 1 - frac(c - g.a) * 2.2), dark: true }) },
-  { id: 'spin', n: 'Color Spin', cat: 'rotate', fn: (g, t, c) => ({ k: frac(g.a - c) }) },
-  { id: 'pinwheel', n: 'Pinwheel', cat: 'rotate', fn: (g, t, c) => ({ k: frac(g.a * 2 - c), snap: true }) },
-
-  { id: 'alt', n: 'Alternate', cat: 'chase', fn: (g, t) => ({ ci: g.ri + Math.floor(t * 2) }) },
-  { id: 'pairs', n: 'Pairs', cat: 'chase', fn: (g, t) => ({ ci: Math.floor(g.ri / 2) + Math.floor(t * 2) }) },
-  { id: 'chase', n: 'Chase', cat: 'chase', fn: (g, t, c) => ({ f: Math.floor(c * g.n) === g.ri ? 1 : 0, dark: true }) },
-  { id: 'build', n: 'Build Up', cat: 'chase', fn: (g, t, c) => ({ f: g.ri < Math.floor(c * (g.n + 1)) ? 1 : 0 }) },
-  { id: 'oddeven', n: 'Odd / Even', cat: 'chase', fn: (g, t) => ({ f: (g.ri + Math.floor(t * 2)) % 2 ? 1 : 0, dark: true }) },
-
-  { id: 'breathe', n: 'Breathe', cat: 'pulse', fn: (g, t, c) => ({ ci: Math.floor(t), d: (.5 - .5 * Math.cos(2 * Math.PI * c)) ** 1.6 }) },
-  { id: 'wave', n: 'Dim Wave', cat: 'pulse', fn: (g, t, c) => ({ k: frac(t / 4), d: (.5 - .5 * Math.cos(2 * Math.PI * frac(c - g.u))) ** 1.6 }) },
-  { id: 'pulse', n: 'Pulse', cat: 'pulse', fn: (g, t, c) => ({ ci: Math.floor(t), d: c < .25 ? 1 : 0 }) },
-  { id: 'heart', n: 'Heartbeat', cat: 'pulse', fn: (g, t, c) => ({ ci: Math.floor(t), d: c < .1 || (c > .2 && c < .3) ? 1 : .08 }) },
-
-  { id: 'sparkle', n: 'Sparkle', cat: 'random', fn: (g, t) => ({ f: hashN(Math.floor(t * 4), g.i) < .25 ? 1 : 0 }) },
-  { id: 'rsnap', n: 'Random Colors', cat: 'random', fn: (g, t) => ({ ci: Math.floor(hashN(Math.floor(t * 2), g.i) * 64) }) },
-  { id: 'rfade', n: 'Random Fade', cat: 'random', fn: (g, t, c) => ({ k: frac(c + hashN(g.i, 3)) }) },
-  { id: 'twinkle', n: 'Twinkle', cat: 'random', fn: (g, t) => ({ ci: 0, d: hashN(Math.floor(performance.now() / 90), g.i) < .35 ? .12 : 1 }) },
-
-  { id: 'rbsweep', n: 'Rainbow Sweep', cat: 'rainbow', fn: (g, t, c) => ({ hue: frac(c - g.u) }) },
-  { id: 'rball', n: 'Rainbow All', cat: 'rainbow', fn: (g, t, c) => ({ hue: c }) },
-  { id: 'rbradial', n: 'Rainbow Ripple', cat: 'rainbow', fn: (g, t, c) => ({ hue: frac(c - g.r) }) },
-  { id: 'rbspin', n: 'Rainbow Spin', cat: 'rainbow', fn: (g, t, c) => ({ hue: frac(g.a - c) }) },
-];
-const PX_BY = Object.fromEntries(PX.map(x => [x.id, x]));
-
-/* Where each laser sits in the effect, from its Layout position (or tap order). */
-function pxGeom(ids, p) {
-  const n = ids.length; if (!n) return [];
-  ensurePos();
-  const xs = ids.map(i => fixtures[i].x), ys = ids.map(i => fixtures[i].y);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const sx = x1 - x0, sy = y1 - y0, span = Math.max(sx, sy, 1e-6);
-  const nx = i => sx < .02 ? .5 : (fixtures[i].x - x0) / sx, ny = i => sy < .02 ? .5 : (fixtures[i].y - y0) / sy;
-  const dir = (PX_DIRS.find(d => d[0] === p.dir) || PX_DIRS[1])[2];
-  let raw;
-  if (!dir) raw = ids.map((_, k) => n > 1 ? k / (n - 1) : 0);
-  else {
-    const pr = ids.map(i => ((fixtures[i].x - x0) * dir[0] + (fixtures[i].y - y0) * dir[1]) / span);
-    const lo = Math.min(...pr), hi = Math.max(...pr);
-    raw = pr.map(v => hi - lo < 1e-3 ? 0 : (v - lo) / (hi - lo));
-  }
-  const w = Math.max(1, p.wings || 1), per = Math.max(1, Math.ceil(n / w));
-  const fold = v => { if (w < 2) return v; const x = Math.min(v, .9999) * w, s = Math.floor(x); let l = x - s; if (s % 2) l = 1 - l; return l; };
-  const sc = (p.size || 1) * (per > 1 ? (per - 1) / per : 1);
-  const cx = ids.map(i => nx(i) - .5), cy = ids.map(i => ny(i) - .5);
-  const rd = ids.map((_, k) => Math.hypot(cx[k] * (sx / span || 0), cy[k] * (sy / span || 0)));
-  const rmax = Math.max(...rd) || 1;
-  const flat = sx < .02 || sy < .02;               // all on one line: turn rotate effects into a sweep along that line
-  const order = raw.map((v, k) => [v, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const rank = []; order.forEach(([, k], j) => rank[k] = j);
-  return ids.map((fi, k) => ({
-    u: fold(raw[k]) * sc,
-    r: Math.min(1, rd[k] / rmax) * (p.size || 1) * .9,
-    a: flat ? raw[k] * (n > 1 ? (n - 1) / n : 1) : frac(Math.atan2(cy[k], cx[k]) / (2 * Math.PI) + .25),
-    ri: rank[k], i: k, n,
-  }));
-}
-/* The color and brightness one laser shows right now. Returns [colorValue, brightness 0-100, dip factor]. */
-function pxEval(p, g, t) {
-  const fx = PX_BY[p.pat] || PX[0], cols = p.cols && p.cols.length ? p.cols : [hueV(RED)], L = cols.length;
-  const c = frac(t), r = fx.fn(g, t, c);
-  let col, dim = r.d == null ? 1 : r.d, k = 1;
-  const pick = i => cols[((Math.floor(i) % L) + L) % L];
-  if (r.hue != null) col = hueV(r.hue * 360);
-  else if (r.k != null) {
-    if (L === 1) col = cols[0];
-    else {
-      const f = r.k * L, a = Math.floor(f), fr = f - a;
-      if (r.snap || p.trans === 'snap' || fr < .45) col = pick(a);
-      else { const bl = blend(pick(a), pick(a + 1), (fr - .45) / .55); col = bl[0]; k = bl[1]; }
-    }
-  } else if (r.ci != null) col = pick(r.ci);
-  else {
-    const f = Math.max(0, Math.min(1, r.f)), fg = L === 1 ? cols[0] : L > 2 ? cols[1 + (Math.floor(t) % (L - 1))] : cols[1];
-    const goDark = (r.dark || L === 1) && p.dim !== 'full';      // unlit parts go dark
-    if (goDark) { col = fg; dim *= f; }
-    else if (f >= 1) col = fg; else if (f <= 0) col = cols[0];
-    else if (p.trans === 'snap') col = f > .5 ? fg : cols[0];
-    else { const bl = blend(cols[0], fg, f); col = bl[0]; k = bl[1]; }
-  }
-  if (p.dim === 'full') { dim = 1; }
-  return [col, dim * 100, k];
-}
-const pxT = p => beatsNow() / Math.max(.125, p.beats || 4);
-function pxSlotEval(s, attr) {
-  const [col, dim, k] = pxEval(s.p, s.g, pxT(s.p));
-  if (attr === 'color') { curK = k; return col; }
-  return dim;
-}
-function applyPat(ids, p) {
-  const g = pxGeom(ids, p);
-  ids.forEach((fi, k) => { prog[fi].color = { type: 'pat', p, g: g[k] }; prog[fi].dimmer = { type: 'pat', p, g: g[k] }; });
-}
-const pxSwatch = cols => { const g = (cols && cols.length ? cols : [hueV(RED)]).map(v => css(v)); return g.length === 1 ? g[0] : `linear-gradient(90deg,${g.map((c, i) => `${c} ${i / g.length * 100}% ${(i + 1) / g.length * 100}%`).join(',')})`; };
-
-/* ---------------- editor state ---------------- */
-const px = Object.assign({ step: 2, pat: 'sweep', cols: [hueV(40), hueV(180)], trans: 'fade', dim: 'fx', dir: 'R', size: 1, wings: 1, beats: 4, cat: 'all' }, (ui.px || {}));
-ui.px = px;
-let pxOn = null;          // { ids, pat } while an effect from this page is running
-const pxIds = () => selection.length ? selection.slice() : allFx();
-const pxParams = (pat = px.pat) => ({ pat, cols: px.cols.slice(), trans: px.trans, dim: px.dim, dir: px.dir, size: px.size, wings: px.wings, beats: px.beats, name: (PX_BY[pat] || PX[0]).n });
-function pxRun(pat) {
-  const ids = pxIds(); if (!ids.length) return toast('Add lasers on the Setup page first');
-  if (pxOn) pxClearIds(pxOn.ids.filter(i => !ids.includes(i)));
-  px.pat = pat; applyPat(ids, pxParams(pat)); pxOn = { ids, pat };
-  persist(); renderChips(); renderPx();
-}
-function pxClearIds(ids) { ids.forEach(fi => ['color', 'dimmer'].forEach(a => { const s = prog[fi] && prog[fi][a]; if (s && s.type === 'pat' && !s.p.fxId) prog[fi][a] = null; })); }
-function pxStop() { if (pxOn) pxClearIds(pxOn.ids); else pxClearIds(allFx()); pxOn = null; renderChips(); renderPx(); toast('Effect stopped'); }
-function pxLive() { persist(); if (pxOn) applyPat(pxOn.ids, pxParams(pxOn.pat)); renderPx(); }
-function pxStep(s) { px.step = s; persist(); renderPx(); }
-
-function renderPx() {
-  document.querySelectorAll('#pxTabs button').forEach(b => b.classList.toggle('on', +b.dataset.s === px.step));
-  document.querySelectorAll('#vPhaser .pxpane').forEach(p => p.classList.toggle('on', +p.dataset.s === px.step));
-  // colors
-  const cb = document.getElementById('pxCols'); cb.innerHTML = '';
-  COLS.forEach(([nm, v]) => {
-    const k = px.cols.indexOf(v), b = el('button', 'pxcol' + (k >= 0 ? ' on' : '') + (['Blue', 'Deep', 'Indigo', 'Violet'].includes(nm) ? ' dark' : ''), nm);
-    b.style.background = css(v); if (k >= 0) b.prepend(el('span', 'o', k + 1));
-    b.onclick = () => { const i = px.cols.indexOf(v); if (i >= 0) px.cols.splice(i, 1); else if (px.cols.length >= 6) return toast('Up to 6 colors · tap one to take it out'); else px.cols.push(v); pxLive(); };
-    cb.append(b);
-  });
-  document.getElementById('pxColHint').textContent = px.cols.length ? px.cols.length + ' of 6 colors · tap again to take one out' : 'tap 2 to 6 colors, in order';
-  const seg = (id, items, cur, set) => { const s = document.getElementById(id); s.innerHTML = ''; items.forEach(([v, l]) => { const b = el('button', v === cur ? 'on' : '', l); b.onclick = () => { set(v); pxLive(); }; s.append(b); }); };
-  seg('pxTrans', [['fade', 'Fade'], ['snap', 'Snap']], px.trans, v => px.trans = v);
-  seg('pxDim', [['fx', 'Effect'], ['full', '100 % On']], px.dim, v => px.dim = v);
-  seg('pxDir', PX_DIRS.map(d => [d[0], d[1]]), px.dir, v => px.dir = v);
-  seg('pxSize', [[1, '1x'], [2, '2x'], [3, '3x'], [4, '4x']], px.size, v => px.size = v);
-  seg('pxWings', [[1, 'None'], [2, '2'], [3, '3'], [4, '4']], px.wings, v => px.wings = v);
-  seg('pxCat', PX_CATS, px.cat, v => px.cat = v);
-  document.getElementById('pxBpm').textContent = Math.round(bpm) + ' BPM';
-  document.getElementById('pxCyc').textContent = 'one cycle = ' + (px.beats < 1 ? (px.beats === .5 ? '½' : '¼') : px.beats) + (px.beats === 1 ? ' beat' : ' beats');
-  // tiles
-  const grid = document.getElementById('pxGrid'); grid.innerHTML = '';
-  PX.filter(x => px.cat === 'all' || x.cat === px.cat).forEach(x => {
-    const t = el('button', 'pxt' + (pxOn && pxOn.pat === x.id ? ' on' : '')); t.dataset.pat = x.id;
-    const nm = el('div', 'nm', x.n); nm.append(el('small', '', (PX_CATS.find(c => c[0] === x.cat) || [, ''])[1].toUpperCase())); t.append(nm);
-    const cv = document.createElement('canvas'); cv.width = 380; cv.height = 108; t.append(cv);
-    t.onclick = () => pxRun(x.id); grid.append(t);
-  });
-  // footer
-  const ids = pxIds(), cur = PX_BY[(pxOn && pxOn.pat) || px.pat];
-  document.getElementById('pxInfo').textContent = (selection.length ? ids.length + ' selected laser' + (ids.length === 1 ? '' : 's') : 'All ' + ids.length + ' lasers') + (pxOn ? ' · playing ' + cur.n : ' · tap an effect to play it');
-  document.getElementById('pxBack').style.visibility = px.step > 1 && px.step < 4 ? '' : 'hidden';
-  const nx = document.getElementById('pxNext'); nx.style.display = px.step < 3 ? '' : 'none'; nx.textContent = 'Next';
-  document.getElementById('vPhaser').querySelector('.pxfoot').style.display = px.step === 4 ? 'none' : '';
-  // finish
-  const sum = document.getElementById('pxSum'); sum.innerHTML = '';
-  const sw = el('div', 'sw'); sw.style.background = pxSwatch(px.cols);
-  const tx = el('div'); tx.append(el('b', '', cur.n), el('div', 'hint', [PX_DIRS.find(d => d[0] === px.dir)[1], px.size + 'x', px.wings > 1 ? px.wings + ' wings' : 'no wings', 'cycle ' + px.beats + ' beats', px.trans === 'snap' ? 'snap' : 'fade', px.dim === 'full' ? 'dimmer 100 %' : 'dimmer from the effect'].join(' · ')));
-  sum.append(sw, tx, el('span', 'hint', pxOn ? 'Playing on ' + pxOn.ids.length + ' laser' + (pxOn.ids.length === 1 ? '' : 's') : 'Not playing'));
-  const nmI = document.getElementById('pxName'); if (document.activeElement !== nmI) nmI.placeholder = cur.n;
-  const sv = document.getElementById('pxSaved'); sv.innerHTML = '';
-  const mine = userPh.map((p, i) => [p, i]).filter(([p]) => p.kind === 'pat');
-  if (!mine.length) sv.append(el('span', 'hint', 'Nothing saved yet.'));
-  mine.forEach(([p, i]) => {
-    const it = el('div', 'it'), s = el('div', 'sw'); s.style.background = pxSwatch(p.cols);
-    const del = el('button', '', '×'); del.title = 'Delete'; del.onclick = e => { e.stopPropagation(); userPh.splice(i, 1); persist(); renderPx(); renderPool(); renderFxGrid(); toast('Deleted "' + p.name + '"'); };
-    it.append(s, el('span', '', p.name), del);
-    it.onclick = () => { Object.assign(px, { pat: p.pat, cols: p.cols.slice(), trans: p.trans, dim: p.dim, dir: p.dir, size: p.size, wings: p.wings, beats: p.beats }); px.step = 2; pxRun(p.pat); toast('Loaded "' + p.name + '"'); };
-    sv.append(it);
-  });
-}
-/* live drawing: the stage strip and every tile's preview, from the beat clock */
-function pxFit(ids) {
-  ensurePos();
-  const xs = ids.map(i => fixtures[i].x), ys = ids.map(i => fixtures[i].y);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  return { x0, y0, sx: Math.max(x1 - x0, 1e-6), sy: Math.max(y1 - y0, 1e-6), flat: y1 - y0 < .03 };
-}
-function pxDrawRig(g2, W, H, ids, colorOf, selSet) {
-  const n = ids.length; if (!n) return;
-  const fit = pxFit(ids), pad = 14;
-  const bw = Math.max(6, Math.min(46, (W - pad * 2) / n * .62));
-  ids.forEach((fi, k) => {
-    const f = fixtures[fi], [col, dim] = colorOf(fi, k);
-    const x = n === 1 || fit.sx < .02 ? W / 2 : pad + bw / 2 + (f.x - fit.x0) / fit.sx * (W - pad * 2 - bw);
-    const a = Math.max(.07, dim / 100), c = css(col, 100);
-    g2.globalAlpha = a;
-    if (fit.flat) { g2.fillStyle = c; g2.shadowColor = c; g2.shadowBlur = 10; g2.fillRect(x - bw / 2, 6, bw, H - 12); }
-    else {
-      const y = pad + (f.y - fit.y0) / fit.sy * (H - pad * 2), rr = Math.max(4, Math.min(bw / 2, H / 5));
-      g2.fillStyle = c; g2.shadowColor = c; g2.shadowBlur = 10; g2.beginPath(); g2.arc(x, y, rr, 0, 7); g2.fill();
-    }
-    g2.shadowBlur = 0; g2.globalAlpha = 1;
-    if (selSet && selSet.has(fi)) { g2.strokeStyle = '#fff'; g2.lineWidth = 2; if (fit.flat) g2.strokeRect(x - bw / 2 - 3, 3, bw + 6, H - 6); else { g2.beginPath(); g2.arc(x, pad + (f.y - fit.y0) / fit.sy * (H - pad * 2), Math.max(4, Math.min(bw / 2, H / 5)) + 4, 0, 7); g2.stroke(); } }
-  });
-}
-function paintPx() {
-  if (px.step === 4) return drawWave();
-  if (px.step !== 2) return;
-  const st = document.getElementById('pxStage'), g2 = st.getContext('2d');
-  g2.clearRect(0, 0, st.width, st.height);
-  const all = allFx(), sel = new Set(selection);
-  pxDrawRig(g2, st.width, st.height, all, fi => out[fi] ? [out[fi].color, out[fi].dimmer] : [ORIGINAL, 0], sel.size ? sel : null);
-  g2.fillStyle = '#ffffff55'; g2.font = '600 18px Bahnschrift, Segoe UI'; g2.fillText('LIVE OUTPUT', 12, 24);
-  const ids = pxIds(), t = beatsNow() / Math.max(.125, px.beats);
-  const cache = paintPx.c || (paintPx.c = {}), key = ids.join(',') + '|' + px.dir + px.size + px.wings + '|' + fixtures.map(f => f.x + ':' + f.y).join(',');
-  document.querySelectorAll('#pxGrid .pxt').forEach(tile => {
-    const cv = tile.querySelector('canvas'), g = cv.getContext('2d'), p = pxParams(tile.dataset.pat);
-    const geo = cache[key + p.pat] || (cache[key + p.pat] = pxGeom(ids, p));
-    g.clearRect(0, 0, cv.width, cv.height);
-    pxDrawRig(g, cv.width, cv.height, ids, (fi, k) => pxEval(p, geo[k], t));
-  });
-  if (Object.keys(cache).length > 400) paintPx.c = null;
-}
-
-document.querySelectorAll('#pxTabs button').forEach(b => b.onclick = () => pxStep(+b.dataset.s));
-document.getElementById('pxBack').onclick = () => pxStep(Math.max(1, px.step - 1));
-document.getElementById('pxNext').onclick = () => pxStep(Math.min(3, px.step + 1));
-document.getElementById('pxStop').onclick = pxStop;
-document.getElementById('pxStop2').onclick = pxStop;
-document.getElementById('pxClear').onclick = () => { px.cols = []; pxLive(); };
-document.getElementById('pxHalf').onclick = () => { px.beats = Math.min(32, px.beats * 2); pxLive(); };
-document.getElementById('pxDbl').onclick = () => { px.beats = Math.max(.25, px.beats / 2); pxLive(); };
-document.getElementById('pxBpmDn').onclick = () => { setBpm(bpm - 1); osc('/beyond/general/SetBpm', bpm, 'f'); renderPx(); };
-document.getElementById('pxBpmUp').onclick = () => { setBpm(bpm + 1); osc('/beyond/general/SetBpm', bpm, 'f'); renderPx(); };
-document.getElementById('pxTap').onclick = () => { tap(); osc('/beyond/general/SetBpm', bpm, 'f'); renderPx(); };
-document.getElementById('pxSave').onclick = () => {
-  const nmI = document.getElementById('pxName'), name = (nmI.value.trim() || (PX_BY[px.pat] || PX[0]).n).slice(0, 24);
-  userPh.push({ kind: 'pat', attr: 'color', ...pxParams(px.pat), name }); nmI.value = '';
-  persist(); renderPx(); renderPool(); renderFxGrid(); toast('Saved "' + name + '" · it is on the Live page now');
-};
 
 /* ================= EXECUTORS ================= */
 function renderExecs() {
@@ -3050,7 +2676,7 @@ window.addEventListener('blur', () => {
 bindsReady = true;
 renderBinds();
 
-function renderAll() { renderHeads(); renderFxPages(); renderLive(); renderStrobe(); refreshChaseSet(); renderChase(); renderFixRow(); renderWB(); renderPool(); renderExecs(); setTab(attrTab); pxReady = true; renderPx(); fitPane(); }
+function renderAll() { renderHeads(); renderFxPages(); renderLive(); renderStrobe(); refreshChaseSet(); renderChase(); renderFixRow(); renderWB(); renderPool(); renderExecs(); setTab(attrTab); fitPane(); }
 strobeFx = strobeTargets();
 applySide(); applyBg(); setBpm(bpm); applyDisplay(); renderAll(); paintLive(); setTimeout(fitPane, 400); if (document.fonts) document.fonts.ready.then(fitPane); ping().then(() => bridgeCheck(true, true)); setInterval(ping, 5000); setInterval(renderChips, 1000);
 </script>

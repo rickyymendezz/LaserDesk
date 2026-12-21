@@ -475,6 +475,170 @@
   .bgpop input[type=range] { flex: 1; accent-color: #c9ccd2; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #0a0b0d; border: 1px solid #b9bdc4; color: #fff; padding: 9px 16px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; letter-spacing: .04em; }
   .toast.show { opacity: 1; }
+
+  /* ================= CONTROL PICKS =================
+     Ricky's control picks, adapted from Uiverse.io elements (MIT License).
+     Each block names its source. Full notices: THIRD-PARTY NOTICES.txt. */
+
+  /* 1 Color pads. Based on Uiverse.io by adamgiebl (hard-vampirebat-36), MIT. Pushable keys that glow in their laser color. */
+  .c { border: 0; border-radius: 10px; transform: translateY(-2px);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 48%, #000), color-mix(in srgb, var(--c) 30%, #000));
+    box-shadow: inset 3px 3px 6px color-mix(in srgb, var(--c) 18%, #000), inset -3px -3px 6px color-mix(in srgb, var(--c) 55%, #000),
+      0 3px 0 color-mix(in srgb, var(--c) 22%, #000), 0 5px 6px #00000080;
+    transition: transform 600ms cubic-bezier(.3,.7,.4,1), box-shadow .2s; }
+  .c:hover { box-shadow: inset 3px 3px 6px color-mix(in srgb, var(--c) 18%, #000), inset -3px -3px 6px color-mix(in srgb, var(--c) 65%, #000),
+      0 3px 0 color-mix(in srgb, var(--c) 22%, #000), 0 5px 6px #00000080, 0 0 12px color-mix(in srgb, var(--c) 40%, transparent); }
+  @media (hover: hover) { .c:hover { transform: translateY(-3px); transition: transform 250ms cubic-bezier(.3,.7,.4,1.5), box-shadow .2s; } }
+  .c:active { transform: translateY(1px); transition: transform 34ms; box-shadow: inset 3px 3px 6px color-mix(in srgb, var(--c) 18%, #000), 0 0 0 color-mix(in srgb, var(--c) 22%, #000); }
+  .c.act { background: var(--c);
+    box-shadow: inset 4px 4px 8px color-mix(in srgb, var(--c) 55%, #000), inset -4px -4px 8px color-mix(in srgb, var(--c) 45%, #fff),
+      0 3px 0 color-mix(in srgb, var(--c) 35%, #000), 0 0 0 2px #fff, 0 0 26px -2px var(--c); }
+  .c.white { background: linear-gradient(180deg, #5a5b60, #36373b); }
+  .c.white.act { background: #f4f4f6; box-shadow: inset 4px 4px 8px #b9b9be, inset -4px -4px 8px #fff, 0 3px 0 #77787d, 0 0 0 2px #fff, 0 0 24px #ffffffaa; }
+  .c.off { background: #0b0b0d; box-shadow: inset 2px 2px 5px #000, inset -2px -2px 5px #2a2b30, 0 3px 0 #3a3b40, 0 5px 6px #00000080; }
+  .c.off.act { background: #000; box-shadow: inset 2px 2px 6px #000, 0 3px 0 #555, 0 0 0 2px #fff, 0 0 12px #fff8; }
+  .c.orig { box-shadow: inset 2px 2px 5px #000, 0 3px 0 #3a3b40, 0 5px 6px #00000080; }
+  .c.orig.act { box-shadow: 0 3px 0 #3a3b40, 0 0 0 2px #fff, 0 0 12px #fff8; }
+  .c.bump.held { background: var(--c); transform: translateY(1px); box-shadow: 0 0 0 2px #fff, 0 0 26px var(--c); }
+
+  /* 2 Console buttons. Based on Uiverse.io by Afacanc38 (polite-chipmunk-64), MIT. Hardware keys that press in and stay lit when on. */
+  .act, .bumpbtn, .chase-fx button, .sbpm button, .release {
+    border: 0; background: rgba(42,42,46,var(--pa)); color: #e9e9ee; transition: 50ms ease-out;
+    box-shadow: 0 1px 0 0 rgba(255,255,255,.12) inset, 0 0 0 1px rgba(0,0,0,.8), 0 -1px 0 0 rgba(0,0,0,.7) inset, 0 2px 3px 1px rgba(0,0,0,.6); }
+  .act:hover, .bumpbtn:hover, .chase-fx button:hover, .sbpm button:hover, .release:hover { background: rgba(35,35,39,var(--pa)); border-color: transparent; }
+  .act:active, .act.on, .bumpbtn:active, .bumpbtn.held, .chase-fx button:active, .sbpm button:active, .release:active {
+    background: #121214; transform: none;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.8) inset, 0 1px 0 0 rgba(255,255,255,.06), 0 1px 3px 1px rgba(0,0,0,.6) inset; }
+  .act.on, .bumpbtn.held { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.8); }
+  .bumpbtn.held { filter: none; box-shadow: 0 0 0 1px #fff inset, 0 0 18px #ffffff88; }
+  .bumpbtn.white { background: var(--chrome); color: #000; }
+  .bumpbtn.black { background: #000; box-shadow: 0 0 0 1px #c9ccd2 inset, 0 2px 3px 1px rgba(0,0,0,.6); }
+  .chase-fx button.on { background: var(--chrome); color: #000; box-shadow: 0 0 0 1px #fff inset, 0 0 10px #ffffff44; }
+  .chase-fx button.cur { box-shadow: 0 0 0 2px #4f8dff, 0 0 14px #4f8dff; }
+  .bpmcell .mid { border-color: #00000099; }
+
+  /* 3 Round LATCH buttons. Based on Uiverse.io by Yaya12085 (lovely-firefox-94), MIT. Soft breathing glow while latched. */
+  .latch { flex: none; position: relative; isolation: isolate; width: calc(52px * var(--u)); height: calc(52px * var(--u)); align-self: center; margin: 0 4px;
+    border-radius: 50%; border: 3px solid #090909; background-image: linear-gradient(145deg, #171717, #444245);
+    box-shadow: inset 2px 2px 0 #7d7c7e, inset -2px -2px 0 #1c1c1c, 0 0 0 3px #3a3a3a, 6px 6px 12px #000; color: #a5a5a5;
+    font-size: calc(9.5px * var(--uf)); letter-spacing: .06em; transition: border-color .3s, color .3s; animation: none; }
+  .latch.on { background: linear-gradient(145deg, #171717, #444245); color: #fff; text-shadow: 0 0 12px #fff; border-color: rgba(255,255,255,.4);
+    box-shadow: inset -2px -2px 0 #5e5e5e, inset 2px 2px 0 #1c1c1c, 0 0 0 3px #3a3a3a, 0 0 18px #ffffff55; animation: ld-breathe 2.4s ease-in-out infinite; }
+  @keyframes ld-breathe { 50% { border-color: rgba(255,255,255,.12); box-shadow: inset -2px -2px 0 #5e5e5e, inset 2px 2px 0 #1c1c1c, 0 0 0 3px #3a3a3a, 0 0 8px #ffffff22; } }
+
+  /* 4 Master fader (BRT). Based on Uiverse.io by seyed-mohsen-mousavi (chatty-frog-63), MIT. Filled in white. */
+  .fader { border: 0; border-radius: 9px; background: #2a2a2e; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+  .fader .fill { background: #f2f2f4; opacity: 1; }
+  .fader:not(.hue) .knob { display: none; }
+  .fader:not(.hue) .lbl { color: #fff; mix-blend-mode: difference; text-shadow: none; }
+  .fader.hue { box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+  .fader.zero { box-shadow: inset 0 0 0 1px var(--red); }
+
+  /* 5 Speed sliders. Based on Uiverse.io by Galahhad (happy-dodo-17), MIT. A thin line that thickens under your finger. */
+  input[type=range] { -webkit-appearance: none; appearance: none; height: 6px; background: #3a3a40; overflow: hidden; border-radius: 999px; transition: height .1s; cursor: pointer; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 0; height: 0; box-shadow: -2000px 0 0 2000px #fff; }
+  input[type=range]::-moz-range-thumb { width: 0; height: 0; border: none; box-shadow: -2000px 0 0 2000px #fff; }
+  input[type=range]:hover, input[type=range]:active, input[type=range]:focus-visible { height: 12px; }
+
+  /* 6 Row link switches. Based on Uiverse.io by adamgiebl (new-dingo-22), MIT. Sunken squares that light up white. */
+  .lk:not(.all) svg { display: none; }
+  .lk:not(.all)::before { content: ""; width: calc(28px * var(--uf)); height: calc(28px * var(--uf)); border-radius: 9px; background: #ffffff1a; grid-area: 1 / 1;
+    box-shadow: rgba(0,0,0,.62) 0 0 5px inset, rgba(0,0,0,.21) 0 0 0 24px inset, rgba(224,224,224,.25) 0 1px 0; transition: background-color .3s, box-shadow .3s; }
+  .lk:not(.all)::after { content: ""; width: calc(18px * var(--uf)); height: calc(18px * var(--uf)); border-radius: 5px; background: #6a6a72; grid-area: 1 / 1;
+    box-shadow: rgba(0,0,0,.3) 0 6px 6px; transition: background-color .3s; }
+  .lk.on { filter: none; }
+  .lk.on::before { background: #e9e9ee; box-shadow: rgba(0,0,0,.4) 0 0 5px inset, 0 0 18px -4px #fff; }
+  .lk.on::after { background: #fff; }
+
+  /* 10 PANIC. From Uiverse.io by Baimyrzaev (foolish-mouse-95), MIT License, Copyright (c) Baimyrzaev.
+     Red corner marks; on hover, or the moment it's tapped, red runs round the edges and fills the button. */
+  .nb-button { position: relative; overflow: hidden; background: #000 !important; border: 0 !important; box-shadow: none !important; transition: 500ms; cursor: pointer; animation: none; }
+  .nb-button span { color: gray; position: relative; z-index: 1; transition: 500ms; transition-delay: 500ms; text-transform: uppercase; letter-spacing: .2em; font-weight: 700; }
+  .nb-button::before { content: ""; position: absolute; width: 0%; height: 0%; left: 50%; top: 50%; transition: 500ms; transition-delay: 500ms; background-color: red; box-shadow: 0 0 10px red, 0 0 30px red, 0 0 50px red; }
+  .nb-button i { position: absolute; transition: 500ms; background-color: red; box-shadow: 0 0 15px red, 0 0 30px red, 0 0 50px red; }
+  .nb-button .nb-top { width: 15px; height: 2px; top: 0; left: 0; }
+  .nb-button .nb-bottom { width: 15px; height: 2px; bottom: 0; right: 0; }
+  .nb-button .nb-left { width: 2px; height: 15px; top: 0; left: 0; }
+  .nb-button .nb-right { width: 2px; height: 15px; bottom: 0; right: 0; }
+  @media (hover: hover) {
+    .nb-button:hover span { color: #000; }
+    .nb-button:hover::before { width: 100%; height: 100%; top: 0; left: 0; }
+    .nb-button:hover .nb-top, .nb-button:hover .nb-bottom { width: 100%; }
+    .nb-button:hover .nb-left, .nb-button:hover .nb-right { height: 100%; }
+  }
+  .nb-button.hit span { color: #000; transition-delay: 0ms; }
+  .nb-button.hit::before { width: 100%; height: 100%; top: 0; left: 0; transition-delay: 0ms; transition-duration: 150ms; }
+  .nb-button.hit .nb-top, .nb-button.hit .nb-bottom { width: 100%; transition-duration: 150ms; }
+  .nb-button.hit .nb-left, .nb-button.hit .nb-right { height: 100%; transition-duration: 150ms; }
+  .nb-button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  /* 11 Metal switch (Pause, Snap to grid). Based on Uiverse.io by vinodjangid07 (lucky-mole-65), MIT. Chrome ball on a dark track. */
+  .mswitch { position: relative; flex: none; width: 38px; height: 19px; border-radius: 10px; background: #26262b; font-size: 0 !important; color: transparent !important;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08); transition-duration: .3s; }
+  .mswitch::after { content: ""; position: absolute; top: 0; left: 0; width: 19px; height: 19px; border-radius: 50%;
+    background: conic-gradient(#686868, #fff, #686868, #fff, #686868); box-shadow: 3px 1px 5px rgba(0,0,0,.5); transition-duration: .3s; }
+  .mswitch.on { background: #d9d9e0; box-shadow: inset 0 2px 5px rgba(0,0,0,.35), 0 0 14px -3px #fff; }
+  .mswitch.on::after { transform: translateX(100%); }
+  .act .mswitch { margin-left: auto; }
+  #lySnap { display: inline-flex; align-items: center; gap: 8px; }
+  #lySnap::before { content: ""; width: 30px; height: 15px; border-radius: 8px; flex: none;
+    background: radial-gradient(circle at 7.5px 50%, #f2f2f2 0 3px, #8a8a8a 5px, #686868 7px, transparent 7.5px), #26262b;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08); transition: background .3s; }
+  #lySnap.on::before { background: radial-gradient(circle at 22.5px 50%, #fff 0 3px, #9a9a9a 5px, #686868 7px, transparent 7.5px), #d9d9e0; box-shadow: inset 0 2px 4px rgba(0,0,0,.35), 0 0 12px -3px #fff; }
+
+  /* 12 Rate picker. Based on Uiverse.io by Yaya12085 (rude-mouse-79), MIT. The picked option turns white. */
+  .seg { gap: 2px; padding: 3px; border-radius: 8px; background: #18181c; box-shadow: 0 0 0 1px rgba(255,255,255,.08), inset 0 1px 3px rgba(0,0,0,.6); }
+  .seg button { border: 0; border-radius: 6px; background: transparent; color: #8d8d96; transition: all .15s ease-in-out; }
+  .seg button:hover { color: #e9e9ee; }
+  .seg button.on { background: #e9e9ee; color: #050506; box-shadow: 0 0 14px -4px #fff; }
+  .srate, .sopts { gap: 2px; padding: 3px; border-radius: 8px; background: #18181c; box-shadow: 0 0 0 1px rgba(255,255,255,.08), inset 0 1px 3px rgba(0,0,0,.6); }
+  .srate .hb, .sopts .hb { height: calc(42px * var(--u)); border-radius: 6px; background: transparent; color: #8d8d96; transition: all .15s ease-in-out; }
+  .srate .hb::before, .srate .hb::after, .sopts .hb::before, .sopts .hb::after { display: none; }
+  .srate .hb.on, .sopts .hb.on { background: #e9e9ee; color: #050506; box-shadow: 0 0 14px -4px #fff; }
+
+  /* 13 Beat meter next to TAP. Based on Uiverse.io by JkHuger (sweet-starfish-100), MIT. Bounces on the beat; tap it to tap tempo. */
+  .beatwave { display: flex; justify-content: center; align-items: center; height: 36px; margin: 6px 0 0; padding: 0; border: 2px solid rgba(255,255,255,.7); border-radius: 50px;
+    background: #000; box-shadow: 0 0 18px -6px #fff; cursor: pointer; transition: ease .2s; touch-action: manipulation; }
+  .beatwave li { list-style: none; height: 22px; width: 4px; margin: 0 5px; border-radius: 10px; background: #fff; transform: scaleY(.25); transform-origin: 50% 50%; transition: background .2s; }
+  .beatwave:active { background: #fff; } .beatwave:active li { background: #000; }
+  @media (hover: hover) { .beatwave:hover { background: #fff; } .beatwave:hover li { background: #000; } }
+  body.collapsed .beatwave { display: none; }
+
+  /* 14 Number steppers. Based on Uiverse.io by Cybercom682 (witty-mouse-32), MIT. Minus and plus around a number, sized for fingers. */
+  .enc { grid-template-columns: 38px 70px 38px; gap: 0; border-radius: 9px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+  .enc button { height: 34px; border: 0; border-radius: 0; background: #2a2a2e; color: #fff; font-size: 20px; font-weight: 400; transition: background-color .3s; }
+  .enc button:hover { background: #3d3d44; }
+  .enc .v { height: 34px; line-height: 34px; border: 0; border-radius: 0; background: #0b0b0d; font-family: Consolas, "JetBrains Mono", monospace; font-size: 15px; }
+  .menc .bb { gap: 0; border-radius: 7px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+  .menc .bb button { width: 34px; height: 28px; border: 0; border-radius: 0; background: #2a2a2e; color: #fff; font-size: 16px; }
+  .menc .bb button + button { border-left: 1px solid #0b0b0d; }
+  .bpmcell > button { background: #2a2a2e; font-size: 18px; font-weight: 400; transition: background-color .3s; }
+  .bpmcell > button:hover { background: #3d3d44; }
+  .bpmcell .mid { background: #0b0b0d; }
+
+  /* 15d Connecting light. Based on Uiverse.io by aadium (bright-lion-66), MIT. A spinning silver ring while the desk looks for BEYOND. */
+  .chip.bad .d, .chip.warn .d, .sidechip.bad .d, .sidechip.warn .d { width: 12px; height: 12px; border-radius: 50%; background: transparent; animation: ld-ring 1s linear infinite;
+    box-shadow: 0 1px 3px #fff, 0 -1px 3px #8e939b, 1px 0 3px #d6d9de, -1px 0 3px #d6d9de, inset 0 1px 3px #8e939b, inset 0 -1px 3px #fff, inset 1px 0 3px #d6d9de, inset -1px 0 3px #d6d9de; }
+  @keyframes ld-ring { to { transform: rotate(360deg); } }
+
+  /* 16 Glowing page menu. From Uiverse.io by june7011 (kind-donkey-56), MIT License,
+     Copyright (c) Smit-Prajapati (Smit Prajapati), june7011 (Qihai). Silver line that springs to the page you pick. */
+  .side { position: relative; }
+  .nav.on { background: transparent; }
+  .nav.on::before { display: none; }
+  .nav.on span { color: transparent; background: var(--chrome); -webkit-background-clip: text; background-clip: text; }
+  .nav.on svg { color: #fff; filter: drop-shadow(0 0 4px #ffffff66); }
+  .navglide { position: absolute; left: 0; top: 0; width: 1px; height: 40px; pointer-events: none; opacity: 0; z-index: 2;
+    background: linear-gradient(0deg, rgba(0,0,0,0) 0%, #8e939b 25%, #fff 50%, #8e939b 75%, rgba(0,0,0,0) 100%);
+    transition: transform .5s cubic-bezier(.37,1.95,.66,.56), height .3s, opacity .2s; }
+  .navglide.show { opacity: 1; }
+  .navglide::before { content: ""; position: absolute; height: 60%; width: 300%; top: 50%; transform: translateY(-50%); background: #d6d9de; filter: blur(10px); }
+  .navglide::after { content: ""; position: absolute; left: 0; height: 100%; width: 150px; background: linear-gradient(90deg, #d6d9de1c 0%, rgba(0,0,0,0) 100%); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .latch.on, .chip .d, .sidechip .d { animation: none !important; }
+    .navglide, .c, .nb-button, .nb-button * , .nb-button::before { transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -503,9 +667,11 @@
       <div class="nav" data-view="vSetup" title="Zones & rows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Zones &amp; Rows</span></div>
       <div class="nav" data-view="vSetup" data-scroll="bridge" title="Bridge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7a5 5 0 0 1 0 10M17 7a5 5 0 0 0 0 10M7 12h10"/></svg><span>Bridge</span></div>
     </div>
+    <div class="navglide" id="navGlide"></div>
     <div class="grow"></div>
     <div class="sidechip" id="sideBridge" title="Bridge to BEYOND"><span class="d"></span><span id="sideBridgeT">Bridge · OSC</span></div>
     <div class="sidechip plain" title="BPM"><span class="d" id="beatDot"></span><span>BPM <b id="sideBpm">120</b></span></div>
+    <ul class="beatwave" id="beatWave" title="Bounces on the beat · tap here to tap tempo"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
     <div class="sbpm"><button id="sHalf">÷2</button><button id="sTap">TAP</button><button id="sDouble">×2</button></div>
   </aside>
 
@@ -520,7 +686,7 @@
       <span class="chip" id="chFx"><span class="d"></span>FX 0</span>
       <span class="chip" id="chStrobe"><span class="d"></span>STROBE —</span>
       <span class="sp"></span>
-      <button class="toppanic" id="topPanic">PANIC</button>
+      <button class="toppanic nb-button" id="topPanic"><span>PANIC</span><i class="nb-top"></i><i class="nb-left"></i><i class="nb-bottom"></i><i class="nb-right"></i></button>
       <button class="bigbtn release" id="releaseTop" title="Release every color, FX and strobe from the desk">RELEASE</button>
       <button class="bigbtn blackout" id="blackoutBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>BLACKOUT</button>
     </div>
@@ -582,7 +748,7 @@
           </div>
         </div>
         <div class="bottom">
-          <button class="panic" id="panic">PANIC</button>
+          <button class="panic nb-button" id="panic"><span>PANIC</span><i class="nb-top"></i><i class="nb-left"></i><i class="nb-bottom"></i><i class="nb-right"></i></button>
           <div>
             <div class="acts">
               <button class="act" data-a="enable"><span class="d r"></span>Enable output</button>
@@ -590,7 +756,7 @@
               <button class="act" data-a="resetlc"><span class="d r"></span>Reset live control</button>
               <button class="act" data-a="oneper"><span class="d b"></span>One Per</button>
               <button class="act" data-a="multi"><span class="d b"></span>Multi Cue</button>
-              <button class="act" data-a="pause"><span class="d b"></span>Pause<span class="k" id="pauseK">off</span></button>
+              <button class="act" data-a="pause"><span class="d b"></span>Pause<span class="k mswitch" id="pauseK" role="img" aria-label="Pause is off">off</span></button>
               <button class="act" data-a="unselect"><span class="d b"></span>UnSelect Zones</button>
               <button class="act" data-a="resync"><span class="d s"></span>Beat resync</button>
               <div class="act bpmcell"><button id="bHalf">÷2</button><div class="mid" id="bSend" title="Send this BPM to BEYOND"><span class="d s"></span>BPM<b id="bpmK">120</b></div><button id="bDouble">×2</button></div>
@@ -1475,7 +1641,7 @@ const ACT = {
   resetlc: () => { releaseAll(); if (ui.xdir) { ui.xdir = 'rr'; persist(); renderHeads(); } masterBrt = 100; lastSent.clear(); toast('Live control reset · original colors, full brightness' + (ui.xdir ? ', direction >>>>' : '')); },
   oneper: () => osc('/beyond/general/OnePer', null, 'n'),
   multi: () => osc('/beyond/general/MultiCue', null, 'n'),
-  pause: () => { pauseOn = !pauseOn; osc('/beyond/general/MasterPause', pauseOn ? 1 : 0, 'i'); document.getElementById('pauseK').textContent = pauseOn ? 'ON' : 'off';
+  pause: () => { pauseOn = !pauseOn; osc('/beyond/general/MasterPause', pauseOn ? 1 : 0, 'i'); { const pk = document.getElementById('pauseK'); pk.textContent = pauseOn ? 'ON' : 'off'; pk.classList.toggle('on', pauseOn); pk.setAttribute('aria-label', pauseOn ? 'Pause is on' : 'Pause is off'); }
     document.querySelector('[data-a=pause]').classList.toggle('on', pauseOn); },
   resync: () => { osc('/beyond/general/BeatResync', null, 'n'); beat0 = performance.now(); },
   tap: () => tap(),
@@ -1496,6 +1662,18 @@ document.getElementById('panic').onclick = () => {
   releaseAll(); lasersOn = false; renderChips(); toast('PANIC · cues stopped, output disabled. Press "Enable output" to resume.');
 };
 document.getElementById('topPanic').onclick = () => document.getElementById('panic').click();
+/* PANIC: the red fill plays the moment it's touched or clicked, not only on mouse hover */
+document.querySelectorAll('.nb-button').forEach(b => ['pointerdown', 'click'].forEach(ev => b.addEventListener(ev, () => {
+  document.querySelectorAll('.nb-button').forEach(x => { x.classList.add('hit'); clearTimeout(x._hitT); x._hitT = setTimeout(() => x.classList.remove('hit'), 900); });
+})));
+/* beat meter next to TAP: bounces on the beat, and tapping it taps tempo */
+const BW_AMP = [.45, .75, .6, .95, .7, .85, .55, .8, .4];
+function paintBeatWave() {
+  const w = document.getElementById('beatWave'); if (!w || !w.offsetParent) return;
+  const f = frac(beatsNow()), hit = Math.pow(1 - f, 2.2), t = performance.now() / 1000;
+  w.querySelectorAll('li').forEach((li, i) => { const v = .2 + BW_AMP[i] * hit * (.8 + .2 * Math.sin(t * 7 + i * 1.7)); li.style.transform = 'scaleY(' + v.toFixed(3) + ')'; });
+}
+document.getElementById('beatWave').onclick = () => tap();
 let preBlackout = 100;
 document.getElementById('blackoutBtn').onclick = () => {
   // Blackout = master brightness to 0 and back (laser output stays enabled)
@@ -1565,7 +1743,17 @@ function show(id, scroll) {
   if (id === 'vExec') renderBinds();
   if (id !== 'vLayout' && calTest) { calTest = null; calOpen = null; }
   if (id === 'vLive') { renderLive(); fitPane(); }
+  placeGlide();
 }
+/* glowing page menu: the silver line springs to the page that's open */
+function placeGlide() {
+  const g = document.getElementById('navGlide'), n = document.querySelector('.nav.on'), grp = n && n.closest('.grp');
+  const vis = n && n.offsetParent && !(grp && grp.classList.contains('shut') && !document.body.classList.contains('collapsed'));
+  g.classList.toggle('show', !!vis); if (!vis) return;
+  const y = n.offsetTop, h = n.offsetHeight;
+  if (g._y !== y || g._h !== h) { g._y = y; g._h = h; g.style.transform = 'translateY(' + y + 'px)'; g.style.height = h + 'px'; }
+}
+setInterval(placeGlide, 250);
 document.querySelectorAll('.tab, .nav').forEach(t => t.onclick = () => show(t.dataset.view, t.dataset.scroll));
 document.getElementById('relayBtn').onclick = () => { lastSent.clear(); ping(); toast('Resent everything to BEYOND'); };
 
@@ -1591,6 +1779,7 @@ function renderFixRow() {
 function paintLive() {
   document.querySelectorAll('#fixRow .fxl').forEach(d => { const o = out[+d.dataset.fi]; if (o) { const c = css(o.color, o.dimmer); d.querySelector('.lamp').style.background = c; d.querySelector('.lamp').style.boxShadow = `0 0 8px ${c}`; } });
   document.getElementById('beatDot').style.background = frac(beatsNow()) < .15 ? '#fff' : '';
+  paintBeatWave();
   if (attrTab === 'color' && ed.color.mode === 'steps' && ed.color.steps.length > 1) {
     const k = Math.floor(cyc(ed.color, 0) * ed.color.steps.length) % ed.color.steps.length;
     document.querySelectorAll('#steps .step').forEach((s, i) => s.classList.toggle('live', i === k));

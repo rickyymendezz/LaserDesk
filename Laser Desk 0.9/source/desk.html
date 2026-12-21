@@ -268,15 +268,48 @@
   .cgrid { justify-content: start; }
   @media (hover: none) { .c:hover, .fx:hover, .hb:hover::before, .hb:hover::after, .act:hover, .btn:hover, .nav:hover { box-shadow: none; border-color: inherit; } }
   .dsp { width: 430px; }
-  .bgpop.keys { width: min(780px, 94vw); padding: 16px 18px; max-height: 86vh; overflow: auto; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); }
-  .klist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
-  .kgrp { grid-column: 1 / -1; font-size: 10px; letter-spacing: .18em; color: var(--muted); margin-top: 8px; border-bottom: 1px solid #1f2125; padding-bottom: 3px; }
-  .krow { display: flex; align-items: center; gap: 8px; min-height: 34px; }
-  .krow .n { flex: 1; font-size: 13px; }
-  .krow .n small { color: var(--dim); font-weight: 400; margin-left: 4px; }
-  .kbox { min-width: 110px; height: 30px; border-radius: 5px; background: #000; border: 1px solid #3a3d43; color: #fff; font-family: Consolas, monospace; font-size: 13px; }
-  .kbox.empty { color: var(--dim); }
-  .kbox.listen { border-color: #4f8dff; box-shadow: 0 0 0 2px #4f8dff66; color: #8fb6ff; animation: pulse 1s infinite; }
+  /* KEY BINDS page */
+  .kleg { display: inline-flex; gap: 10px; align-items: center; font-size: 11px; letter-spacing: .08em; color: var(--muted); font-weight: 400; }
+  .kleg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 2px solid; margin-right: -5px; }
+  .kleg i.flash { border-color: var(--amber); } .kleg i.toggle { border-color: var(--sel); } .kleg i.press { border-color: #c9ccd2; }
+  .kbwrap { overflow-x: auto; padding-bottom: 4px; }
+  .kb { display: grid; grid-template-columns: repeat(92, 1fr); grid-auto-rows: 52px; row-gap: 4px; min-width: 1040px; }
+  .kb .k { margin: 0 2px; border-radius: 5px; background: linear-gradient(#141519, #08090a); border: 1px solid #2e3137; color: #d7d9de; position: relative; cursor: pointer; padding: 4px 5px; overflow: hidden; text-align: left; }
+  .kb .k .kl { font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
+  .kb .k .ka { position: absolute; left: 5px; right: 4px; bottom: 4px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
+  .kb .k.flash { border-color: var(--amber); background: linear-gradient(#2a2110, #120d05); } .kb .k.flash .ka { color: var(--amber); }
+  .kb .k.toggle { border-color: var(--sel); background: linear-gradient(#111c30, #070b14); } .kb .k.toggle .ka { color: #8fb6ff; }
+  .kb .k.press { border-color: #9da1a9; background: linear-gradient(#202227, #0c0d10); } .kb .k.press .ka { color: #fff; }
+  .kb .k.bound .kl { color: #fff; }
+  .kb .k.sel { box-shadow: 0 0 0 2px #fff, 0 0 14px #ffffff55; z-index: 1; }
+  .kb .k.down { background: #3a3d43; }
+  .kb .k.resv { opacity: .45; cursor: default; }
+  .kpanel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; min-height: 40px; padding: 8px 10px; border: 1px solid #1f2125; border-radius: 6px; background: #050506; }
+  .kpanel .kcap { min-width: 54px; height: 34px; padding: 0 10px; border-radius: 5px; border: 1px solid #fff; display: grid; place-items: center; font-family: Consolas, monospace; font-size: 15px; color: #fff; }
+  .kpanel .lb { font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+  .kpanel select { height: 32px; min-width: 240px; background: #000; color: #fff; border: 1px solid #3a3d43; border-radius: 5px; padding: 0 8px; font: inherit; }
+  .kpanel .seg button.on.flash { background: var(--amber); border-color: var(--amber); color: #000; }
+  .kpanel .seg button.on.toggle { background: var(--sel); border-color: var(--sel); color: #fff; }
+  .kpanel .sp { flex: 1; }
+  .blist { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 22px; }
+  .bgrp { grid-column: 1 / -1; font-size: 10px; letter-spacing: .18em; color: var(--muted); margin-top: 10px; border-bottom: 1px solid #1f2125; padding-bottom: 3px; }
+  .brow { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+  .brow .n { flex: 1; font-size: 13px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brow .n small { color: var(--dim); font-weight: 400; margin-left: 5px; }
+  .brow .ks { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .kchip { display: inline-flex; height: 30px; border-radius: 5px; border: 1px solid #3a3d43; overflow: hidden; background: #000; }
+  .kchip button { background: none; border: 0; color: #fff; height: 100%; padding: 0 8px; }
+  .kchip .kk { font-family: Consolas, monospace; font-size: 13px; min-width: 40px; }
+  .kchip .km { font-size: 10px; letter-spacing: .12em; border-left: 1px solid #2e3137; }
+  .kchip .kx { color: var(--dim); border-left: 1px solid #2e3137; padding: 0 7px; }
+  .kchip .kx:hover { color: var(--red); }
+  .kchip.flash { border-color: var(--amber); } .kchip.flash .km { color: var(--amber); }
+  .kchip.toggle { border-color: var(--sel); } .kchip.toggle .km { color: #8fb6ff; }
+  .kchip.press .km { color: var(--dim); cursor: default; }
+  .kchip.listen, .kadd.listen { border-color: #4f8dff; box-shadow: 0 0 0 2px #4f8dff66; animation: pulse 1s infinite; }
+  .kchip.listen .kk, .kadd.listen { color: #8fb6ff; }
+  .kadd { height: 30px; min-width: 34px; padding: 0 9px; border-radius: 5px; border: 1px dashed #3a3d43; background: #000; color: var(--muted); font-size: 12px; }
+  @media (max-width: 900px) { .blist { grid-template-columns: 1fr; } }
   .dsp .r > span:first-child { width: 72px; }
   .dsp .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 4px; }
   .dsp .presets button { height: 54px; border-radius: 6px; background: #08090a; border: 1px solid #2e3137; color: #fff; font-size: 12px; line-height: 1.15; }
@@ -443,7 +476,7 @@
     <div class="sec" data-g="g1"><span class="car">▾</span><span>LIVE</span></div>
     <div class="grp" id="g1">
       <div class="nav on" data-view="vLive" title="Live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Live</span></div>
-      <div class="nav" data-view="vExec" title="Executors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg><span>Executors</span></div>
+      <div class="nav" data-view="vExec" title="Key binds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Key Binds</span></div>
     </div>
     <div class="sec" data-g="g2"><span class="car">▾</span><span>PROGRAM</span></div>
     <div class="grp" id="g2">
@@ -478,7 +511,7 @@
     </div>
     <div class="tabbar">
       <div class="tab on" data-view="vLive">LIVE</div>
-      <div class="tab" data-view="vExec">EXECUTORS</div>
+      <div class="tab" data-view="vExec">KEY BINDS</div>
       <div class="tab" data-view="vPhaser">PHASER EDITOR</div>
       <div class="tab" data-view="vSetup">SETUP</div>
       <div class="tab" data-view="vLayout">LAYOUT</div>
@@ -529,7 +562,7 @@
                 <button class="bumpbtn black" data-b="black">BLACK</button><button class="bumpbtn" data-b="flash">FLASH ×1</button><button class="bumpbtn" data-b="burst">BURST</button>
               </div>
             </div>
-            <div class="hint" style="margin-top:10px">Strobes and bumps hit the linked rows (toggle switch next to a row name), or everything when none are linked. Zone Chase runs through the lasers you tap, in that order. Keyboard shortcuts: CONTROL › ⌨ Edit keyboard.</div>
+            <div class="hint" style="margin-top:10px">Strobes and bumps hit the linked rows (toggle switch next to a row name), or everything when none are linked. Zone Chase runs through the lasers you tap, in that order. Keyboard shortcuts: KEY BINDS page.</div>
           </div>
           </div>
         </div>
@@ -550,7 +583,7 @@
               <button class="act" data-a="fxstop"><span class="d g"></span>Stop all FX</button>
               <button class="act" data-a="scene"><span class="d g"></span>Save scene</button>
               <button class="act" data-a="unlink"><span class="d g"></span>Unlink rows</button>
-              <button class="act" data-a="keys"><span class="d s"></span>⌨ Edit keyboard</button>
+              <button class="act" data-a="keys"><span class="d s"></span>⌨ Key binds</button>
               <button class="act" data-a="layout"><span class="d s"></span>▦ Layout</button>
             </div>
             <div class="osclog"><span id="osclog">waiting…</span></div>
@@ -558,11 +591,24 @@
         </div>
       </section>
 
-      <!-- ================= EXECUTORS ================= -->
+      <!-- ================= KEY BINDS (the old Executors page; executors live at the bottom) ================= -->
       <section class="view" id="vExec"><div class="bgimg"></div>
         <div class="cards">
           <div class="card cbox">
-            <h3>EXECUTORS <span class="hint">tap = on/off · the Live page wins over executors</span><span class="sp"></span>
+            <h3>KEYBOARD <span class="hint">click a key to choose what it does · press a key on your keyboard to find it</span><span class="sp"></span>
+              <span class="kleg"><i class="flash"></i> Flash <i class="toggle"></i> Toggle <i class="press"></i> Press</span></h3>
+            <div class="kbwrap"><div class="kb" id="kbMap"></div></div>
+            <div class="kpanel" id="kbPanel"></div>
+          </div>
+          <div class="card cbox">
+            <h3>ALL BINDS <span class="hint">click a key box, then press the key · <b>Backspace</b>/<b>Delete</b> clears · <b>Esc</b> cancels</span><span class="sp"></span>
+              <div class="seg" id="bindFilter"><button data-f="all">All</button><button data-f="bound">Bound only</button></div>
+              <button class="btn sm" id="bindUndo">Undo</button><button class="btn sm" id="keyDefaults">Reset to defaults</button><button class="btn sm" id="keyClearAll">Clear all</button></h3>
+            <div class="hint" style="margin:-4px 0 6px">FLASH = on while you hold the key · TOGGLE = press on, press again off · PRESS = fires once</div>
+            <div class="blist" id="bindList"></div>
+          </div>
+          <div class="card cbox">
+            <h3>EXECUTORS <span class="hint">stored looks · tap = on/off · the Live page wins over executors · give them keys above</span><span class="sp"></span>
               <button class="btn" id="storeBtn">Store</button><button class="btn" id="delBtn">Delete</button></h3>
             <div class="execs" id="execs"></div>
           </div>
@@ -676,7 +722,7 @@
   <div class="r"><span>PANELS</span><input type="range" id="bgOp" min="0" max="100" step="5"><span id="bgOpV"></span></div>
   <div class="hint" style="margin-top:2px">Panel opacity: lower lets the picture show through the buttons and panels.</div>
   <div class="r"><span>FIT</span><div class="seg" id="bgFit"><button data-f="cover">Fill</button><button data-f="contain">Fit</button><button data-f="auto">Original</button></div></div>
-  <div class="r"><span>PAGE</span><div class="seg" id="bgWhere"><button data-w="all">All pages</button><button data-w="vLive">Live</button><button data-w="vExec">Executors</button><button data-w="vPhaser">Phaser</button><button data-w="vSetup">Setup</button><button data-w="vLayout">Layout</button></div></div>
+  <div class="r"><span>PAGE</span><div class="seg" id="bgWhere"><button data-w="all">All pages</button><button data-w="vLive">Live</button><button data-w="vExec">Key binds</button><button data-w="vPhaser">Phaser</button><button data-w="vSetup">Setup</button><button data-w="vLayout">Layout</button></div></div>
   <div class="hint" id="bgNote" style="margin-top:6px"></div>
   <div class="r" style="justify-content:flex-end"><button class="btn sm" id="bgPick">Choose picture…</button><button class="btn sm warn" id="bgClear">Remove</button></div>
 </div>
@@ -690,11 +736,6 @@
   <div class="r"><span>SIDEBAR</span><div class="seg" id="dspSide"><button data-c="0">Open</button><button data-c="1">Icons only</button><button data-c="2">Hidden</button></div></div>
   <div class="r"><span>SCREEN</span><button class="btn sm" id="fsBtn">Full screen</button><span class="hint" id="dspRes"></span></div>
   <div class="url" id="dspUrl">Checking iPad access…</div>
-</div>
-<div class="bgpop keys" id="keyPop">
-  <h4>KEYBOARD SHORTCUTS <span class="hint" style="letter-spacing:0;margin-left:6px">click a key box, then press any key · <b>Backspace</b> or <b>Delete</b> clears it · <b>Esc</b> cancels</span></h4>
-  <div class="klist" id="keyList"></div>
-  <div class="r" style="justify-content:flex-end;margin-top:12px"><button class="btn sm" id="keyDefaults">Reset to defaults</button><button class="btn sm" id="keyClearAll">Clear all</button><button class="btn sm pri" id="keyDone">Done</button></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1499,6 +1540,7 @@ function show(id, scroll) {
   if (scroll) { const t = document.getElementById(scroll); vw.scrollTop = Math.max(0, t.offsetTop - 8); } else vw.scrollTop = 0;
   if (id === 'vSetup') renderSetup();
   if (id === 'vLayout') renderLayout();
+  if (id === 'vExec') renderBinds();
   if (id !== 'vLayout' && calTest) { calTest = null; calOpen = null; }
   if (id === 'vLive') { renderLive(); fitPane(); }
 }
@@ -1644,6 +1686,7 @@ function renderExecs() {
     d.append(el('div', 'lamp'), el('div', 'no', 'EXEC ' + (101 + i)), el('div', 'nm', ex ? ex.name : 'empty'), el('div', 'st', on ? 'ON' : ex ? 'off' : ''));
     d.onclick = () => execTap(i); box.append(d);
   });
+  if (bindsReady && document.getElementById('vExec').classList.contains('on')) renderBindList();
 }
 function storeTo(i) {
   const data = prog.map(s => JSON.parse(JSON.stringify(s)));
@@ -2049,7 +2092,7 @@ if (bg.img && !bg.pages.all && !bg.pages.vLive) { bg.pages[bg.where === 'all' ? 
 delete bg.img;
 if (!['all', 'vLive', 'vExec', 'vPhaser', 'vSetup'].includes(bg.where)) bg.where = 'all';
 function saveBg() { try { localStorage.setItem(BGKEY, JSON.stringify(bg)); } catch (e) { toast('Picture too large to remember after restart · it will show until you close the desk'); } }
-const PAGE_NAMES = { all: 'All pages', vLive: 'Live', vExec: 'Executors', vPhaser: 'Phaser', vSetup: 'Setup' };
+const PAGE_NAMES = { all: 'All pages', vLive: 'Live', vExec: 'Key binds', vPhaser: 'Phaser', vSetup: 'Setup' };
 function applyBg() {
   document.querySelectorAll('.bgimg').forEach(layer => {
     const id = layer.parentElement.id, img = bg.pages[id] || bg.pages.all;
@@ -2190,7 +2233,7 @@ document.getElementById('dspBtn').onclick = e => {
   dspPop.style.top = (r.bottom + 6) + 'px'; dspPop.style.left = Math.max(8, Math.min(r.left, innerWidth - 442)) + 'px';
   dspPop.classList.toggle('show'); bgPop.classList.remove('show'); loadInfo();
 };
-document.addEventListener('pointerdown', e => { if (!dspPop.contains(e.target) && !e.target.closest('#dspBtn')) dspPop.classList.remove('show'); if (!keyPop.contains(e.target) && !e.target.closest('[data-a=keys]')) { keyPop.classList.remove('show'); keyListen = null; } });
+document.addEventListener('pointerdown', e => { if (!dspPop.contains(e.target) && !e.target.closest('#dspBtn')) dspPop.classList.remove('show'); });
 let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { applyDisplay(); renderLive(); }, 120); });
 async function loadInfo() {
   const box = document.getElementById('dspUrl');
@@ -2245,103 +2288,273 @@ function adoptState(st) {
   } catch (e) { /* older relay: settings stay on this device only */ }
 })();
 
-/* ================= KEYBOARD SHORTCUTS (editable) ================= */
+/* ================= KEY BINDS (editable, own page) =================
+   ui.binds = { [KeyboardEvent.code]: { a: actionId, m: 'flash' | 'toggle' } }
+   One key does one thing; one thing can have several keys (e.g. Space = white FLASH, X = white TOGGLE).
+   m is only stored for actions that can do both. Everything else fires once (PRESS). */
 const clickId = id => () => document.getElementById(id).click();
-const sbKey = kind => ({ down: () => sbStart(kind), up: () => sbEnd(kind) });
+// an action that can be held (FLASH) or switched on/off (TOGGLE)
+const modal = (tog, fdown, fup, dm) => ({ modal: true, tog, fdown, fup, dm });
+const strobeMode = kind => modal(() => strobe[kind].latch ? stopStrobe(kind, 'latch') : startStrobe(kind, 'latch'),
+  () => startStrobe(kind, 'hold'), () => stopStrobe(kind, 'hold'), 'flash');
+const bumpMode = kind => modal(() => (sb && sb.kind === kind && sb.held) ? sbEnd(kind) : sbStart(kind), () => sbStart(kind), () => sbEnd(kind), 'flash');
+const boClick = clickId('blackoutBtn');
+function execToggle(i) {
+  if (!executors[i]) return toast('Exec ' + (101 + i) + ' is empty');
+  const k = activeEx.indexOf(i); k >= 0 ? activeEx.splice(k, 1) : activeEx.push(i); renderExecs();
+}
+const execMode = i => modal(() => execToggle(i),
+  () => { const was = activeEx.includes(i); if (!was) { if (!executors[i]) toast('Exec ' + (101 + i) + ' is empty'); else { activeEx.push(i); renderExecs(); } } return was; },
+  was => { if (was) return; const k = activeEx.indexOf(i); if (k >= 0) { activeEx.splice(k, 1); renderExecs(); } }, 'toggle');
 const KEY_ACTIONS = [
   ['STROBE'],
-  { id: 'whiteHold', n: 'White hit', h: 'hold', down: () => startStrobe('white', 'hold'), up: () => stopStrobe('white', 'hold'), def: 'Space' },
-  { id: 'whiteLatch', n: 'White hit', h: 'latch', down: clickId('whiteLatch') },
-  { id: 'dimHold', n: 'Dim strobe', h: 'hold', down: () => startStrobe('dim', 'hold'), up: () => stopStrobe('dim', 'hold'), def: 'KeyS' },
-  { id: 'dimLatch', n: 'Dim strobe', h: 'latch', down: clickId('dimLatch') },
-  { id: 'chaseHold', n: 'Zone chase', h: 'hold', down: () => startChase('hold'), up: () => stopChase('hold'), def: 'KeyC' },
-  { id: 'chaseLatch', n: 'Zone chase', h: 'latch', down: clickId('chaseLatch') },
-  { id: 'sbWhite', n: 'Bump white', h: 'hold', ...sbKey('white') },
-  { id: 'sbFull', n: 'Bump full on', h: 'hold', ...sbKey('full') },
-  { id: 'sbBlack', n: 'Bump black', h: 'hold', ...sbKey('black') },
-  { id: 'sbFlash', n: 'Flash ×1', ...sbKey('flash') },
-  { id: 'sbBurst', n: 'Burst', ...sbKey('burst') },
+  { id: 'white', n: 'White hit', s: 'White', ...strobeMode('white'), def: 'Space' },
+  { id: 'dim', n: 'Dim strobe', s: 'Dim strb', ...strobeMode('dim'), def: 'KeyS' },
+  { id: 'chase', n: 'Zone chase', s: 'Chase', ...modal(() => chase.latch ? stopChase('latch') : startChase('latch'), () => startChase('hold'), () => stopChase('hold'), 'flash'), def: 'KeyC' },
+  { id: 'sbWhite', n: 'Bump white', s: 'Bump W', ...bumpMode('white') },
+  { id: 'sbFull', n: 'Bump full on', s: 'Full on', ...bumpMode('full') },
+  { id: 'sbBlack', n: 'Bump black', s: 'Black', ...bumpMode('black') },
+  { id: 'sbFlash', n: 'Flash ×1', s: 'Flash×1', down: () => sbStart('flash') },
+  { id: 'sbBurst', n: 'Burst', s: 'Burst', down: () => sbStart('burst') },
   ['TEMPO'],
-  { id: 'tap', n: 'Tap tempo', down: () => tap(), def: 'KeyT' },
-  { id: 'half', n: 'BPM ÷2', down: () => bpmTimes(0.5) },
-  { id: 'double', n: 'BPM ×2', down: () => bpmTimes(2) },
-  { id: 'resync', n: 'Beat resync', down: () => ACT.resync() },
-  { id: 'sendBpm', n: 'Send BPM to BEYOND', down: clickId('bSend') },
+  { id: 'tap', n: 'Tap tempo', s: 'Tap', down: () => tap(), def: 'KeyT' },
+  { id: 'half', n: 'BPM ÷2', s: 'BPM ÷2', down: () => bpmTimes(0.5) },
+  { id: 'double', n: 'BPM ×2', s: 'BPM ×2', down: () => bpmTimes(2) },
+  { id: 'resync', n: 'Beat resync', s: 'Resync', down: () => ACT.resync() },
+  { id: 'sendBpm', n: 'Send BPM to BEYOND', s: 'Send BPM', down: clickId('bSend') },
   ['MASTER'],
-  { id: 'blackout', n: 'Blackout (brightness 0 ↔ back)', down: clickId('blackoutBtn'), def: 'KeyB' },
-  { id: 'release', n: 'Release all', down: clickId('releaseTop') },
-  { id: 'panic', n: 'PANIC', down: clickId('panic') },
-  { id: 'fxstop', n: 'Stop all FX', down: () => ACT.fxstop() },
-  { id: 'enable', n: 'Enable laser output', down: () => ACT.enable() },
-  { id: 'brtUp', n: 'Brightness +10', down: () => { masterBrt = Math.min(100, masterBrt + 10); renderChips(); } },
-  { id: 'brtDn', n: 'Brightness −10', down: () => { masterBrt = Math.max(0, masterBrt - 10); renderChips(); } },
-  { id: 'hueReset', n: 'Hue rotate reset', down: () => { hueRot = 0; renderChips(); } },
+  { id: 'blackout', n: 'Blackout (brightness 0 ↔ back)', s: 'Blackout', ...modal(boClick, () => { const was = blackout; if (!was) boClick(); return was; }, was => { if (!was && blackout) boClick(); }, 'toggle'), def: 'KeyB' },
+  { id: 'release', n: 'Release all', s: 'Release', down: clickId('releaseTop') },
+  { id: 'panic', n: 'PANIC', s: 'PANIC', down: clickId('panic') },
+  { id: 'fxstop', n: 'Stop all FX', s: 'FX stop', down: () => ACT.fxstop() },
+  { id: 'enable', n: 'Enable laser output', s: 'Enable', down: () => ACT.enable() },
+  { id: 'brtUp', n: 'Brightness +10', s: 'Brt +10', down: () => { masterBrt = Math.min(100, masterBrt + 10); renderChips(); } },
+  { id: 'brtDn', n: 'Brightness −10', s: 'Brt −10', down: () => { masterBrt = Math.max(0, masterBrt - 10); renderChips(); } },
+  { id: 'hueReset', n: 'Hue rotate reset', s: 'Hue 0', down: () => { hueRot = 0; renderChips(); } },
+  ['EXECUTORS'],
+  ...executors.map((_, i) => ({ id: 'ex' + i, n: 'Exec ' + (101 + i), s: 'Ex ' + (101 + i), ex: i, ...execMode(i) })),
   ['SCREEN'],
-  { id: 'pColor', n: 'Show COLOR', down: () => showPane('color'), def: 'F1' },
-  { id: 'pFx', n: 'Show PHASER FX', down: () => showPane('fx'), def: 'F2' },
-  { id: 'pStrobe', n: 'Show STROBE', down: () => showPane('strobe'), def: 'F3' },
-  { id: 'pCtrl', n: 'Show CONTROL', down: () => showPane('control'), def: 'F4' },
-  { id: 'pLayout', n: 'Show LAYOUT', down: () => show('vLayout') },
-  { id: 'fxNext', n: 'Next Phaser FX page', down: () => { const i = FX_PAGES.findIndex(p => p.id === ui.fxPage); ui.fxPage = FX_PAGES[(i + 1) % FX_PAGES.length].id; persist(); renderFxPages(); renderFxGrid(); } },
-  { id: 'sidebar', n: 'Sidebar open / icons', down: clickId('collapseBtn'), def: 'BracketLeft' },
-  { id: 'keysEdit', n: 'Open this keyboard editor', down: () => openKeys() },
+  { id: 'pColor', n: 'Show COLOR', s: 'COLOR', down: () => showPane('color'), def: 'F1' },
+  { id: 'pFx', n: 'Show PHASER FX', s: 'FX', down: () => showPane('fx'), def: 'F2' },
+  { id: 'pStrobe', n: 'Show STROBE', s: 'STROBE', down: () => showPane('strobe'), def: 'F3' },
+  { id: 'pCtrl', n: 'Show CONTROL', s: 'CONTROL', down: () => showPane('control'), def: 'F4' },
+  { id: 'pLayout', n: 'Show LAYOUT', s: 'LAYOUT', down: () => show('vLayout') },
+  { id: 'fxNext', n: 'Next Phaser FX page', s: 'FX page', down: () => { const i = FX_PAGES.findIndex(p => p.id === ui.fxPage); ui.fxPage = FX_PAGES[(i + 1) % FX_PAGES.length].id; persist(); renderFxPages(); renderFxGrid(); } },
+  { id: 'sidebar', n: 'Sidebar open / icons', s: 'Sidebar', down: clickId('collapseBtn'), def: 'BracketLeft' },
+  { id: 'keysEdit', n: 'Open this Key Binds page', s: 'Binds', down: () => show('vExec') },
 ];
-const KDEF = Object.fromEntries(KEY_ACTIONS.filter(a => a.id && a.def).map(a => [a.id, a.def]));
-if (!ui.keys) ui.keys = { ...KDEF };
-let keyListen = null;
+const actById = id => KEY_ACTIONS.find(a => a.id === id);
+const RESERVED = new Set(['Escape']);          // Esc always cancels / disarms
+const mkBind = (a, m) => { const act = actById(a); return act.modal ? { a, m: m === 'toggle' || m === 'flash' ? m : act.dm } : { a }; };
+const defaultBinds = () => Object.fromEntries(KEY_ACTIONS.filter(a => a.id && a.def).map(a => [a.def, mkBind(a.id)]));
+// older builds kept one key per action (ui.keys = { actionId: code }), with HOLD and LATCH as separate actions
+const OLD_IDS = { whiteHold: ['white', 'flash'], whiteLatch: ['white', 'toggle'], dimHold: ['dim', 'flash'], dimLatch: ['dim', 'toggle'], chaseHold: ['chase', 'flash'], chaseLatch: ['chase', 'toggle'] };
+function bindsFromOld(keys) {
+  const b = {};
+  Object.entries(keys || {}).forEach(([id, code]) => {
+    if (!code || RESERVED.has(code)) return;
+    const [a, m] = OLD_IDS[id] || [id];
+    if (actById(a)) b[code] = mkBind(a, m);
+  });
+  return b;
+}
+if (!ui.binds || typeof ui.binds !== 'object') ui.binds = ui.keys ? bindsFromOld(ui.keys) : defaultBinds();
+Object.keys(ui.binds).forEach(c => { const b = ui.binds[c]; if (!b || !actById(b.a) || RESERVED.has(c)) delete ui.binds[c]; else ui.binds[c] = mkBind(b.a, b.m); });
+persist();
+
+/* --- on-screen keyboard: [code, label, width] in key units, a number = gap --- */
+const KB_LETTERS = (str, pre) => str.split(' ').map(c => [pre + c, c]);
+const KB_BLOCKS = [
+  { x: 0, rows: [
+    [['Escape', 'Esc'], 1, ['F1'], ['F2'], ['F3'], ['F4'], .5, ['F5'], ['F6'], ['F7'], ['F8'], .5, ['F9'], ['F10'], ['F11'], ['F12']],
+    [['Backquote', '`'], ...KB_LETTERS('1 2 3 4 5 6 7 8 9 0', 'Digit'), ['Minus', '-'], ['Equal', '='], ['Backspace', 'Bksp', 2]],
+    [['Tab', 'Tab', 1.5], ...KB_LETTERS('Q W E R T Y U I O P', 'Key'), ['BracketLeft', '['], ['BracketRight', ']'], ['Backslash', '\\', 1.5]],
+    [['CapsLock', 'Caps', 1.75], ...KB_LETTERS('A S D F G H J K L', 'Key'), ['Semicolon', ';'], ['Quote', "'"], ['Enter', 'Enter', 2.25]],
+    [['ShiftLeft', 'Shift', 2.25], ...KB_LETTERS('Z X C V B N M', 'Key'), ['Comma', ','], ['Period', '.'], ['Slash', '/'], ['ShiftRight', 'Shift', 2.75]],
+    [['ControlLeft', 'Ctrl', 1.25], ['MetaLeft', 'Win', 1.25], ['AltLeft', 'Alt', 1.25], ['Space', 'Space', 6.25], ['AltRight', 'Alt', 1.25], ['MetaRight', 'Win', 1.25], ['ContextMenu', 'Menu', 1.25], ['ControlRight', 'Ctrl', 1.25]],
+  ] },
+  { x: 15.5, rows: [
+    [['PrintScreen', 'PrtSc'], ['ScrollLock', 'ScrLk'], ['Pause', 'Pause']],
+    [['Insert', 'Ins'], ['Home', 'Home'], ['PageUp', 'PgUp']],
+    [['Delete', 'Del'], ['End', 'End'], ['PageDown', 'PgDn']],
+    [],
+    [1, ['ArrowUp', '↑']],
+    [['ArrowLeft', '←'], ['ArrowDown', '↓'], ['ArrowRight', '→']],
+  ] },
+  { x: 19, rows: [
+    [],
+    [['NumLock', 'Num'], ['NumpadDivide', '/'], ['NumpadMultiply', '*'], ['NumpadSubtract', '-']],
+    [['Numpad7', '7'], ['Numpad8', '8'], ['Numpad9', '9'], ['NumpadAdd', '+', 1, 2]],
+    [['Numpad4', '4'], ['Numpad5', '5'], ['Numpad6', '6']],
+    [['Numpad1', '1'], ['Numpad2', '2'], ['Numpad3', '3'], ['NumpadEnter', 'Ent', 1, 2]],
+    [['Numpad0', '0', 2], ['NumpadDecimal', '.']],
+  ] },
+];
+const KB_KEYS = [];
+KB_BLOCKS.forEach(bl => bl.rows.forEach((row, y) => { let x = bl.x; row.forEach(k => { if (typeof k === 'number') { x += k; return; } const [code, lbl, w = 1, h = 1] = k; KB_KEYS.push({ code, lbl: lbl || code, x, y, w, h }); x += w; }); }));
+const KB_LABEL = Object.fromEntries(KB_KEYS.map(k => [k.code, k.lbl]));
+Object.assign(KB_LABEL, { ShiftLeft: 'L Shift', ShiftRight: 'R Shift', ControlLeft: 'L Ctrl', ControlRight: 'R Ctrl', AltLeft: 'L Alt', AltRight: 'R Alt', MetaLeft: 'L Win', MetaRight: 'R Win', Backspace: 'Backspace' });
 function keyLabel(code) {
   if (!code) return '';
-  return code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num ').replace('Arrow', '').replace('BracketLeft', '[').replace('BracketRight', ']')
-    .replace('Semicolon', ';').replace('Quote', "'").replace('Comma', ',').replace('Period', '.').replace('Slash', '/').replace('Backslash', '\\').replace('Minus', '−').replace('Equal', '=').replace('Backquote', '`');
+  if (/^Numpad/.test(code)) return 'Num ' + (KB_LABEL[code] || code.slice(6));
+  return KB_LABEL[code] || code.replace(/^Key/, '').replace(/^Digit/, '');
 }
 function showPane(p) { if (!document.body.classList.contains('lay-swap')) setOver({ layout: 'swap' }); document.body.dataset.pane = p; show('vLive'); applyDisplay(); }
-function renderKeys() {
-  const tk = document.querySelector('[data-a=tap] .k'); if (tk) tk.textContent = keyLabel(ui.keys.tap);
-  const box = document.getElementById('keyList'); box.innerHTML = '';
-  KEY_ACTIONS.forEach(a => {
-    if (Array.isArray(a)) { box.append(el('div', 'kgrp', a[0])); return; }
-    const r = el('div', 'krow'), n = el('div', 'n', a.n); if (a.h) n.append(el('small', '', a.h));
-    const code = ui.keys[a.id], k = el('button', 'kbox' + (code ? '' : ' empty') + (keyListen === a.id ? ' listen' : ''), keyListen === a.id ? 'press a key…' : (keyLabel(code) || '— none —'));
-    k.onclick = () => { keyListen = keyListen === a.id ? null : a.id; renderKeys(); };
-    r.append(n, k); box.append(r);
+
+let keyListen = null;        // { id, code? } : waiting for a physical key (code = the key being replaced)
+let kbSel = null;            // key picked on the on-screen keyboard
+let bindsReady = false;
+const bindUndo = [];
+const keysFor = id => Object.keys(ui.binds).filter(c => ui.binds[c].a === id);
+const actName = id => { const a = actById(id); return a ? a.n : id; };
+const exName = i => executors[i] ? executors[i].name : 'empty';
+function change(fn) {                    // every edit goes through here so Undo can step back
+  const before = JSON.stringify(ui.binds); fn();
+  if (JSON.stringify(ui.binds) !== before) { bindUndo.push(before); if (bindUndo.length > 40) bindUndo.shift(); }
+}
+function setBind(code, id, m) {          // put action id on this key (the key leaves whatever it did before)
+  const prev = ui.binds[code];
+  ui.binds[code] = mkBind(id, m);
+  toast(prev && prev.a !== id ? `${keyLabel(code)} moved from "${actName(prev.a)}" to "${actName(id)}"` : `${keyLabel(code)} → ${actName(id)}`);
+}
+function clearKey(code) { if (!ui.binds[code]) return; const a = ui.binds[code].a; delete ui.binds[code]; toast(`${keyLabel(code)} cleared (was "${actName(a)}")`); }
+function setMode(code, m) { const b = ui.binds[code]; if (b && actById(b.a).modal) b.m = m; }
+function bindsChanged() { persist(); renderBinds(); }
+
+function renderBinds() { renderKbMap(); renderKbPanel(); renderBindList(); }
+function renderKbMap() {
+  const box = document.getElementById('kbMap'); box.innerHTML = '';
+  KB_KEYS.forEach(k => {
+    const b = ui.binds[k.code], act = b && actById(b.a), mode = act ? (act.modal ? b.m : 'press') : '';
+    const d = el('button', 'k' + (act ? ' bound ' + mode : '') + (kbSel === k.code ? ' sel' : '') + (RESERVED.has(k.code) ? ' resv' : '') + (keyDown.has(k.code) ? ' down' : ''));
+    d.dataset.code = k.code;
+    d.style.gridColumn = `${Math.round(k.x * 4) + 1} / span ${Math.round(k.w * 4)}`;
+    d.style.gridRow = `${k.y + 1} / span ${k.h}`;
+    d.append(el('span', 'kl', k.lbl));
+    if (act) d.append(el('span', 'ka', act.s || act.n));
+    d.title = RESERVED.has(k.code) ? 'Esc always cancels, so it can\u2019t be bound' : act ? `${keyLabel(k.code)}: ${act.n}${act.modal ? ' (' + b.m + ')' : ''}` : `${keyLabel(k.code)}: not bound`;
+    d.onclick = () => { if (RESERVED.has(k.code)) return; kbSel = kbSel === k.code ? null : k.code; renderKbMap(); renderKbPanel(); };
+    box.append(d);
   });
 }
-const keyPop = document.getElementById('keyPop');
-function openKeys() { keyListen = null; renderKeys(); keyPop.classList.add('show'); }
-ACT.keys = openKeys;
-renderKeys();
-document.getElementById('keyDone').onclick = () => { keyListen = null; keyPop.classList.remove('show'); };
-document.getElementById('keyDefaults').onclick = () => { ui.keys = { ...KDEF }; persist(); renderKeys(); toast('Keyboard reset to defaults'); };
-document.getElementById('keyClearAll').onclick = () => { ui.keys = {}; persist(); renderKeys(); toast('All shortcuts cleared'); };
-const keyDown = new Set();
+function renderKbPanel() {
+  const p = document.getElementById('kbPanel'); p.innerHTML = '';
+  if (!kbSel) { p.append(el('span', 'hint', 'Pick a key on the keyboard above (or press it on your keyboard) to choose what it does. Bound keys still fire while this page is open, so you can test them.')); return; }
+  const b = ui.binds[kbSel], act = b && actById(b.a);
+  p.append(el('span', 'lb', 'KEY'), el('span', 'kcap', keyLabel(kbSel)), el('span', 'lb', 'DOES'));
+  const sel = el('select'); sel.append(new Option('— nothing —', ''));
+  let og = null;
+  KEY_ACTIONS.forEach(a => {
+    if (Array.isArray(a)) { og = document.createElement('optgroup'); og.label = a[0]; sel.append(og); return; }
+    const o = new Option(a.ex != null ? `${a.n} · ${exName(a.ex)}` : a.n, a.id);
+    const other = keysFor(a.id).filter(c => c !== kbSel); if (other.length) o.text += `   [also ${other.map(keyLabel).join(', ')}]`;
+    og.append(o);
+  });
+  sel.value = act ? act.id : '';
+  sel.onchange = () => { change(() => sel.value ? setBind(kbSel, sel.value, b && b.a === sel.value ? b.m : null) : clearKey(kbSel)); sel.blur(); bindsChanged(); };
+  p.append(sel);
+  if (act && act.modal) {
+    const seg = el('div', 'seg');
+    [['flash', 'FLASH'], ['toggle', 'TOGGLE']].forEach(([m, t]) => {
+      const x = el('button', m + (b.m === m ? ' on' : ''), t);
+      x.title = m === 'flash' ? 'On only while you hold the key' : 'Press once for on, again for off';
+      x.onclick = () => { change(() => setMode(kbSel, m)); bindsChanged(); }; seg.append(x);
+    });
+    p.append(el('span', 'lb', 'MODE'), seg);
+  } else if (act) p.append(el('span', 'hint', 'fires once per press'));
+  p.append(el('span', 'sp'));
+  if (act) { const c = el('button', 'btn sm', 'Clear key'); c.onclick = () => { change(() => clearKey(kbSel)); bindsChanged(); }; p.append(c); }
+}
+function renderBindList() {
+  const tk = document.querySelector('[data-a=tap] .k'); if (tk) tk.textContent = keysFor('tap').map(keyLabel)[0] || '';
+  document.querySelectorAll('#bindFilter button').forEach(x => x.classList.toggle('on', x.dataset.f === (ui.bindFilter || 'all')));
+  document.getElementById('bindUndo').disabled = !bindUndo.length;
+  const box = document.getElementById('bindList'); box.innerHTML = '';
+  const onlyBound = ui.bindFilter === 'bound';
+  let head = null, shown = 0;
+  KEY_ACTIONS.forEach(a => {
+    if (Array.isArray(a)) { head = el('div', 'bgrp', a[0]); return; }
+    const codes = keysFor(a.id);
+    if (onlyBound && !codes.length) return;
+    if (head) { box.append(head); head = null; }
+    shown++;
+    const r = el('div', 'brow'), n = el('div', 'n', a.n);
+    if (a.ex != null) n.append(el('small', '', exName(a.ex)));
+    const ks = el('div', 'ks');
+    codes.forEach(code => {
+      const b = ui.binds[code], mode = a.modal ? b.m : 'press', listening = keyListen && keyListen.code === code;
+      const chip = el('span', 'kchip ' + mode + (listening ? ' listen' : ''));
+      const kk = el('button', 'kk', listening ? 'press…' : keyLabel(code)); kk.title = 'Click, then press a different key';
+      kk.onclick = () => { keyListen = listening ? null : { id: a.id, code }; renderBindList(); };
+      const km = el('button', 'km', mode.toUpperCase());
+      if (a.modal) { km.title = 'Switch between FLASH (hold) and TOGGLE (on/off)'; km.onclick = () => { change(() => setMode(code, b.m === 'flash' ? 'toggle' : 'flash')); bindsChanged(); }; }
+      else { km.disabled = true; km.title = 'Fires once per press'; }
+      const kx = el('button', 'kx', '✕'); kx.title = 'Remove this key';
+      kx.onclick = () => { change(() => clearKey(code)); bindsChanged(); };
+      chip.append(kk, km, kx); ks.append(chip);
+    });
+    const adding = keyListen && keyListen.id === a.id && !keyListen.code;
+    const add = el('button', 'kadd' + (adding ? ' listen' : ''), adding ? 'press a key…' : codes.length ? '+' : '+ key');
+    add.title = codes.length ? 'Add another key for this' : 'Bind a key';
+    add.onclick = () => { keyListen = adding ? null : { id: a.id }; renderBindList(); };
+    ks.append(add);
+    r.append(n, ks); box.append(r);
+  });
+  if (!shown) box.append(el('div', 'hint', 'Nothing is bound yet. Switch to All and click "+ key" next to anything.'));
+}
+ACT.keys = () => show('vExec');
+document.querySelectorAll('#bindFilter button').forEach(x => x.onclick = () => { ui.bindFilter = x.dataset.f; persist(); renderBindList(); });
+document.getElementById('bindUndo').onclick = () => { if (!bindUndo.length) return; ui.binds = JSON.parse(bindUndo.pop()); keyListen = null; bindsChanged(); toast('Undone'); };
+document.getElementById('keyDefaults').onclick = () => { change(() => { ui.binds = defaultBinds(); }); keyListen = null; bindsChanged(); toast('Key binds reset to defaults · Undo brings yours back'); };
+document.getElementById('keyClearAll').onclick = () => { if (!Object.keys(ui.binds).length) return; change(() => { ui.binds = {}; }); keyListen = null; bindsChanged(); toast('All key binds cleared · Undo brings them back'); };
+document.addEventListener('pointerdown', e => { if (keyListen && !e.target.closest('.kchip, .kadd')) { keyListen = null; renderBindList(); } });
+
+const keyDown = new Map();    // code -> { a, m, ctx } for keys held right now
+const bindsOpen = () => document.getElementById('vExec').classList.contains('on');
+function lightKey(code, on) { const k = document.querySelector(`#kbMap .k[data-code="${code}"]`); if (k) k.classList.toggle('down', on); }
 document.addEventListener('keydown', e => {
-  if (keyListen) {                                   // capturing a new shortcut
+  if (keyListen) {                                   // capturing a key for a bind
     e.preventDefault(); e.stopPropagation();
-    if (e.code === 'Escape') { keyListen = null; renderKeys(); return; }
-    if (e.code === 'Backspace' || e.code === 'Delete') { delete ui.keys[keyListen]; toast('Shortcut cleared'); }
-    else {
-      const other = Object.keys(ui.keys).find(k => ui.keys[k] === e.code && k !== keyListen);
-      if (other) { delete ui.keys[other]; toast(`${keyLabel(e.code)} moved from "${KEY_ACTIONS.find(a => a.id === other).n}"`); }
-      ui.keys[keyListen] = e.code;
-    }
-    keyListen = null; persist(); renderKeys(); return;
+    if (e.repeat) return;
+    const { id, code } = keyListen; keyListen = null;
+    if (e.code === 'Escape') { renderBindList(); return; }
+    change(() => {
+      if (e.code === 'Backspace' || e.code === 'Delete') { if (code) clearKey(code); return; }
+      const m = code && ui.binds[code] ? ui.binds[code].m : null;
+      if (code && code !== e.code) delete ui.binds[code];
+      setBind(e.code, id, m);
+    });
+    if (code && kbSel === code) kbSel = ui.binds[code] ? code : null;
+    bindsChanged(); return;
   }
-  if (e.target.tagName === 'INPUT') return;
-  if (e.code === 'Escape') { disarm(); keyPop.classList.remove('show'); return; }
-  const id = Object.keys(ui.keys).find(k => ui.keys[k] === e.code);
-  if (!id) return;
+  if (e.target.closest && e.target.closest('input, select, textarea')) return;
+  if (e.code === 'Escape') { disarm(); if (kbSel) { kbSel = null; if (bindsOpen()) renderBinds(); } return; }
+  if (bindsOpen() && !e.repeat && kbSel !== e.code) { kbSel = e.code; renderKbMap(); renderKbPanel(); }
+  const b = ui.binds[e.code];
+  if (!b) { if (bindsOpen()) lightKey(e.code, true); return; }
   e.preventDefault();
   if (e.repeat || keyDown.has(e.code)) return;
-  keyDown.add(e.code);
-  const a = KEY_ACTIONS.find(x => x.id === id); if (a && a.down) a.down();
+  const a = actById(b.a); if (!a) return;
+  const hold = { a, m: b.m, ctx: undefined };
+  keyDown.set(e.code, hold); if (bindsOpen()) lightKey(e.code, true);
+  if (a.modal) { if (b.m === 'toggle') a.tog(); else hold.ctx = a.fdown(); }
+  else if (a.down) a.down();
 }, true);
 document.addEventListener('keyup', e => {
-  keyDown.delete(e.code);
-  if (keyListen) return;
-  const id = Object.keys(ui.keys).find(k => ui.keys[k] === e.code);
-  const a = id && KEY_ACTIONS.find(x => x.id === id); if (a && a.up) a.up();
+  if (bindsOpen()) lightKey(e.code, false);
+  const h = keyDown.get(e.code); keyDown.delete(e.code);
+  if (!h) return;
+  e.preventDefault();
+  if (h.a.modal && h.m === 'flash') h.a.fup(h.ctx);
+  else if (!h.a.modal && h.a.up) h.a.up();
 });
-window.addEventListener('blur', () => { keyDown.clear(); if (sb && sb.held) sbEnd(sb.kind); stopStrobe('white', 'hold'); stopStrobe('dim', 'hold'); stopChase('hold'); if (bump && !bump.latched) bump = null; });
+window.addEventListener('blur', () => {
+  keyDown.forEach(h => { if (h.a.modal && h.m === 'flash') h.a.fup(h.ctx); }); keyDown.clear();
+  document.querySelectorAll('#kbMap .k.down').forEach(k => k.classList.remove('down'));
+  if (sb && sb.held) sbEnd(sb.kind); stopStrobe('white', 'hold'); stopStrobe('dim', 'hold'); stopChase('hold'); if (bump && !bump.latched) bump = null;
+});
+bindsReady = true;
+renderBinds();
 
 function renderAll() { renderHeads(); renderFxPages(); renderLive(); renderStrobe(); refreshChaseSet(); renderChase(); renderFixRow(); renderWB(); renderPool(); renderExecs(); setTab(attrTab); fitPane(); }
 strobeFx = strobeTargets();

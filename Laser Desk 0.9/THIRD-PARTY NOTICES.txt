@@ -1,0 +1,41 @@
+LASER DESK · THIRD-PARTY NOTICES
+
+Some of Laser Desk's controls are adapted from free elements on Uiverse.io,
+each shared under the MIT License (text below).
+
+  Color pads ............... adamgiebl (hard-vampirebat-36)
+  Console buttons .......... Afacanc38 (polite-chipmunk-64)
+  Round LATCH buttons ...... Yaya12085 (lovely-firefox-94)
+  BRT fader ................ seyed-mohsen-mousavi (chatty-frog-63)
+  Sliders .................. Galahhad (happy-dodo-17)
+  Row link switches ........ adamgiebl (new-dingo-22)
+  PANIC button ............. Copyright (c) Baimyrzaev (foolish-mouse-95)
+  Metal switches ........... vinodjangid07 (lucky-mole-65)
+  Rate pickers ............. Yaya12085 (rude-mouse-79)
+  Beat meter ............... JkHuger (sweet-starfish-100)
+  Number steppers .......... Cybercom682 (witty-mouse-32)
+  Connecting light ......... aadium (bright-lion-66)
+  Page menu ................ Copyright (c) Smit-Prajapati (Smit Prajapati),
+                             june7011 (Qihai) (kind-donkey-56)
+
+Copyright for each element belongs to the author named next to it.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -64,6 +64,11 @@ else
   echo "::warning::No 'SETUP INSTRUCTIONS.txt' in $dir; the zip will only hold LaserDesk.exe."
 fi
 
+# Credits for the controls adapted from open-source elements travel with the app.
+if [ -f "$dir/THIRD-PARTY NOTICES.txt" ]; then
+  cp "$dir/THIRD-PARTY NOTICES.txt" "$out/pkg/"
+fi
+
 zip_name="LaserDesk-${version}-Windows.zip"
 ( cd "$out/pkg" && zip -q -X "$out/$zip_name" * )
 

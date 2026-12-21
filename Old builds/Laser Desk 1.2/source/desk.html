@@ -1567,7 +1567,7 @@ document.getElementById('setupSave').onclick = () => {
 };
 document.getElementById('setupReset').onclick = () => { dFix = DEFAULT_FIX.map(f => ({ ...f })); dRows = DEFAULT_ROWS.map(r => ({ ...r, fx: r.fx.slice() })); drawSetup(); toast('Defaults loaded · press Save setup'); };
 
-/* ================= LAYOUT (grandMA-style layout view) ================= */
+/* ================= LAYOUT (stage layout view) ================= */
 const ARR = ['Line', 'Arc', 'Two rows'];
 let arrK = 0;
 function ensurePos() { const n = fixtures.length; fixtures.forEach((f, i) => { if (f.x == null || f.y == null) { f.x = (i + 1) / (n + 1); f.y = .45; } }); }

@@ -3,6 +3,18 @@
   Color / Phaser FX / Strobe desk for Pangolin BEYOND
 ==========================================================
 
+QUICK START
+  1) Unzip this folder somewhere you'll keep it, for example
+     Documents\LaserDesk. Don't run it from inside the .zip.
+  2) In BEYOND, turn on OSC input on port 12000 (step 2 below).
+  3) Start BEYOND, then double-click LaserDesk.exe.
+  4) First time only: if Windows says "Windows protected your
+     PC", click More info, then Run anyway. If the firewall
+     asks, tick Private networks and click Allow.
+  The desk opens and BEYOND shows "Laser Desk connected".
+  Every show after that: start BEYOND, then LaserDesk.exe.
+
+
 WHAT'S NEW IN 0.9
   This is the first public beta of Laser Desk.
 
@@ -43,122 +55,122 @@ WHAT'S NEW IN 0.9
 
 
 WHAT YOU NEED
-  - A Windows 10 or 11 laptop.
-  - Pangolin BEYOND (Essentials or higher) with OSC input turned on.
-  - Optional: an iPad or tablet on the same Wi-Fi as the laptop.
-  Nothing else needs to be installed. LaserDesk.exe is the whole program.
+  - A Windows 10 or 11 PC.
+  - Pangolin BEYOND (Essentials or higher).
+  - Optional: an iPad or tablet on the same Wi-Fi as the PC.
+  - Optional: BEYOND Ultimate, to copy zone names (step 5).
+  Nothing else to install. LaserDesk.exe is the whole program.
 
 
-1. COPY IT ONTO THE LAPTOP
-  - Unzip this folder somewhere permanent, for example:
+1. UNZIP
+  - Unzip this folder somewhere permanent, for example
         Documents\LaserDesk
-    (Don't run it from inside the .zip.)
+    Don't run it from inside the .zip.
   - Optional: right-click LaserDesk.exe > Show more options >
     Send to > Desktop (create shortcut).
 
 
-2. TURN ON OSC IN BEYOND (once)
-  - In BEYOND open the Configuration window (Settings menu) and find
-    the OSC section. Enable OSC input on UDP port 12000 - the same
-    setting as on your current show PC.
+2. TURN ON OSC IN BEYOND (only once)
+  - In BEYOND open Settings > Configuration and find the OSC
+    section. Enable OSC input on UDP port 12000.
   - Leave BEYOND running.
 
 
 3. START LASER DESK
   - Double-click LaserDesk.exe.
-  - FIRST TIME ONLY - Windows may show "Windows protected your PC"
-    (the program isn't signed by a publisher). Click "More info",
-    then "Run anyway".
-  - FIRST TIME ONLY - Windows Firewall may ask about network access.
-    Tick "Private networks" and click "Allow". This is what lets
-    an iPad reach the desk. (If you skip this, the desk still works
-    on the laptop itself.)
-  - A black window opens (keep it open - it is the link to BEYOND)
-    and the desk opens in its own window.
-  - BEYOND should show the popup "Laser Desk connected".
+  - First time only: "Windows protected your PC" means the
+    program isn't code-signed yet. Click More info, then
+    Run anyway.
+  - First time only: if Windows Firewall asks, tick Private
+    networks and click Allow. This lets an iPad reach the desk.
+  - A black window opens. Keep it open: it is the link to BEYOND.
+    The desk opens in its own window.
 
 
-4. CHECK THE CONNECTION
-  - The top bar of the desk should say BRIDGE LIVE.
-  - Tap a color on the ALL row - the lasers should change color.
+4. CHECK IT'S CONNECTED
+  - BEYOND shows the popup "Laser Desk connected".
+  - The top bar of the desk says BRIDGE LIVE.
+  - Tap a color on the ALL row. Your lasers change color.
   - SETUP > Bridge > BRIDGE STATUS shows each link. Press Refresh
-    to test again:
-      * Desk -> Laser Desk: the desk can reach the black window.
-      * Laser Desk -> BEYOND: BEYOND is listening on its OSC port
-        (checked when BEYOND is on this PC; on another PC, look for
-        the "Laser Desk connection test" popup in BEYOND).
-      * BEYOND -> Laser Desk: OSC sent back by BEYOND arrives. To
-        use this, set BEYOND's OSC output to this PC on the reply
-        port (12001 by default; 127.0.0.1 if BEYOND is on this PC).
-  - The top bar turns amber (BRIDGE - CHECK BEYOND) when Laser Desk
-    runs but BEYOND isn't listening. Tap it to open the status.
-  - If BEYOND runs on a DIFFERENT computer: in the desk go to
-    SETUP > Bridge > BEYOND TARGET, type that computer's IP address
-    (and port, usually 12000) and press Apply.
+    to test again (BEYOND shows "Laser Desk connection test").
+  - BEYOND on a different computer? In the desk go to
+    SETUP > Bridge > BEYOND TARGET, type that computer's IP
+    address (port is usually 12000) and press Apply.
+  - Optional: to check OSC coming back from BEYOND, point
+    BEYOND's OSC output at this PC on port 12001 (127.0.0.1 if
+    BEYOND is on this PC).
 
 
-5. SET UP YOUR LASERS (once per show rig)
-  - SETUP > Zones & Rows:
-      * Add one line per laser, left to right on stage, with its
-        BEYOND zone number (numbered from 1, the same as BEYOND).
-      * Optional, BEYOND Ultimate: press "Names from BEYOND" to copy
-        BEYOND's zone names onto the lasers. You see every change
-        first and can also add lasers for zones you haven't used.
-        Turn on BEYOND's HTTP server once for this:
-          BEYOND > Settings > HTTP Server settings > tick Enable,
-          port 8088, Apply.
-        If BEYOND runs on another PC, allow TCP port 8088 through
-        that PC's Windows Firewall. Laser Desk uses the BEYOND
-        TARGET address (SETUP > Bridge) to reach it.
-      * Tick which lasers belong to each row (Main, Accent, FX1...).
+5. ADD YOUR LASERS (once per rig)
+  - Go to SETUP > Zones & Rows.
+  - Add one line per laser, left to right on stage, with its
+    BEYOND zone number. Zones start at 1, the same as BEYOND.
+  - Tick which lasers belong to each row (Main, Accent, FX1...).
   - Press SAVE SETUP.
+  - Optional, BEYOND Ultimate: press "Names from BEYOND" to copy
+    BEYOND's zone names onto your lasers. You see every change
+    first. Turn on BEYOND's HTTP server once for this:
+        BEYOND > Settings > HTTP Server settings > tick Enable,
+        port 8088, Apply.
+    If BEYOND runs on another PC, allow TCP port 8088 through
+    that PC's Windows Firewall.
 
 
-6. USING AN iPAD AS THE TOUCHSCREEN (optional)
-  - Put the iPad on the same Wi-Fi as the laptop.
+6. USE AN iPAD (optional)
+  - Put the iPad on the same Wi-Fi as the PC.
+  - In Windows, set that Wi-Fi to Private:
+        Settings > Network & internet > Wi-Fi > (your network) >
+        Network profile type: Private.
   - The black Laser Desk window shows an address like
         http://192.168.1.42:8765/
     (also shown in the desk under Display).
-  - Open that address in Safari on the iPad.
-  - Tap Share > "Add to Home Screen" to get a full-screen app icon.
-  - In the desk, tap Display > iPad for the touch layout.
-  - Use one screen at a time (laptop OR iPad) so they don't fight.
-  - Windows must treat the Wi-Fi as a PRIVATE network:
-      Settings > Network & internet > Wi-Fi > (your network) >
-      Network profile type: Private.
+  - Open that address in Safari on the iPad, then tap Share >
+    Add to Home Screen for a full-screen app icon.
+  - In the desk, tap Display > iPad.
+  - Use one screen at a time (PC or iPad) so they don't fight.
 
 
 7. EVERY SHOW AFTER THAT
-  1) Start BEYOND.  2) Double-click LaserDesk.exe.  That's it.
+  Start BEYOND, then double-click LaserDesk.exe. That's it.
   Close the black window when you're done.
 
 
 TROUBLESHOOTING
-  - Desk says BRIDGE DOWN: the black LaserDesk window was closed -
-    start LaserDesk.exe again.
-  - Nothing changes on the lasers: check BEYOND's OSC input is on
-    and the port matches SETUP > Bridge > BEYOND TARGET.
-  - "Laser Desk is already running": it is - the desk window just
+  - Top bar says BRIDGE DOWN: the black Laser Desk window was
+    closed. Start LaserDesk.exe again.
+  - Top bar is amber (BRIDGE - CHECK BEYOND): Laser Desk is
+    running but BEYOND isn't listening. Start BEYOND and check
+    OSC input is on. Tap the bar to see why.
+  - Lasers don't change: check BEYOND's OSC input is on and the
+    port matches SETUP > Bridge > BEYOND TARGET.
+  - "Laser Desk is already running": it is. The desk window just
     opens again. Look for the black window on the taskbar.
-  - iPad can't connect: same Wi-Fi? Network set to Private? Allowed
-    in Windows Firewall? (Windows Security > Firewall & network
-    protection > Allow an app through firewall > LaserDesk > Private.)
-  - Port 8765 is used by something else: edit the "port" value in
-        %APPDATA%\LaserDesk\config.json
-    and restart Laser Desk.
+  - iPad can't connect: same Wi-Fi? Wi-Fi set to Private?
+    Allowed through the firewall? (Windows Security > Firewall &
+    network protection > Allow an app through firewall >
+    LaserDesk > Private.)
+  - Port 8765 is used by another program: change the "port"
+    value in %APPDATA%\LaserDesk\config.json and restart.
 
 
 WHERE SETTINGS ARE KEPT
   %APPDATA%\LaserDesk\
-    config.json      - BEYOND address, port, auto-open window
+    config.json      - BEYOND address, ports, auto-open window
     desk-state.json  - lasers, rows, saved FX, executors, BPM
-  To move your setup to another laptop, copy desk-state.json into the
-  same folder on the new laptop. Display settings, keyboard shortcuts
-  and background pictures are saved by each device's browser.
+  To move your setup to another laptop, copy desk-state.json into
+  the same folder there. Display settings, keyboard shortcuts and
+  background pictures are saved by each device's browser.
 
 
 SAFETY
-  Laser Desk sends commands to BEYOND only. BEYOND's own safety
+  Laser Desk only sends commands to BEYOND. BEYOND's own safety
   settings, zones and output limits always stay in control.
-  PANIC stops all cues and disables laser output; press
-  "Enable output" (CONTROL page) to resume.
+  PANIC stops all cues and disables laser output. To resume,
+  press "Enable output" in the bottom bar, next to PANIC.
+
+
+MORE HELP
+  Downloads, updates and help:
+      https://github.com/rickyymendezz/LaserDesk
+  Laser Desk is an independent project and is not affiliated with
+  or endorsed by Pangolin Laser Systems.

@@ -1187,13 +1187,20 @@ let ident = null, calTest = null, calOpen = null, lySel = [];   // Layout: ident
 let busy = false, oneShots = [];
 function osc(a, v, t) { oneShots.push({ a, v: v == null ? 0 : v, t: t || 'f' }); logOsc(a, v); }
 function logOsc(a, v) { document.getElementById('osclog').textContent = '→ ' + a + (v == null ? '' : ' ' + v); }
-async function send(msgs) {
-  if (busy || !msgs.length) return;
-  busy = true;
+/* safe = the look without the flash, strobe or chase that is running. Laser Desk goes back to it by itself
+   if it stops hearing from this desk, so while there is one we post at least every 250 ms, changes or not. */
+const deskId = Math.random().toString(36).slice(2), HOLD_BEAT = 250;
+let lastPost = 0, wasHolding = false;
+async function send(msgs, safe = []) {
+  const beat = safe.length ? performance.now() - lastPost > HOLD_BEAT : wasHolding;   // still holding, or just let go
+  if (busy || (!msgs.length && !beat)) return;
+  busy = true; lastPost = performance.now(); if (safe.length) wasHolding = true;
   try {
-    const r = await fetch('/osc', { method: 'POST', body: JSON.stringify(msgs) });
+    const r = await fetch('/osc', { method: 'POST', body: JSON.stringify({ id: deskId, msgs, safe }) });
     if (!r.ok) throw new Error('bridge error ' + r.status);
     msgs.forEach(m => { if (!m.t || m.t === 'f') lastSent.set(m.a, m.v); });
+    wasHolding = safe.length > 0;
+    if (r.status === 200 && await r.text() === 'resend') lastSent.clear();   // it had to release for us: send the current look again
     bridge(true);
   } catch (e) { msgs.filter(m => m.t && m.t !== 'f').forEach(m => oneShots.unshift(m)); bridge(false); }
   finally { busy = false; }
@@ -1280,7 +1287,8 @@ function tick() {
   if (bump && bump.releaseAt && performance.now() > bump.releaseAt) { bump = null; document.querySelectorAll('#bgrid .held').forEach(x => x.classList.remove('held')); }
   const fast = whiteOn() || dimOn() || bump || chaseOn() || sb;
   if (!fast && frame % 2) return;
-  const msgs = oneShots.splice(0), now = performance.now();
+  const msgs = oneShots.splice(0), now = performance.now(), safe = [];
+  const holding = whiteOn() || dimOn() || chaseOn() || sb || ident || (bump && !bump.latched);
   fixtures.forEach((f, fi) => {
     curK = 1;
     let c = resolve(fi, 'color');
@@ -1289,6 +1297,7 @@ function tick() {
     base[fi] = { color: c, dimmer: d };
     d *= ck;                                      // dip-fade between distant colors
     if (hueRot && inHue(c)) c = hueV(vHue(c) + hueRot);
+    const c0 = c, d0 = d;
     if (bump && bump.fxs.includes(fi)) { if (bump.off) d = 0; else { c = bump.v; d = 100; } }
     if (strobeFx.includes(fi)) {
       if (whiteOn() && frac((now - strobe.white.t0) / 1000 * rateHz(ui.rateW)) < .5) { c = WHITE; d = 100; }
@@ -1321,6 +1330,7 @@ function tick() {
     const ca = `/beyond/zone/${f.zone}/livecontrol/colorslider`, da = `/beyond/zone/${f.zone}/livecontrol/brightness`;
     if (lastSent.get(ca) !== rc) msgs.push({ a: ca, v: rc });
     if (lastSent.get(da) !== rd) msgs.push({ a: da, v: rd });
+    if (holding) safe.push({ a: ca, v: Math.round(outV(c0, f.trim) * 10) / 10 }, { a: da, v: Math.round(d0 * (f.bt == null ? 100 : f.bt) / 100 * 2) / 2 });
   });
   if (ident && now > ident.until) ident = null;
   // Direction: Size X +100 (normal) or -100 (reversed) per zone. Nothing is sent until a Direction button has been pressed.
@@ -1332,7 +1342,7 @@ function tick() {
   // keep BEYOND's master color slider neutral so it can't tint some zones differently
   if (lastSent.get('/beyond/master/livecontrol/colorslider') !== 0) msgs.push({ a: '/beyond/master/livecontrol/colorslider', v: 0 });
   if (lastSent.get('/beyond/master/livecontrol/brightness') !== masterBrt) msgs.push({ a: '/beyond/master/livecontrol/brightness', v: masterBrt });
-  send(msgs);
+  send(msgs, safe);
 }
 setInterval(tick, 20);
 

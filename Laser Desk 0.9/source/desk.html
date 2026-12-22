@@ -1066,7 +1066,7 @@ let attrTab = 'color';
 const activeEx = [];
 let storeArm = false, delArm = false, pauseOn = false, lasersOn = null, blackout = false;
 const strobe = { white: { hold: false, latch: false, t0: 0 }, dim: { hold: false, latch: false, t0: 0 } };
-let bump = null;
+let bump = null, bumpStack = [];   // bump = the one showing · bumpStack = every BUMP finger still down, oldest first
 let strobeFx = [];
 let ed = {
   color: { attr: 'color', mode: 'steps', steps: [hueV(RED), hueV(232)], trans: 'fade', beats: 4, phFrom: 0, phTo: 360 },
@@ -1276,8 +1276,8 @@ document.getElementById('chBridge').onclick = () => show('vSetup', 'bridge');
 let frame = 0;
 function tick() {
   frame++;
-  if (sb && !sb.held && performance.now() > sb.until) sb = null;
-  if (bump && bump.releaseAt && performance.now() > bump.releaseAt) { bump = null; document.querySelectorAll('#bgrid .held').forEach(x => x.classList.remove('held')); }
+  if (sb && !sb.held && performance.now() > sb.until) sb = sbStack[sbStack.length - 1] || null;
+  if (bump && bump.releaseAt && performance.now() > bump.releaseAt) { bump = bumpStack[bumpStack.length - 1] || null; paintBumps(); }
   const fast = whiteOn() || dimOn() || bump || chaseOn() || sb;
   if (!fast && frame % 2) return;
   const msgs = oneShots.splice(0), now = performance.now();
@@ -1397,7 +1397,7 @@ function renderColor() {
   const bl = el('div', 'lab click'); bl.style.gridColumn = 'span 2'; bl.style.cursor = 'pointer';
   bl.innerHTML = `<div>BUMP<span class="bmode">${ui.bumpMode === 'latch' ? 'LATCH' : 'HOLD'} ▸</span></div>`;
   bl.title = 'Tap to switch BUMP between HOLD (flash while pressed) and LATCH (tap on / tap off)';
-  bl.onclick = () => { ui.bumpMode = ui.bumpMode === 'latch' ? 'hold' : 'latch'; bump = null; persist(); renderColor(); toast('BUMP: ' + (ui.bumpMode === 'latch' ? 'tap on / tap off' : 'hold to flash')); };
+  bl.onclick = () => { ui.bumpMode = ui.bumpMode === 'latch' ? 'hold' : 'latch'; clearBumps(); persist(); renderColor(); toast('BUMP: ' + (ui.bumpMode === 'latch' ? 'tap on / tap off' : 'hold to flash')); };
   b.append(bl);
   const boff = el('div', 'c off bump'); boff.title = 'Hold: black out'; bindBump(boff, 'off'); b.append(boff);
   COLS.forEach(([n, v]) => { const c = el('div', 'c bump' + (v === WHITE ? ' white' : '')); c.style.setProperty('--c', css(v)); c.title = 'Hold to flash ' + n; bindBump(c, v); b.append(c); });
@@ -1430,26 +1430,36 @@ function rowOff(key) {
 }
 /* BUMP: HOLD = flash while pressed (at least 180 ms so a quick tap still reaches BEYOND) · LATCH = tap on, tap again off */
 const BUMP_MIN = 180;
+const bumpEnds = new Map();            // pointer id -> what to do when that finger lifts
+['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, e => { const f = bumpEnds.get(e.pointerId); if (f) { bumpEnds.delete(e.pointerId); f(); } }));
+function clearBumps() { bump = null; bumpStack = []; bumpEnds.clear(); paintBumps(); }
+function paintBumps() {
+  const on = new Set(bumpStack.map(b => String(b.v))); if (bump) on.add(String(bump.v));
+  document.querySelectorAll('#bgrid .bump').forEach(x => x.classList.toggle('held', on.has(x.dataset.v)));
+}
+/* Several fingers: the newest BUMP shows, and lifting it goes back to the one still held.
+   The lift is caught on the window, because a color tap redraws the grid and replaces the button under the finger. */
 function bindBump(elm, v) {
-  elm.style.touchAction = 'none';
+  elm.style.touchAction = 'none'; elm.dataset.v = v;
+  if (bump && bump.v === v || bumpStack.some(b => b.v === v)) elm.classList.add('held');
   elm.addEventListener('pointerdown', e => {
     e.preventDefault();
-    const same = bump && bump.v === v;
-    document.querySelectorAll('#bgrid .held').forEach(x => x.classList.remove('held'));
+    const b = { v, off: v === 'off', fxs: strobeTargets(), t0: performance.now() };
     if (ui.bumpMode === 'latch') {
-      if (same) { bump = null; return; }
-      bump = { v, off: v === 'off', fxs: strobeTargets(), latched: true }; elm.classList.add('held'); tick(); return;
+      const same = bump && bump.v === v;
+      bump = same ? null : { ...b, latched: true }; paintBumps(); if (!same) tick(); return;
     }
-    elm.setPointerCapture(e.pointerId);
-    bump = { v, off: v === 'off', fxs: strobeTargets(), t0: performance.now() }; elm.classList.add('held'); tick();
+    bumpStack.push(b); bump = b; paintBumps(); tick();
+    bumpEnds.set(e.pointerId, () => {
+      bumpStack = bumpStack.filter(x => x !== b);
+      if (bump === b) {
+        const left = b.t0 + BUMP_MIN - performance.now();
+        if (left > 0) b.releaseAt = performance.now() + left;
+        else bump = bumpStack[bumpStack.length - 1] || null;
+      }
+      paintBumps();
+    });
   });
-  const up = () => {
-    if (!bump || bump.latched || bump.v !== v) return;
-    const left = bump.t0 + BUMP_MIN - performance.now();
-    if (left > 0) bump.releaseAt = performance.now() + left;
-    else { bump = null; elm.classList.remove('held'); }
-  };
-  ['pointerup', 'pointercancel'].forEach(ev => elm.addEventListener(ev, up));
 }
 
 /* ================= LIVE: COLOR FX GRID ================= */
@@ -1592,16 +1602,19 @@ setInterval(() => {   // light up the laser currently hit by the chase
 }, 50);
 
 /* ---------------- strobe bumps (momentary) ---------------- */
-let sb = null;
+let sb = null, sbStack = [];   // sbStack = held strobe bumps, oldest first: lifting the newest goes back to the one before
 function sbStart(kind) {
   const t0 = performance.now();
   sb = { kind, fxs: strobeTargets(), t0, held: kind !== 'flash' && kind !== 'burst', until: t0 + (kind === 'burst' ? 620 : kind === 'flash' ? 120 : BUMP_MIN) };
+  sbStack = sbStack.filter(x => x.kind !== kind); if (sb.held) sbStack.push(sb);
   const b = document.querySelector(`#sbumps [data-b="${kind}"]`); if (b) b.classList.add('held'); tick();
 }
 function sbEnd(kind) {
   const b = document.querySelector(`#sbumps [data-b="${kind}"]`); if (b) b.classList.remove('held');
+  sbStack = sbStack.filter(x => x.kind !== kind);
   if (sb && sb.kind === kind && sb.held) { sb.held = false; sb.until = Math.max(sb.until, performance.now()); }
 }
+function clearSb() { sb = null; sbStack = []; document.querySelectorAll('#sbumps .held').forEach(b => b.classList.remove('held')); }
 document.querySelectorAll('#sbumps .bumpbtn').forEach(b => {
   b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); sbStart(b.dataset.b); });
   ['pointerup', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => sbEnd(b.dataset.b)));
@@ -1684,10 +1697,37 @@ document.getElementById('blackoutBtn').onclick = () => {
 };
 function releaseAll() {
   prog = fixtures.map(() => ({ color: null, dimmer: null })); activeEx.length = 0;
-  ['white', 'dim'].forEach(k => { strobe[k].hold = strobe[k].latch = false; }); bump = null; sb = null; chase.hold = chase.latch = false; renderChase();
+  ['white', 'dim'].forEach(k => { strobe[k].hold = strobe[k].latch = false; }); clearBumps(); clearSb(); chase.hold = chase.latch = false; renderChase();
   renderLive(); renderExecs(); renderStrobe();
 }
 document.getElementById('releaseTop').onclick = () => { releaseAll(); toast('Released · lasers back to their cue colors'); };
+
+/* ---------------- several fingers at once ----------------
+   Browsers only turn a lone finger's tap into a click, so a color tapped while another finger holds a flash did nothing.
+   Here every finger presses on its own: as it lands, or as it lifts where the page can scroll under it.
+   "Enable output" always waits for the lift, so a brush of the hand can't switch the lasers on.
+   HOLD buttons, BUMPs and faders already follow each finger themselves. */
+const TAP_ON = 'button, .c, .lk, .chip, .mid, .ex, .lab.click', TAP_OWN = '.hit, .bump, .bumpbtn, .fader';
+document.querySelectorAll('#vLive, #vExec, .chips').forEach(area => {
+  const fingers = new Map();               // touch id -> { t: control, x, y } waiting for the lift
+  area.addEventListener('touchstart', e => {
+    for (const f of e.changedTouches) {
+      const t = f.target.closest && !f.target.closest(TAP_OWN) && f.target.closest(TAP_ON); if (!t) continue;
+      if (t.dataset.a === 'enable' || area.scrollHeight > area.clientHeight + 2) {
+        fingers.set(f.identifier, { t, x: f.clientX, y: f.clientY });
+        // listen on the touched element: it keeps getting this finger's events even if the page redraws and removes it
+        const done = ev => { for (const u of ev.changedTouches) if (u.identifier === f.identifier) {
+          const s = fingers.get(u.identifier); fingers.delete(u.identifier);
+          f.target.removeEventListener('touchend', done); f.target.removeEventListener('touchcancel', done);
+          if (!s || ev.type === 'touchcancel') return;
+          if (ev.cancelable) ev.preventDefault();
+          if (Math.hypot(u.clientX - s.x, u.clientY - s.y) < 12) s.t.click();
+        } };
+        f.target.addEventListener('touchend', done, { passive: false }); f.target.addEventListener('touchcancel', done);
+      } else { if (e.cancelable) e.preventDefault(); t.click(); }
+    }
+  }, { passive: false });
+});
 
 /* ---------------- chips ---------------- */
 function renderChips() {
@@ -2606,7 +2646,7 @@ const clickId = id => () => document.getElementById(id).click();
 const modal = (tog, fdown, fup, dm) => ({ modal: true, tog, fdown, fup, dm });
 const strobeMode = kind => modal(() => strobe[kind].latch ? stopStrobe(kind, 'latch') : startStrobe(kind, 'latch'),
   () => startStrobe(kind, 'hold'), () => stopStrobe(kind, 'hold'), 'flash');
-const bumpMode = kind => modal(() => (sb && sb.kind === kind && sb.held) ? sbEnd(kind) : sbStart(kind), () => sbStart(kind), () => sbEnd(kind), 'flash');
+const bumpMode = kind => modal(() => sbStack.some(x => x.kind === kind) ? sbEnd(kind) : sbStart(kind), () => sbStart(kind), () => sbEnd(kind), 'flash');
 const boClick = clickId('blackoutBtn');
 function execToggle(i) {
   if (!executors[i]) return toast('Exec ' + (101 + i) + ' is empty');
@@ -2860,7 +2900,7 @@ document.addEventListener('keyup', e => {
 window.addEventListener('blur', () => {
   keyDown.forEach(h => { if (h.a.modal && h.m === 'flash') h.a.fup(h.ctx); }); keyDown.clear();
   document.querySelectorAll('#kbMap .k.down').forEach(k => k.classList.remove('down'));
-  if (sb && sb.held) sbEnd(sb.kind); stopStrobe('white', 'hold'); stopStrobe('dim', 'hold'); stopChase('hold'); if (bump && !bump.latched) bump = null;
+  sbStack.slice().forEach(x => sbEnd(x.kind)); stopStrobe('white', 'hold'); stopStrobe('dim', 'hold'); stopChase('hold'); if (bumpStack.length || (bump && !bump.latched)) clearBumps();
 });
 bindsReady = true;
 renderBinds();

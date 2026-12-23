@@ -482,6 +482,8 @@ func main() {
 		fmt.Println("  Warning: could not set up OSC:", err)
 	}
 	startReplyListener()
+	watch := newHoldWatch(func(m oscMsg) { sendOSC(m.A, m.T, m.V) })
+	go watch.run()
 
 	mux := http.NewServeMux()
 	nocache := func(w http.ResponseWriter) { w.Header().Set("Cache-Control", "no-store") }
@@ -577,17 +579,23 @@ func main() {
 			http.Error(w, "POST only", 405)
 			return
 		}
-		var msgs []struct {
-			A string      `json:"a"`
-			V interface{} `json:"v"`
-			T string      `json:"t"`
+		// {id, msgs, safe}: safe = what to go back to if this desk disappears (hold.go)
+		var in struct {
+			ID   string   `json:"id"`
+			Msgs []oscMsg `json:"msgs"`
+			Safe []oscMsg `json:"safe"`
 		}
-		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&msgs); err != nil {
+		b, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+		if err == nil && json.Unmarshal(b, &in.Msgs) != nil { // a plain list of messages works too
+			err = json.Unmarshal(b, &in)
+		}
+		if err != nil {
 			http.Error(w, "bad json", 400)
 			return
 		}
-		for _, m := range msgs {
-			sendOSC(m.A, m.T, m.V)
+		if watch.apply(in.ID, in.Msgs, in.Safe, time.Now()) {
+			fmt.Fprint(w, "resend")
+			return
 		}
 		w.WriteHeader(204)
 	})

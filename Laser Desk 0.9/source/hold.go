@@ -78,7 +78,8 @@ func (h *holdWatch) check(now time.Time) (n int) {
 func (h *holdWatch) run() {
 	for range time.Tick(100 * time.Millisecond) {
 		if h.check(time.Now()) > 0 {
-			fmt.Printf("  %s  Lost the desk during a flash or strobe: released it\n", time.Now().Format("15:04:05"))
+			// On its own, because a click in the black window pauses its text, and that must not hold up the next release.
+			go fmt.Printf("  %s  Lost the desk during a flash or strobe: released it\n", time.Now().Format("15:04:05"))
 		}
 	}
 }
